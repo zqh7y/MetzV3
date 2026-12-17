@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
 import { authStorage } from './auth-storage';
-import { isSecretSupabaseKey } from './supabase-key';
+import { isPublishableSupabaseKey } from './supabase-key';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabasePublishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -14,8 +14,10 @@ if (!supabaseUrl || !supabasePublishableKey) {
 }
 
 // Only the publishable key may ever be in the app. Secret keys bypass row level security.
-if (isSecretSupabaseKey(supabasePublishableKey)) {
-  throw new Error('A Supabase secret key is in the app config. Use the publishable key instead.');
+if (!isPublishableSupabaseKey(supabasePublishableKey)) {
+  throw new Error(
+    'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY must be exactly the Supabase publishable key. Never a secret key.',
+  );
 }
 
 if (!__DEV__ && !supabaseUrl.startsWith('https://')) {

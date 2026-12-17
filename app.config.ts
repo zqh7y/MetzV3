@@ -1,52 +1,88 @@
 // Runs before every build, bundle and `expo start`. Everything in EXPO_PUBLIC_* variables is
 // copied into the app, where anyone can read it, so a secret Supabase key must stop the build here,
-// before it ships. The app checks again when it starts (src/lib/supabase.ts).
+// before it ships. The app checks the key again when it starts (src/lib/supabase.ts).
 //
-// Expo loads this file on its own and cannot import the app's other TypeScript files, so the check
-// is repeated here. __tests__/app-config-test.ts makes sure it agrees with src/lib/supabase-key.ts.
+// Expo loads this file on its own and cannot import the app's other TypeScript files, so the key
+// rules below are an exact copy of src/lib/supabase-key.ts. __tests__/app-config-test.ts fails if the
+// two copies ever differ.
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
+const KEY_VARIABLE = 'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY';
+
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const name = findSecretPublicVariable(process.env);
+  const name = findUnsafePublicVariable(process.env);
   if (name) {
     throw new Error(
-      `${name} holds a secret key. Only the Supabase URL and the publishable key may be in ` +
-        `EXPO_PUBLIC_* variables: secret keys belong in Edge Function secrets.`,
+      name === KEY_VARIABLE
+        ? `${KEY_VARIABLE} must be exactly the Supabase publishable key (sb_publishable_..., or the ` +
+            `legacy anon key), with nothing around it. Secret keys never go in EXPO_PUBLIC_* variables.`
+        : `${name} holds a secret Supabase key. Secret keys never go in EXPO_PUBLIC_* variables: ` +
+            `they belong in Edge Function secrets.`,
     );
   }
   return config as ExpoConfig;
 };
 
-/** The first EXPO_PUBLIC_* variable that holds a secret Supabase key, or null. */
-export function findSecretPublicVariable(env: Record<string, string | undefined>): string | null {
+/**
+ * The first EXPO_PUBLIC_* variable that is unsafe to build with, or null: the key variable unless it
+ * is exactly a publishable key, any other variable if a secret key appears anywhere in it.
+ */
+export function findUnsafePublicVariable(env: Record<string, string | undefined>): string | null {
   for (const [name, value] of Object.entries(env)) {
     if (!name.startsWith('EXPO_PUBLIC_') || !value) continue;
-    const secret =
-      name === 'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY'
-        ? isSecretKey(value)
-        : // Other variables (a URL has dots too) only for the unmistakable secret forms.
-          value.trim().startsWith('sb_secret_') ||
-          (/^eyJ[\w-]*\.eyJ[\w-]*\.[\w-]*$/.test(value.trim()) && isSecretKey(value));
-    if (secret) return name;
+    const unsafe =
+      name === KEY_VARIABLE ? !isPublishableSupabaseKey(value) : containsSecretSupabaseKey(value);
+    if (unsafe) return name;
   }
   return null;
 }
 
-/** Same rule as isSecretSupabaseKey in src/lib/supabase-key.ts. */
-export function isSecretKey(key: string): boolean {
+// --- shared key rules: start ---
+const PUBLISHABLE = /^sb_publishable_[A-Za-z0-9_-]+$/;
+const JWT = /^[A-Za-z0-9_-]+=*\.([A-Za-z0-9_-]+=*)\.[A-Za-z0-9_-]+=*$/;
+const JWT_ANYWHERE = /eyJ[A-Za-z0-9_-]*=*\.(eyJ[A-Za-z0-9_-]*=*)\.[A-Za-z0-9_-]*/g;
+
+/** True only for a Supabase publishable key (surrounding whitespace is ignored). */
+export function isPublishableSupabaseKey(key: string): boolean {
   const trimmed = key.trim();
-  if (trimmed.startsWith('sb_secret_')) return true;
-  if (trimmed.startsWith('sb_publishable_')) return false;
-  const parts = trimmed.split('.');
-  if (parts.length !== 3) return false;
+  if (PUBLISHABLE.test(trimmed)) return true;
+  const jwt = JWT.exec(trimmed);
+  return jwt !== null && jwtRole(jwt[1]) === 'anon';
+}
+
+/** True if a secret Supabase key appears anywhere in `value`. For variables that are not the key. */
+export function containsSecretSupabaseKey(value: string): boolean {
+  if (/sb_secret_/i.test(value)) return true;
+  for (const match of value.matchAll(JWT_ANYWHERE)) {
+    if (jwtRole(match[1]) !== 'anon') return true;
+  }
+  return false;
+}
+
+function jwtRole(payload: string): unknown {
   try {
-    if (!/^[A-Za-z0-9_+/-]*=*$/.test(parts[1])) return true;
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const payload = JSON.parse(Buffer.from(base64, 'base64').toString('latin1')) as {
-      role?: unknown;
-    };
-    return payload.role !== 'anon';
+    return (JSON.parse(base64UrlDecode(payload)) as { role?: unknown }).role;
   } catch {
-    return true;
+    return undefined;
   }
 }
+
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+function base64UrlDecode(input: string): string {
+  let bits = 0;
+  let value = 0;
+  let out = '';
+  for (const char of input.replace(/=+$/, '')) {
+    const index = ALPHABET.indexOf(char);
+    if (index === -1) throw new Error('not base64url');
+    value = (value << 6) | index;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out += String.fromCharCode((value >> bits) & 0xff);
+    }
+  }
+  return out;
+}
+// --- shared key rules: end ---

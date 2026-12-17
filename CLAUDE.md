@@ -58,14 +58,17 @@ Never claim "no bugs" or "fully secure". Say what was checked and what was not.
 - The app only ever holds the Supabase URL and the publishable key (`EXPO_PUBLIC_*`). Never a secret key,
   `service_role` key, database password or third-party secret: those live in Edge Function secrets.
 - Never commit `.env.local` or any secret. CI scans for secrets (gitleaks).
-- A secret Supabase key in any `EXPO_PUBLIC_*` variable stops the build (`app.config.ts`), and the app refuses
-  to start with one (`src/lib/supabase-key.ts`). `__tests__/app-config-test.ts` keeps the two checks in agreement.
+- The build stops (`app.config.ts`) unless `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is exactly a publishable key,
+  or if a secret key appears anywhere in another `EXPO_PUBLIC_*` variable. The app checks the key again at start
+  (`src/lib/supabase-key.ts`). Both use the same rules; `__tests__/app-config-test.ts` fails if they differ.
 
 **Auth and sessions**
 - Email confirmation on. Strong minimum password rules. Rate limits on.
 - The session is stored encrypted on the device: `src/lib/auth-storage.ts` (AES-256-GCM, key in the
   Keychain/Keystore). Never read or write the session any other way.
 - Re-authenticate before sensitive actions (change email or password, delete account).
+- A missing session at app start can be temporary (the Keychain/Keystore not ready yet). Screens follow
+  `onAuthStateChange` and `getSession()` instead of treating the first empty session as signed out for good.
 - The app uses no biometrics, so `app.json` blocks Android's biometric permissions and sets no Face ID text.
   A feature that needs them must undo both and update the Play declarations.
 

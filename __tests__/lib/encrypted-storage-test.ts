@@ -32,6 +32,7 @@ function memoryKeyStore(): KeyStore & {
   map: Map<string, string>;
   failReads: boolean;
   failWrites: boolean;
+  failRemoves: string[];
   reads: number;
 } {
   const map = new Map<string, string>();
@@ -39,6 +40,7 @@ function memoryKeyStore(): KeyStore & {
     map,
     failReads: false,
     failWrites: false,
+    failRemoves: [] as string[],
     reads: 0,
     async get(name: string) {
       await tick();
@@ -53,23 +55,32 @@ function memoryKeyStore(): KeyStore & {
     },
     async remove(name: string) {
       await tick();
+      if (store.failRemoves.includes(name)) throw new Error(`could not remove ${name}`);
       map.delete(name);
     },
   };
   return store;
 }
 
-function memoryDataStore(): DataStore & { map: Map<string, string>; failWrites: boolean } {
+function memoryDataStore(): DataStore & {
+  map: Map<string, string>;
+  failWrites: boolean;
+  failRemoves: boolean;
+} {
   const map = new Map<string, string>();
   const store = {
     map,
     failWrites: false,
+    failRemoves: false,
     getItem: (name: string) => map.get(name) ?? null,
     setItem: (name: string, value: string) => {
       if (store.failWrites) throw new Error('disk full');
       map.set(name, value);
     },
-    removeItem: (name: string) => void map.delete(name),
+    removeItem: (name: string) => {
+      if (store.failRemoves) throw new Error('disk busy');
+      map.delete(name);
+    },
   };
   return store;
 }
@@ -301,18 +312,50 @@ describe('encrypted storage', () => {
     expect(errors).toHaveLength(0);
   });
 
-  test('reads and writes at the same time always see a whole value', async () => {
+  test('a read queued after a write returns exactly that write', async () => {
     const { storage, errors } = setup();
     await storage.setItem('t', 'start');
-    const ops: Promise<unknown>[] = [];
-    const seen: (string | null)[] = [];
-    for (let i = 0; i < 30; i++) {
-      ops.push(storage.setItem('t', `v${i}`));
-      ops.push(storage.getItem('t').then((v) => void seen.push(v)));
+    const writes: Promise<void>[] = [];
+    const reads: Promise<string | null>[] = [];
+    const values = Array.from({ length: 30 }, (_, i) => `v${i}`);
+    for (const value of values) {
+      writes.push(storage.setItem('t', value));
+      reads.push(storage.getItem('t'));
     }
-    await Promise.all(ops);
-    for (const v of seen) expect(v === 'start' || /^v\d+$/.test(v ?? '')).toBe(true);
+    await Promise.all(writes);
+    expect(await Promise.all(reads)).toEqual(values);
     expect(errors).toHaveLength(0);
+  });
+
+  test('removeItem removes every part it can when one part fails, then reports the failure', async () => {
+    const { storage, data, keys, reopen } = setup();
+    await storage.setItem('t', SESSION);
+    keys.map.set('metz.enc.t.key.b', 'leftover');
+    data.failRemoves = true;
+    await expect(storage.removeItem('t')).rejects.toThrow('disk busy');
+    expect(keys.map.size).toBe(0); // both keys still removed
+    data.failRemoves = false;
+    expect(await reopen().getItem('t')).toBeNull(); // the ciphertext left behind is unreadable
+
+    await storage.setItem('t', SESSION);
+    keys.map.set('metz.enc.t.key.b', 'leftover');
+    keys.failRemoves = ['metz.enc.t.key.a'];
+    await expect(storage.removeItem('t')).rejects.toThrow('could not remove');
+    expect(data.map.size).toBe(0); // the ciphertext and the other key still removed
+    expect([...keys.map.keys()]).toEqual(['metz.enc.t.key.a']);
+  });
+
+  test('if removing the old key fails, the write still succeeds', async () => {
+    const { storage, keys, errors, reopen } = setup();
+    await storage.setItem('t', 'old session');
+    keys.failRemoves = ['metz.enc.t.key.a'];
+    await storage.setItem('t', 'new session');
+    expect(errors).toHaveLength(1);
+    expect(await reopen().getItem('t')).toBe('new session');
+    keys.failRemoves = [];
+    await storage.setItem('t', 'newer session'); // reuses slot a, replacing the leftover key
+    expect(await reopen().getItem('t')).toBe('newer session');
+    expect(keys.map.size).toBe(1);
   });
 
   test('rejects names that could collide, without throwing synchronously', async () => {

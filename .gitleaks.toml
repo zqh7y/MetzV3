@@ -10,3 +10,18 @@ id = "supabase-secret-key"
 description = "Supabase secret API key (bypasses row level security)"
 regex = '''\bsb_secret_[A-Za-z0-9_-]{16,}'''
 keywords = ["sb_secret_"]
+
+[[rules]]
+id = "postgres-url-with-password"
+description = "Postgres connection URL with a password (for example the Supabase database or pooler URL)"
+regex = '''postgres(?:ql)?://[^:\s/@'"]+:([^@\s'"]+)@[^\s'"]+'''
+secretGroup = 1
+keywords = ["postgres://", "postgresql://"]
+
+# Not secrets: the local Supabase stack's published default, and placeholders.
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''@(?:127\.0\.0\.1|localhost|\[::1\])[:/]''']
+
+[[rules.allowlists]]
+regexes = ['''^(?:\[YOUR-PASSWORD\]|<[^>]*>|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?|\*+|password)$''']
