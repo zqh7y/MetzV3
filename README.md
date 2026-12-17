@@ -20,6 +20,8 @@ This is the empty starting point. No screens or features yet, just the stack wir
 | `src/lib/supabase.ts` | The Supabase client |
 | `supabase/` | Supabase config, and later migrations, functions and seed data |
 | `.env.example` | The environment variables the app needs |
+| `CLAUDE.md` | Project rules: security, checks, and what "done" means |
+| `docs/google-play-launch.md` | What Google Play and the law require before launch, and what's done |
 
 Code that isn't a screen (components, hooks, helpers) goes in `src/`, outside `src/app/`.
 
