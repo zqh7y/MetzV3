@@ -6,7 +6,7 @@ Google changes these rules often: re-check each source before submitting.
 **This is not legal advice.** The legal pages written for Metz are drafts. Have a lawyer who knows Israeli
 privacy law (and EU law, if Metz is offered there) review them before launch.
 
-Status: ⬜ not started · 🟨 in progress · ✅ done. Owner: **Claude** builds it, **You** do it in Play Console or in person.
+Status: ⬜ not started · 🟨 in progress · ✅ done. Owner: **Code** is built in this repository, **You** do it in Play Console or in person.
 
 ## 1. Public web pages
 
@@ -14,27 +14,27 @@ Google needs public URLs for these. They will be routes in this app, hosted on t
 
 | | Page | Why it's required | Owner |
 |---|---|---|---|
-| ⬜ | Privacy policy | Required for every app that handles personal data; linked in Play Console and inside the app | Claude drafts, lawyer reviews |
-| ⬜ | Terms of use and community guidelines | Users must accept terms before posting (user-generated content policy); must explicitly ban child sexual abuse and exploitation | Claude drafts, lawyer reviews |
-| ⬜ | Child safety standards | Required for apps in the Social category; URL goes in Play Console | Claude drafts |
-| ⬜ | Delete your account (web) | Account deletion must also be possible outside the app; URL goes in the Data safety form | Claude |
+| ⬜ | Privacy policy | Required for every app that handles personal data; linked in Play Console and inside the app | Code (draft), lawyer reviews |
+| ⬜ | Terms of use and community guidelines | Users must accept terms before posting (user-generated content policy); must explicitly ban child sexual abuse and exploitation | Code (draft), lawyer reviews |
+| ⬜ | Child safety standards | Required for apps in the Social category; URL goes in Play Console | Code (draft) |
+| ⬜ | Delete your account (web) | Account deletion must also be possible outside the app; URL goes in the Data safety form | Code |
 
 ## 2. Inside the app
 
 | | Requirement | Source policy | Owner |
 |---|---|---|---|
-| ⬜ | Delete account from inside the app, easy to find, deleting the data (not just deactivating it) | Account deletion | Claude |
-| ⬜ | Accept the terms before posting anything | User-generated content | Claude |
-| ⬜ | Report and block users and content, from inside the app | User-generated content | Claude |
-| ⬜ | A way to raise child safety concerns without leaving the app | Child safety standards | Claude |
-| ⬜ | Moderation queue that a person actually works through | User-generated content | Claude builds, **you** moderate |
-| ⬜ | Age check at sign-up | Child safety, UGC | Claude |
-| ⬜ | Privacy policy and terms linked in the app | User data | Claude |
-| ⬜ | Explain location use in the app before asking for the permission; foreground only | Location permissions (Google's recommended practice) | Claude |
+| ⬜ | Delete account from inside the app, easy to find, deleting the data (not just deactivating it) | Account deletion | Code |
+| ⬜ | Accept the terms before posting anything | User-generated content | Code |
+| ⬜ | Report and block users and content, from inside the app | User-generated content | Code |
+| ⬜ | A way to raise child safety concerns without leaving the app | Child safety standards | Code |
+| ⬜ | Moderation queue that a person actually works through | User-generated content | Code, then **you** moderate |
+| ⬜ | Age check at sign-up | Child safety, UGC | Code |
+| ⬜ | Privacy policy and terms linked in the app | User data | Code |
+| ⬜ | Explain location use in the app before asking for the permission; foreground only | Location permissions (Google's recommended practice) | Code |
 
 ## 3. Play Console forms
 
-Claude drafts the answers from what the app really does; **you** submit them.
+The answers are drafted from what the app really does; **you** submit them.
 
 | | Form | Notes |
 |---|---|---|
