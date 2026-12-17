@@ -8,29 +8,29 @@
 
 ## Companies that receive users' data
 
-| Company | Status | What it gets | Role | Agreement | Where | Before launch |
+| Company | Status | What it gets | Role | Agreement | Where | Before using it |
 |---|---|---|---|---|---|---|
-| **Supabase** (Supabase, Inc.) | Planned | Everything Metz stores: accounts, meetings, messages, reports, request logs | Processor | Data processing addendum, part of its terms, with the EU standard contractual clauses. A countersigned copy can be requested in the dashboard | [[SUPABASE_REGION]] (an EU region, such as Frankfurt, is recommended); subprocessors such as AWS in other countries | Choose the region; get the countersigned DPA; check its subprocessor list (it gives 30 days' notice of changes) |
+| **Supabase** (Supabase, Inc.) | Planned | Everything Metz stores: accounts, meetings, guests' names, reports, notification addresses, request logs | Processor | Data processing addendum, part of its terms, with the EU standard contractual clauses. A countersigned copy can be requested in the dashboard | [[SUPABASE_REGION]] (an EU region, such as Frankfurt, is recommended); subprocessors such as AWS in other countries | Choose the region; get the countersigned DPA; check its subprocessor list (it gives 30 days' notice of changes) |
+| **Anthropic** (Anthropic, PBC) | Planned, phase 3 | Only when the organiser uses the AI: their sentence, and the meeting's details when changing them or writing the summary. Never the names guests add (a sentence can contain names the organiser writes) | Processor | Commercial terms and data processing addendum | United States (to confirm) | Read its terms: whether it keeps or trains on inputs, for how long, where; its rules for apps with users under 18; accept the DPA |
+| **Expo push service** (650 Industries, Inc.) | Planned, phase 5 | Organisers' notification addresses and the notification text (never a name or the meeting's title) | Processor | To confirm | United States (to confirm) | Read its terms and DPA |
+| **Google (Firebase Cloud Messaging)** (Google LLC) | Planned, phase 5 | Organisers' notification addresses, a Firebase installation ID, the notification text | Processor | Google's data processing terms for Firebase | Google's data centres | Accept the data processing terms in the Firebase console |
+| **[[MAP_SERVICE]]** | Planned, phase 4 | Meeting addresses, to turn them into map points. A meeting page shows a "Show map" button and doesn't contact it about a guest until the guest taps it; then it receives the guest's IP address and browser | Processor (to confirm: some map services act as a separate controller) | To choose | [[MAP_SERVICE_REGION]] | Choose (Google Maps Platform recommended); check what it logs; accept its DPA |
+| **[[WEB_HOST]]** | Planned, phase 4 | The IP address and browser of everyone who opens a meeting page or a legal page | Processor | To choose | [[WEB_HOST_REGION]] | Choose with the domain; no analytics; check what it logs and for how long |
+| **[[EMAIL_SERVICE]]** | Planned, before phase 2 | Organisers' email addresses, to send sign-up and password emails | Processor | To choose | [[EMAIL_SERVICE_REGION]] | Choose; accept its DPA; turn off open and click tracking; connect it to Supabase Auth |
 | **Google (Gmail)** | Live | Emails people send to the contact address | Email provider, under its own terms | None: a consumer account has no data processing agreement | Google's data centres | Move to a business mailbox with a data processing agreement (for example Google Workspace) |
 
-## Needed before launch, not chosen yet
+## Not processors
 
-| What | Why |
+| Company | Why |
 |---|---|
-| An email-sending service for sign-up confirmation and password emails | Supabase's built-in email service is for testing only. It becomes a processor: it receives users' email addresses |
-
-## Tools that don't receive users' data
-
-| Company | What it does | Why it's not a processor |
-|---|---|---|
-| **GitHub** | Holds the code and runs the checks | Holds no users' data. The repository is private and contains no secrets or personal data |
-| **Expo (EAS)** | Builds the app | Build only. **It becomes a processor** if EAS Update or Expo push notifications are added: then it receives an install ID, IP address and push tokens, and goes in the table above |
-| **Google Play** | Distributes the app | Google is its own controller for Play data; Metz receives no personal data from it |
+| **Google Maps, Waze** | A guest opens the place there only by tapping a button. Our page sends nothing before that; from then on their own privacy policies apply |
+| **GitHub** | Holds the code and runs the checks. Holds no users' data; the repository is private and has no secrets or personal data |
+| **Expo (EAS builds)** | Builds the app only. Its push service, above, is separate |
+| **Google Play** | Distributes the app. Google is its own controller for Play data; Metz receives no personal data from it |
 
 ## Possible later
 
 | Company | When | What changes |
 |---|---|---|
-| Firebase Cloud Messaging (Google) | If push notifications are added | Processor; declare "Device or other IDs" on the Data safety form |
 | A crash reporter | If added | Processor; must be configured to collect no personal data; declare "Crash logs" |
-| Hosting for the legal pages | Before launch | Must not log more than needed; no analytics |
+| EAS Update (over-the-air updates) | If added | Expo receives an install ID and IP address: add it above |

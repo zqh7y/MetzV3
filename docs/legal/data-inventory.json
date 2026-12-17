@@ -14,13 +14,15 @@
   },
   "app": {
     "name": "Metz",
-    "minimumAge": 13,
+    "minimumAge": 16,
     "adultAge": 18,
-    "countries": [],
+    "$countries": "The owner chose Israel and every other country Google Play offers. 'worldwide' stands for all of them.",
+    "countries": ["worldwide"],
+    "languages": ["he", "en"],
     "androidPackage": null
   },
   "android": {
-    "$comment": "permissions: what the manifest made by `npx expo prebuild` asks for (normal permissions, no prompt). blockedPermissions: removed from the final manifest. scripts/release-check.mjs compares both with `npx expo config --type introspect`; also check the merged manifest of a real build before submitting.",
+    "$comment": "permissions: what the manifest made by `npx expo prebuild` asks for (normal permissions, no prompt). blockedPermissions: removed from the final manifest. scripts/release-check.mjs compares both with `npx expo config --type introspect`, and __tests__/docs/permissions-test.ts runs that on every push; also check the merged manifest of a real build before submitting. Planned: android.permission.POST_NOTIFICATIONS, added with push notifications in phase 5, never before the package that needs it.",
     "permissions": ["android.permission.INTERNET", "android.permission.VIBRATE"],
     "blockedPermissions": [
       "android.permission.USE_BIOMETRIC",
@@ -37,9 +39,69 @@
       "name": "Supabase",
       "legalName": "Supabase, Inc.",
       "role": "processor",
-      "does": "Hosts the database, login and file storage",
+      "does": "Hosts the database and the login service",
       "region": "[[SUPABASE_REGION]]",
       "agreement": "Data processing addendum, part of Supabase's terms, with the EU standard contractual clauses",
+      "status": "planned"
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "legalName": "Anthropic, PBC",
+      "role": "processor",
+      "does": "Its AI, Claude, turns the organiser's sentence into meeting details, applies edits written as a sentence, and writes the short summary for guests. Only when the organiser chooses to use the AI",
+      "region": "United States (to confirm)",
+      "agreement": "Anthropic's commercial terms and data processing addendum (to confirm before use)",
+      "status": "planned"
+    },
+    {
+      "id": "expo",
+      "name": "Expo push service",
+      "legalName": "650 Industries, Inc. (Expo)",
+      "role": "processor",
+      "does": "Passes notifications from Metz to the organiser's phone",
+      "region": "United States (to confirm)",
+      "agreement": "Expo's terms and data processing addendum (to confirm before use)",
+      "status": "planned"
+    },
+    {
+      "id": "firebase",
+      "name": "Google (Firebase Cloud Messaging)",
+      "legalName": "Google LLC",
+      "role": "processor",
+      "does": "Delivers notifications to Android phones",
+      "region": "Google's data centres",
+      "agreement": "Google's Firebase terms and data processing terms (to confirm before use)",
+      "status": "planned"
+    },
+    {
+      "id": "maps",
+      "name": "[[MAP_SERVICE]]",
+      "legalName": "[[MAP_SERVICE_LEGAL_NAME]]",
+      "role": "processor (to confirm: some map services act as a separate controller)",
+      "does": "Turns the meeting's address into a point on a map, and draws the map when a guest taps 'Show map'",
+      "region": "[[MAP_SERVICE_REGION]]",
+      "agreement": "To choose in phase 4 (Google Maps Platform recommended)",
+      "status": "planned"
+    },
+    {
+      "id": "webhost",
+      "name": "[[WEB_HOST]]",
+      "legalName": "[[WEB_HOST_LEGAL_NAME]]",
+      "role": "processor",
+      "does": "Serves the meeting pages and the public legal pages on the web",
+      "region": "[[WEB_HOST_REGION]]",
+      "agreement": "To choose with the domain in phase 4",
+      "status": "planned"
+    },
+    {
+      "id": "email",
+      "name": "[[EMAIL_SERVICE]]",
+      "legalName": "[[EMAIL_SERVICE_LEGAL_NAME]]",
+      "role": "processor",
+      "does": "Sends the sign-up and password emails",
+      "region": "[[EMAIL_SERVICE_REGION]]",
+      "agreement": "To choose before phase 2",
       "status": "planned"
     },
     {
@@ -68,7 +130,7 @@
       ],
       "legalBasis": "contract",
       "retention": "Until you delete your account",
-      "recipients": ["supabase"],
+      "recipients": ["supabase", "email", "gmail"],
       "playDataSafety": {
         "type": "Email address",
         "collected": true,
@@ -96,7 +158,7 @@
       "leavesDevice": true,
       "required": true,
       "visibleTo": "Only Metz",
-      "purposes": ["Link your account to what you do in the app"],
+      "purposes": ["Link your account to the meetings you organise"],
       "legalBasis": "contract",
       "retention": "Until you delete your account",
       "recipients": ["supabase"],
@@ -108,21 +170,22 @@
       }
     },
     {
-      "id": "account.birth_date",
-      "name": "Date of birth",
+      "id": "account.age_check",
+      "name": "Age check",
       "status": "planned",
       "leavesDevice": true,
       "required": true,
-      "visibleTo": "Only Metz. Other people may see whether you are a teen or an adult, never your date of birth",
-      "purposes": ["Check the minimum age", "Apply the protections for users under 18"],
-      "legalBasis": "legitimate interests (keeping minors safe and enforcing the minimum age)",
-      "retention": "Until you delete your account",
+      "visibleTo": "Nobody. We keep only that you passed the check and when, not your date of birth",
+      "purposes": ["Check that you are at least 16"],
+      "legalBasis": "legitimate interests (enforcing the minimum age)",
+      "retention": "Your date of birth is checked when you sign up and not stored. The record that you passed the check: until you delete your account",
       "recipients": ["supabase"],
+      "ephemeralNote": "The date of birth is checked and then discarded, but the record that you passed the check is stored, so the answer to Play Console's 'processed ephemerally' question is No",
       "playDataSafety": {
         "type": "Other info",
         "collected": true,
         "shared": false,
-        "purposes": ["App functionality", "Fraud prevention, security, and compliance"]
+        "purposes": ["Fraud prevention, security, and compliance"]
       }
     },
     {
@@ -134,7 +197,7 @@
       "visibleTo": "Only Metz",
       "purposes": ["Record which version of the terms and guidelines you accepted, and when"],
       "legalBasis": "legitimate interests (being able to show what was agreed) and contract",
-      "retention": "Until you delete your account, then 7 years (the usual time limit for legal claims in Israel; to confirm)",
+      "retention": "Until you delete your account (whether to keep it longer is a question for the lawyer)",
       "recipients": ["supabase"],
       "playDataSafety": {
         "type": "Other actions",
@@ -144,13 +207,13 @@
       }
     },
     {
-      "id": "profile.display_name",
+      "id": "account.display_name",
       "name": "Display name",
       "status": "planned",
       "leavesDevice": true,
       "required": true,
-      "visibleTo": "People who see your meetings or your profile",
-      "purposes": ["Show others who is organising or coming"],
+      "visibleTo": "Anyone with the link to a meeting you organise, until that page closes",
+      "purposes": ["Show guests who invited them"],
       "legalBasis": "contract",
       "retention": "Until you delete your account",
       "recipients": ["supabase"],
@@ -162,34 +225,20 @@
       }
     },
     {
-      "id": "location.approximate",
-      "name": "Approximate location",
+      "id": "meetings.sentence",
+      "name": "Sentences you write for the AI",
       "status": "planned",
       "leavesDevice": true,
       "required": false,
-      "visibleTo": "Nobody. Only used to find meetings near you; never stored in our database and never shown to anyone",
-      "purposes": ["Show meetings near you"],
-      "legalBasis": "consent (the location permission, which you can turn off)",
-      "retention": "Not stored in our database. Supabase's request logs may hold it briefly (see Technical logs)",
-      "recipients": ["supabase"],
-      "playDataSafety": {
-        "type": "Approximate location",
-        "collected": true,
-        "shared": false,
-        "purposes": ["App functionality"]
-      }
-    },
-    {
-      "id": "meetings.content",
-      "name": "Meetings you create",
-      "status": "planned",
-      "leavesDevice": true,
-      "required": false,
-      "visibleTo": "People of your age group (teens or adults) who can see the meeting: nearby users for a public meeting, people with the link for a private one",
-      "purposes": ["Publish your meeting so people can join"],
+      "visibleTo": "Nobody at Metz reads them. Sent to Anthropic only to fill in or change the meeting's details",
+      "purposes": [
+        "Fill in a meeting's details from one sentence",
+        "Change the details when you write what to change"
+      ],
       "legalBasis": "contract",
-      "retention": "Until 90 days after the meeting, or until you delete it or your account, if sooner",
-      "recipients": ["supabase"],
+      "retention": "Not stored by Metz: used once to fill in the details, then discarded. Anthropic keeps them as its terms say: [[ANTHROPIC_RETENTION]]",
+      "recipients": ["supabase", "anthropic"],
+      "note": "Optional: the organiser can fill in the details by hand instead, and then nothing about the meeting goes to Anthropic",
       "playDataSafety": {
         "type": "Other user-generated content",
         "collected": true,
@@ -198,85 +247,153 @@
       }
     },
     {
-      "id": "meetings.attendance",
-      "name": "Meetings you join",
+      "id": "meetings.details",
+      "name": "Meeting details",
       "status": "planned",
       "leavesDevice": true,
       "required": false,
-      "visibleTo": "The organiser and the other people in that meeting",
+      "visibleTo": "You, and anyone with the meeting's link, until the page closes. After that only you, in the app",
+      "purposes": ["Show guests everything about the meeting", "Write a short summary for guests"],
+      "legalBasis": "contract",
+      "retention": "Until 30 days after the meeting, then deleted, or sooner if the organiser deletes the meeting or the account. The page stops working 1 day after the meeting; the 30 days let the organiser look back and let a report still be checked",
+      "recipients": ["supabase", "anthropic"],
+      "contents": "Title, date and time, time zone, description, notes (what to bring, rules), the AI summary (only when the organiser used the AI), the link and whether it works",
+      "playDataSafety": {
+        "type": "Other user-generated content",
+        "collected": true,
+        "shared": false,
+        "purposes": ["App functionality"]
+      },
+      "note": "Sent to Anthropic only when the organiser uses the AI (to fill in, change or summarise the details). If the organiser then edits by hand, the AI summary is removed unless they ask the AI to write it again"
+    },
+    {
+      "id": "meetings.place",
+      "name": "Meeting place",
+      "status": "planned",
+      "leavesDevice": true,
+      "required": false,
+      "visibleTo": "You, and anyone with the meeting's link, until the page closes. After that only you, in the app",
       "purposes": [
-        "Show who is coming",
-        "Count people towards a meeting's minimum",
-        "Work out your show-up record"
+        "Show guests where the meeting is, on a map when they tap 'Show map'",
+        "Let guests open the place in a maps app"
       ],
       "legalBasis": "contract",
-      "retention": "90 days after the meeting, or until you delete your account, if sooner. After that only the totals in your show-up record remain",
-      "recipients": ["supabase"],
-      "specialSensitivityNote": "Which meetings someone joins can reveal religion, health or sexual orientation. Treated as sensitive: never shown outside that meeting, never used for anything else",
+      "retention": "Until 30 days after the meeting, then deleted, or sooner if the organiser deletes the meeting or the account. The page stops working 1 day after the meeting; the 30 days let the organiser look back and let a report still be checked",
+      "recipients": ["supabase", "anthropic", "maps"],
+      "contents": "The place's name, its address, and the address's point on a map. The place of the meeting, typed by the organiser: never anyone's own location",
       "playDataSafety": {
-        "type": "App interactions",
+        "type": "Other user-generated content",
+        "collected": true,
+        "shared": false,
+        "purposes": ["App functionality"]
+      },
+      "note": "Sent to Anthropic only when the organiser uses the AI. Sent to the map service to turn the address into a point on the map, and when a guest taps 'Show map'"
+    },
+    {
+      "id": "guests.names",
+      "name": "Guest names",
+      "status": "planned",
+      "leavesDevice": true,
+      "required": false,
+      "visibleTo": "Everyone with the meeting's link, including the organiser, until the page closes. After that only the organiser, in the app",
+      "purposes": ["Show who is coming", "Let a guest take their name back"],
+      "legalBasis": "consent (you add your name yourself, and can take it back at any time)",
+      "retention": "Until 30 days after the meeting, or sooner if you take your name back (possible from the same phone or browser until then, even after the page has closed), the organiser removes it or the meeting is deleted. Longer only if the name is part of a report (see reports)",
+      "recipients": ["supabase"],
+      "contents": "The name a guest types (names that look like a phone number or a link are refused), when it was added, and a scrambled copy of a random key made for that one name, whose original stays on the guest's phone or browser so they can take the name back",
+      "playDataSafety": {
+        "type": "Name",
         "collected": true,
         "shared": false,
         "purposes": ["App functionality"]
       }
     },
     {
-      "id": "profile.show_up_record",
-      "name": "Show-up record",
+      "id": "device.push_token",
+      "name": "Notification address",
       "status": "planned",
       "leavesDevice": true,
       "required": false,
-      "visibleTo": "You and Metz. If other people will see it (for example as a badge), this policy will say so first",
-      "purposes": ["Show how reliably you turn up to meetings you join"],
-      "legalBasis": "contract",
-      "retention": "Until you delete your account. Only totals (meetings joined and attended), not which meetings",
-      "recipients": ["supabase"],
+      "visibleTo": "Nobody. Used only to send you notifications",
+      "purposes": [
+        "Tell organisers when someone new is coming, without a name or the meeting's title"
+      ],
+      "legalBasis": "contract (the notifications you turned on)",
+      "retention": "Until you sign out, turn notifications off, or delete your account",
+      "recipients": ["supabase", "expo", "firebase"],
       "playDataSafety": {
-        "type": "App interactions",
+        "type": "Device or other IDs",
         "collected": true,
         "shared": false,
         "purposes": ["App functionality"]
-      }
-    },
-    {
-      "id": "messages.meeting_chat",
-      "name": "Messages in meeting discussions",
-      "status": "planned",
-      "leavesDevice": true,
-      "required": false,
-      "visibleTo": "The people in that meeting",
-      "purposes": ["Let people in a meeting talk to each other"],
-      "legalBasis": "contract",
-      "retention": "Until the meeting's details are deleted (90 days after it), or your account is: then your messages are removed",
-      "recipients": ["supabase"],
-      "playDataSafety": {
-        "type": "Other in-app messages",
-        "collected": true,
-        "shared": false,
-        "purposes": ["App functionality"]
-      }
+      },
+      "contents": "The Expo push token for the phone's copy of Metz. On Android it stands for a Firebase Cloud Messaging token, which is tied to a Firebase installation ID"
     },
     {
       "id": "safety.reports",
-      "name": "Reports, blocks and moderation decisions",
+      "name": "Reports and moderation decisions",
       "status": "planned",
       "leavesDevice": true,
       "required": false,
-      "visibleTo": "Only the people who moderate Metz. We don't tell the person you report who reported them, unless the law requires it",
+      "visibleTo": "Only Artem Scherban, who moderates Metz. We don't tell the organiser who reported a meeting, unless the law requires it",
       "purposes": [
         "Keep people safe",
         "Enforce the terms and community guidelines",
         "Handle legal claims and requests from the police"
       ],
       "legalBasis": "legitimate interests (safety) and legal obligation",
-      "retention": "1 year after the case is closed, longer only while a legal claim or a police request needs it. Includes a copy of the reported content, so deleting it doesn't delete the evidence. Kept after an account or meeting is deleted, for this reason only",
-      "recipients": ["supabase"],
+      "retention": "1 year after the case is closed, longer only while a legal claim or a police request needs it. Includes a copy of the reported meeting, so deleting it doesn't delete the evidence. Kept after a meeting or account is deleted, for this reason only",
+      "recipients": ["supabase", "gmail"],
       "playDataSafety": {
         "type": "Other user-generated content",
         "collected": true,
         "shared": false,
         "purposes": ["Fraud prevention, security, and compliance"]
+      },
+      "contents": "The reason, what the reporter wrote, an optional email address so the reporter can hear what we decided, the moderation decision, and a copy of the reported meeting (which can include guests' names)",
+      "note": "A reporter's optional email address is used only to tell them what we decided, sent from the contact address"
+    },
+    {
+      "id": "safety.bans",
+      "name": "Ban records",
+      "status": "planned",
+      "leavesDevice": true,
+      "required": true,
+      "visibleTo": "Only Artem Scherban, who moderates Metz",
+      "purposes": [
+        "Stop someone whose account we closed for breaking the rules from signing up again"
+      ],
+      "legalBasis": "legitimate interests (safety)",
+      "retention": "[[BAN_RETENTION]], then deleted. Kept after the account is deleted, for this reason only",
+      "recipients": ["supabase"],
+      "contents": "A scrambled copy of the closed account's email address, when and why it was closed",
+      "playDataSafety": {
+        "type": "Email address",
+        "collected": true,
+        "shared": false,
+        "purposes": ["Fraud prevention, security, and compliance"]
       }
+    },
+    {
+      "id": "security.limits",
+      "name": "Limit counters",
+      "status": "planned",
+      "leavesDevice": true,
+      "required": true,
+      "visibleTo": "Nobody",
+      "purposes": [
+        "Stop spam and abuse with daily limits on AI use, new meetings, guest names and reports"
+      ],
+      "legalBasis": "legitimate interests (security)",
+      "retention": "7 days, then deleted",
+      "recipients": ["supabase"],
+      "playDataSafety": {
+        "type": "App interactions",
+        "collected": true,
+        "shared": false,
+        "purposes": ["Fraud prevention, security, and compliance"]
+      },
+      "contents": "Counts per account, or for people without an account, per scrambled copy of their network (IP) address"
     },
     {
       "id": "technical.logs",
@@ -284,17 +401,18 @@
       "status": "planned",
       "leavesDevice": true,
       "required": true,
-      "visibleTo": "Only Metz and Supabase",
+      "visibleTo": "Only Metz, the companies that host it, and the map service when a guest taps 'Show map'",
       "purposes": ["Keep the service secure", "Stop abuse", "Fix errors"],
       "legalBasis": "legitimate interests (security)",
-      "retention": "Request logs: as long as Supabase keeps them for the plan in use: [[LOG_RETENTION]]. Sign-in records: to confirm",
-      "recipients": ["supabase"],
+      "retention": "Request logs: as long as each host keeps them for the plan in use: [[LOG_RETENTION]]. Sign-in records: [[SIGN_IN_RECORD_RETENTION]]",
+      "recipients": ["supabase", "webhost", "maps"],
       "playDataSafety": {
         "type": "Diagnostics",
         "collected": true,
         "shared": false,
         "purposes": ["Fraud prevention, security, and compliance"]
-      }
+      },
+      "contents": "Network (IP) address, type of device or browser, and the time of each request or sign-in"
     },
     {
       "id": "support.messages",
@@ -316,7 +434,7 @@
       "leavesDevice": false,
       "required": true,
       "visibleTo": "Nobody: encrypted on your phone (AES-256-GCM), with the key in the phone's Keystore or Keychain",
-      "purposes": ["Keep you signed in"],
+      "purposes": ["Keep organisers signed in"],
       "legalBasis": "contract",
       "retention": "Until you sign out or remove the app",
       "recipients": [],
@@ -354,20 +472,244 @@
     "react-native-worklets": "none"
   },
   "toConfirm": [
-    "Play Data safety types for date of birth ('Other info'), terms acceptance ('Other actions') and technical logs with IP addresses ('Diagnostics'): check Google's current definitions before submitting",
+    "Play Data safety types: the age check as 'Other info' (not processed ephemerally, since the result is stored); the meeting place as 'Other user-generated content' rather than a location or 'Address' type (it is a place the organiser types, but it can be someone's home); limit counters as 'App interactions' although some are keyed by a scrambled IP address; IP addresses in technical logs as 'Diagnostics'. Check Google's current definitions before submitting",
     "Whether the password needs its own Data safety entry (Google's list has no password type)",
-    "Whether approximate location counts as ephemeral processing on the Data safety form once the search is built (it is declared as collected until then)",
+    "Guests' names are visible to everyone with the link, and a guest's age is unknown (no account): is the notice at the 'I'm coming' button enough under the GDPR, the UK's Age Appropriate Design Code, Israeli law and the US children's privacy law (COPPA) for guests under 13? Is consent the right basis for guests' names, and does tapping the button bind a guest who is a minor to the community guidelines?",
+    "Organisers aged 16 and 17: the owner chose no parent step. Confirm that is allowed under Israel's Capacity Law (s.4-6, including the presumption for acts customary at that age), what other countries require, and what a contract with a minor means for 'contract' as the legal basis",
+    "Anthropic: whether it keeps or trains on what we send, for how long, where it processes it, its data processing addendum, and its rules for apps with users under 18",
+    "Whether people must be told that the summary was written by AI (the EU AI Act's transparency rules, Art. 50)",
+    "A worldwide launch: the EU representative (GDPR Art. 27), a UK representative (UK GDPR Art. 27), whether the EU Digital Services Act applies (legal representative Art. 13, the reporter's details and telling them the decision Art. 16, statements of reasons Art. 17), whether the UK Online Safety Act applies (an illegal-content risk assessment and a children's access assessment before launch), and which other countries' laws need something",
+    "Whether the random key kept in a guest's browser (to take their name back) needs a cookie notice under the EU's ePrivacy rules, or counts as strictly necessary",
     "Whether a free app run by an individual is 'by way of business' under Israel's Consumer Protection Law",
-    "Whether 13-17 year olds' acceptance of the terms needs a parent's consent in practice (Capacity Law s.4-6), and how to collect it",
     "Whether the Data Security Regulations' individual level still applies once the app has users",
     "How to keep and hand over evidence of child sexual abuse material without breaking Israel's Penal Law s.214 (possession), and the reporting process to the Israel Police and NCMEC",
-    "How to handle sexual content exchanged between two minors of similar age",
-    "How to get and record a parent's or guardian's permission for users under 18, and what access parents may have to a teen's data",
     "What Supabase Auth keeps about sign-ins (IP address, device) in the project's own tables, and for how long",
-    "How long to keep the record of accepted terms (7 years is the usual limitation period in Israel; longer for minors?)",
-    "The GDPR legal basis for each use, and consent for location from EU users under 16 (Art. 8), if offered in the EU",
-    "Whether Israel's rules on transferring data abroad need anything beyond Supabase's agreement",
+    "Whether to keep the record of accepted terms after an account is deleted (for example 7 years, Israel's usual limitation period, which may run longer for minors), and with what identifier. For now it is deleted with the account, as the plan says",
+    "Transfers abroad: the safeguards for each company (the EU standard contractual clauses, and Israel's 2001 regulations on transferring data abroad, which may need a written undertaking from each recipient), to fill in the transfer safeguards in the privacy policy",
     "Move the contact address from a personal Gmail to a business mailbox with a data processing agreement",
-    "An email-sending service for sign-up and password emails (Supabase's built-in one is for testing only): it becomes a processor"
+    "The map service: whether it is a processor or a separate controller (some map platforms' terms make them a controller), which changes the privacy policy and the Data safety 'shared' answer",
+    "Whether the privacy policy's wording is specific enough for consent under Israeli law (vague words such as 'such as' can weaken consent)",
+    "Guests' names with consent as the legal basis when a guest can be below the age of digital consent (13 to 16 in the EU under GDPR Art. 8, 13 in the UK)",
+    "Google Play's target audience of 16-17 and 18+ while guests of any age can open meeting pages in the Android app without an account: the Families policy, and the US children's privacy law (COPPA) 'actual knowledge' test",
+    "Who owns the details the AI writes (copyright in AI output, and Anthropic's terms about outputs), given the terms say the organiser keeps ownership",
+    "Ban records: whether a scrambled copy of a banned account's email may be kept after deletion, on what basis and for how long",
+    "Parents' requests to close a 16-17-year-old's account are confirmed through the account's own email: whether a parent can cancel the agreement under the Capacity Law anyway",
+    "GDPR Art. 14 for people whose names or home addresses organisers write into a sentence or a meeting's text",
+    "Terms sections 6 and 13 (responsibility for others' behaviour, the service 'as it is') under Israel's Standard Contracts Law and EU consumer law",
+    "Whether the random per-name key kept on a guest's device counts as 'Device or other IDs' in the Data safety form"
+  ],
+  "backups": {
+    "by": "supabase",
+    "retention": "Replaced within [[BACKUP_RETENTION]]",
+    "afterRestore": "Everything deleted since the backup was made is deleted again"
+  },
+  "protections": [
+    {
+      "id": "age-check",
+      "promise": "Sign-up refuses anyone under 16, checked in the database too",
+      "where": ["terms-of-service.md", "privacy-policy.md", "child-safety-standards.md"],
+      "status": "planned"
+    },
+    {
+      "id": "random-links",
+      "promise": "Meeting links are random (at least 22 characters) and the organiser can turn a link off or replace it",
+      "where": ["terms-of-service.md", "privacy-policy.md", "child-safety-standards.md"],
+      "status": "planned"
+    },
+    {
+      "id": "pages-expire",
+      "promise": "A meeting's page stops working 1 day after the meeting, and everything about it is deleted automatically 30 days after",
+      "where": [
+        "terms-of-service.md",
+        "privacy-policy.md",
+        "child-safety-standards.md",
+        "account-deletion.md"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "no-indexing",
+      "promise": "Search engines are asked not to list meeting pages, and chat previews of a link show no meeting details",
+      "where": ["privacy-policy.md"],
+      "status": "planned"
+    },
+    {
+      "id": "guest-notice",
+      "promise": "Before adding a name or sending a report, a guest is told what happens to it, and that doing so means agreeing to the community guidelines (with a link)",
+      "where": ["terms-of-service.md", "community-guidelines.md", "child-safety-standards.md"],
+      "status": "planned"
+    },
+    {
+      "id": "no-contacts-in-names",
+      "promise": "A guest name that looks like a phone number or a link is refused, checked in the database",
+      "where": [
+        "terms-of-service.md",
+        "community-guidelines.md",
+        "child-safety-standards.md",
+        "privacy-policy.md"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "take-name-back",
+      "promise": "A guest can take their name back from the same phone or browser until it is deleted, even after the page has closed or the link was turned off",
+      "where": [
+        "privacy-policy.md",
+        "account-deletion.md",
+        "terms-of-service.md",
+        "child-safety-standards.md"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "report-button",
+      "promise": "Every meeting page, in the app and on the web, has a Report button that needs no account, with a 'child at risk' category",
+      "where": ["child-safety-standards.md", "terms-of-service.md", "community-guidelines.md"],
+      "status": "planned"
+    },
+    {
+      "id": "child-reports-first",
+      "promise": "Reports about a child's safety are reviewed first",
+      "where": ["child-safety-standards.md"],
+      "status": "planned"
+    },
+    {
+      "id": "ai-refuses",
+      "promise": "The AI is instructed to refuse meeting details that sexualise or target minors",
+      "where": ["child-safety-standards.md"],
+      "status": "planned"
+    },
+    {
+      "id": "ai-optional",
+      "promise": "Nothing about a meeting goes to Anthropic unless the organiser uses the AI",
+      "where": ["privacy-policy.md", "terms-of-service.md", "processors.md"],
+      "status": "planned"
+    },
+    {
+      "id": "ai-label",
+      "promise": "A summary written by the AI is marked as written by AI",
+      "where": ["privacy-policy.md"],
+      "status": "planned"
+    },
+    {
+      "id": "map-on-tap",
+      "promise": "The map loads only when a guest taps 'Show map'",
+      "where": ["privacy-policy.md", "processors.md"],
+      "status": "planned"
+    },
+    {
+      "id": "plain-notifications",
+      "promise": "Notifications never include a name or the meeting's title",
+      "where": ["privacy-policy.md", "processors.md"],
+      "status": "planned"
+    },
+    {
+      "id": "account-deletion",
+      "promise": "Organisers can delete their account in the app (password confirmed) and by email, and everything listed is deleted",
+      "where": ["account-deletion.md"],
+      "status": "planned"
+    },
+    {
+      "id": "moderation-notices",
+      "promise": "People are told what was done about their content or account and why, and can ask for a review within 6 months",
+      "where": ["terms-of-service.md"],
+      "status": "planned"
+    },
+    {
+      "id": "change-notice",
+      "promise": "Organisers are told in the app at least 30 days before a change to the terms or this policy takes effect",
+      "where": ["terms-of-service.md", "privacy-policy.md"],
+      "status": "planned"
+    },
+    {
+      "id": "restore-deletes",
+      "promise": "After a backup is restored, everything deleted since the backup is deleted again",
+      "where": ["privacy-policy.md"],
+      "status": "planned"
+    },
+    {
+      "id": "processor-agreements",
+      "promise": "Every processor has a data processing agreement in place before it receives data (moving the contact address off personal Gmail is a separate open question)",
+      "where": ["privacy-policy.md", "processors.md"],
+      "status": "planned"
+    },
+    {
+      "id": "no-messaging",
+      "promise": "No messages, chat, comments or profiles between people",
+      "where": ["child-safety-standards.md", "privacy-policy.md"],
+      "status": "planned"
+    },
+    {
+      "id": "no-uploads",
+      "promise": "Nobody can upload a picture, video or file",
+      "where": ["child-safety-standards.md", "privacy-policy.md"],
+      "status": "planned"
+    },
+    {
+      "id": "no-search",
+      "promise": "No search and no list of meetings: a meeting opens only from its link",
+      "where": ["child-safety-standards.md", "privacy-policy.md"],
+      "status": "planned"
+    },
+    {
+      "id": "organiser-only-edits",
+      "promise": "Only a meeting's organiser can change it, enforced by the database even with a modified app",
+      "where": ["privacy-policy.md"],
+      "status": "planned"
+    },
+    {
+      "id": "organiser-controls",
+      "promise": "The organiser can remove any guest name and delete a meeting at any time",
+      "where": ["terms-of-service.md", "account-deletion.md"],
+      "status": "planned"
+    },
+    {
+      "id": "summary-after-edit",
+      "promise": "If the organiser edits by hand after using the AI, the AI summary is removed unless they ask the AI to write it again",
+      "where": ["privacy-policy.md"],
+      "status": "planned"
+    },
+    {
+      "id": "under-16-closure",
+      "promise": "Accounts found to belong to someone under 16 are closed and deleted",
+      "where": ["privacy-policy.md", "child-safety-standards.md", "terms-of-service.md"],
+      "status": "planned"
+    },
+    {
+      "id": "parent-requests",
+      "promise": "Parents' and guardians' requests to remove a child's name or close an account are handled as described",
+      "where": ["privacy-policy.md", "child-safety-standards.md", "account-deletion.md"],
+      "status": "planned"
+    },
+    {
+      "id": "csae-process",
+      "promise": "A written process for child sexual abuse and exploitation: remove and suspend at once, preserve as the law allows, report to the Israel Police and NCMEC, close for good",
+      "where": ["child-safety-standards.md", "terms-of-service.md"],
+      "status": "planned"
+    },
+    {
+      "id": "moderation-queue",
+      "promise": "Reports go to a queue that a person works through",
+      "where": ["terms-of-service.md", "community-guidelines.md", "child-safety-standards.md"],
+      "status": "planned"
+    },
+    {
+      "id": "notices-at-collection",
+      "promise": "A short notice wherever data is asked for (sign-up, 'I'm coming', the report form), as Israel's Privacy Protection Law s.11 requires",
+      "where": ["privacy-policy.md"],
+      "status": "planned"
+    },
+    {
+      "id": "privacy-requests",
+      "promise": "Privacy requests are answered within 30 days, and an account deleted by email within 30 days",
+      "where": ["privacy-policy.md", "account-deletion.md"],
+      "status": "planned"
+    },
+    {
+      "id": "admin-access",
+      "promise": "Only Artem Scherban has administrative access to the data, with two-factor sign-in",
+      "where": ["privacy-policy.md"],
+      "status": "planned"
+    }
   ]
 }

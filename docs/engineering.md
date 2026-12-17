@@ -21,7 +21,7 @@ The tools, environments and routines behind the app. The rules for what code mus
 | pgTAP | Database tests: row level security, grants, functions | `supabase/tests/database/` |
 | EAS Build and Submit | Android builds in the cloud, and uploads to Google Play | `eas.json` |
 | Claude Code | A hook that blocks skipping git hooks, changing `core.hooksPath` and co-author lines, and asks before a force push; skills and review agents for the project's checks. Loads in sessions opened in this repository | `.claude/` (listed in `CLAUDE.md`) |
-| Release check | Lists what still blocks a release: legal placeholders and drafts, the lawyer's review, unbuilt features, the Android permissions Expo generates. Not in CI: it fails until launch. Its permissions part (`--permissions-only`) does run on every push, through `__tests__/docs/permissions-test.ts` | `scripts/release-check.mjs`, `npm run release:check` |
+| Release check | Lists what still blocks a release: legal placeholders and drafts, the lawyer's review, unbuilt features, protections the documents promise that aren't built (the inventory's `protections`), the Android permissions Expo generates. Not in CI: it fails until launch. Its permissions part (`--permissions-only`) does run on every push, through `__tests__/docs/permissions-test.ts` | `scripts/release-check.mjs`, `npm run release:check` |
 
 The app itself does not run in Docker: it runs on phones. Docker runs what the app talks to (the
 local Supabase stack) and, if you want it, the whole development environment.

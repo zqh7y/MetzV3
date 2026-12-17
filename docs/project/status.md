@@ -6,8 +6,8 @@ next, what's still unverified.
 ## In one line
 
 The foundation is built and checked, and the V3 concept is in: one sentence in, one link out
-([overview.md](overview.md)). The first-version plan ([plan-v1.md](plan-v1.md)) waits for the owner's
-approval. No features, no app tables, no users, not on Google Play.
+([overview.md](overview.md)). Phase 1 of the first-version plan ([plan-v1.md](plan-v1.md)) is done: the
+legal drafts describe V3. No features, no app tables, no users, not on Google Play.
 
 ## Done
 
@@ -25,12 +25,15 @@ approval. No features, no app tables, no users, not on Google Play.
 - **Project docs** for new sessions: this folder.
 - **The V3 concept** written up in [overview.md](overview.md), the owner's decisions in
   [decisions.md](decisions.md), and the first-version plan with its safety review in [plan-v1.md](plan-v1.md).
-- **Legal drafts** in [`docs/legal/`](../legal/README.md), written for 13+ with teen protections: privacy
-  policy, terms, community guidelines, child safety standards, account deletion, Data safety answers,
-  database definitions, risk assessment, incident plan, processors, business checklist. A data inventory
-  is the source of truth; `__tests__/docs/legal-test.ts` fails when the documents, `app.json` or
-  `package.json` drift from it. Not reviewed by a lawyer.
-- **Release check**: `npm run release:check` lists everything that blocks a release.
+- **Legal drafts for V3** in [`docs/legal/`](../legal/README.md) (phase 1): organisers 16+, guests without
+  accounts, link-only meetings, the AI, notifications, the map, the 1-day and 30-day rules, worldwide.
+  Privacy policy, terms, community guidelines, child safety standards, account deletion, Data safety
+  answers, database definitions, risk assessment, incident plan, processors, business checklist, and the
+  Google Play checklist. A data inventory is the source of truth; `__tests__/docs/legal-test.ts` fails
+  when the documents, `app.json` or `package.json` drift from it. The services not chosen yet (map, web
+  host, email) are placeholders. Not reviewed by a lawyer.
+- **Release check**: `npm run release:check` lists everything that blocks a release, including every
+  protection the legal documents promise (the inventory's `protections`) until it is built.
 - **Android permissions trimmed**: storage and "draw over other apps" blocked; the generated manifest asks
   only for internet and vibration. A test checks on every push that the permissions Expo generates still
   match the data inventory.
@@ -40,19 +43,13 @@ approval. No features, no app tables, no users, not on Google Play.
 
 ## In progress
 
-- Nothing. Waiting for the owner's approval of [plan-v1.md](plan-v1.md).
-
-## Out of date until phase 1
-
-- **The legal drafts in [`docs/legal/`](../legal/README.md) still describe V2's idea** (finding meetings
-  nearby, 13+, teens kept apart, no private homes, 90-day deletion). Phase 1 of the plan rewrites them
-  for the V3 concept, before any feature is built.
+- Nothing. Phase 2 (accounts) starts when the owner says go.
 
 ## Waiting on the owner
 
-1. **Approving [plan-v1.md](plan-v1.md)**, and its defaults.
-2. **Decisions for later phases** (the AI model, the map service, the email service, the Supabase
-   region): listed in [decisions.md](decisions.md).
+1. **Go for phase 2**, and the email-sending service it needs.
+2. **Decisions for later phases** (the AI model, the map service, the Supabase region, the app's
+   category on Google Play): listed in [decisions.md](decisions.md).
 3. **The domain**, needed for the meeting links (phase 4), after the trademark search.
 4. **The Android package name**, before the first build.
 5. **GitHub security settings**: private vulnerability reporting, Dependabot alerts and security updates
@@ -61,11 +58,11 @@ approval. No features, no app tables, no users, not on Google Play.
 7. **Business steps** in [`docs/legal/business-checklist.md`](../legal/business-checklist.md): trademark
    search for "Metz", accountant, domain and professional email, two-factor sign-in on every account.
 
-## Next, once the plan is approved
+## Next
 
-1. Phase 1: rewrite the legal drafts and the data inventory for the V3 concept (`privacy-sync` skill).
-2. Phase 2: accounts (sign up with email confirmation and the 16+ check, log in, delete the account).
-3. The rest, phase by phase, as [plan-v1.md](plan-v1.md) lists.
+1. Phase 2: accounts (sign up with email confirmation and the 16+ check, log in, delete the account).
+2. The rest, phase by phase, as [plan-v1.md](plan-v1.md) lists.
+3. Phase 6 (moderation) decides what "block" means in Metz, where nobody can message anybody.
 
 ## Never verified, so never claim it works
 

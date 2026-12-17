@@ -1,6 +1,6 @@
 # Plan for the first version
 
-**Status: waiting for the owner's approval. Nothing here is built yet.** Written 2026-12-17 from the
+**Status: accepted; phase 1 is done. Nothing in the app is built yet.** Written 2026-12-17 from the
 owner's concept ([overview.md](overview.md)) and decisions ([decisions.md](decisions.md)). Each phase
 starts only when the owner says so.
 
@@ -8,12 +8,16 @@ starts only when the owner says so.
 
 1. **Sign up** (organisers only): email and password, email confirmed, 16 or older, terms accepted.
 2. **Describe the meeting in one sentence.** The AI fills in the title, date, time, place, description,
-   notes (what to bring, rules) and a short summary for guests.
+   notes (what to bring, rules) and a short summary for guests. The organiser can also type the details
+   by hand: then nothing goes to the AI, and the page has no AI summary. If they edit by hand after
+   using the AI, the summary is removed unless they ask the AI to write it again.
 3. **Check and fix** the details: by hand, or with another sentence ("move it to 20:00").
 4. **Post** and get a link. Share it anywhere.
-5. **Guests open the link**, in the app or in any browser: the summary, every detail, a map of the place,
-   buttons to open it in Google Maps or Waze, and who's coming.
-6. **Guests tap "I'm coming"** and type a name, no account needed. They can take their name back.
+5. **Guests open the link**, in the app or in any browser: the summary, every detail, the address with a
+   "Show map" button, buttons to open it in Google Maps or Waze, and who's coming.
+6. **Guests tap "I'm coming"** and type a name, no account needed, agreeing to the community guidelines.
+   Names that look like a phone number or a link are refused. They can take their name back from the
+   same phone or browser, even after the page has closed.
 7. **The organiser** gets a notification (without names), sees the list, can remove a name, edit, cancel,
    or turn the link off or replace it.
 8. **After the meeting**: the link stops working 1 day after the meeting; everything is deleted 30 days
@@ -28,7 +32,7 @@ Not in the first version: finding meetings, chat or messages, photos, guests' ow
 |---|---|
 | **No location permission at all.** The only place stored is the meeting's, typed by the organiser | The app never needs to know where anyone is. One less permission, one less thing to declare |
 | **Text only, no photos** | Photos bring the worst illegal content (images of child abuse) and need scanning |
-| **No chat or messages** | Nobody can contact anybody through Metz, so there's nothing to block or groom through |
+| **No chat or messages** | Metz gives nobody a way to message anybody, so there's nothing to block or groom through |
 | **The AI never posts by itself.** The organiser checks every field first | The AI can misread a time or an address |
 | **The organiser's sentence isn't kept** once the details are filled in | Only the details are needed |
 | **The birth date is checked at sign-up and not stored**, only "confirmed 16+ on this date" | Minimum data |
@@ -63,12 +67,12 @@ everyone with the link (the owner's choice). Recorded in the risk assessment for
 
 | What | Kept | Who sees it |
 |---|---|---|
-| Organiser: email, password (scrambled by Supabase), display name, "16+ confirmed" date, terms accepted | Until the account is deleted | The organiser; Artem for moderation |
-| Meeting: title, date and time, time zone, place name, address, the place's map point, description, notes, summary, status | 30 days after the meeting | Anyone with the link, until it closes |
-| Guest: the name typed, when | 30 days after the meeting | Anyone with the link, until it closes |
-| Report: reason, text, a copy of what was reported | Until handled, then as the law needs (lawyer) | Artem |
+| Organiser: email, password (scrambled by Supabase), display name, "16+ confirmed" date, terms accepted | Until the account is deleted (whether to keep the terms record longer: the lawyer) | The organiser; Artem for moderation |
+| Meeting: title, date and time, time zone, place name, address, the place's map point, description, notes, summary, status | 30 days after the meeting | Anyone with the link, until it closes; then only the organiser |
+| Guest: the name typed, when, a scrambled key to take it back | 30 days after the meeting | Anyone with the link, until it closes; then only the organiser |
+| Report: reason, text, an optional email to hear the decision, a copy of what was reported | 1 year after the case is closed, longer only for a legal claim or police request | Artem |
 | Phone's notification address (push token) | Until sign-out or account deletion | Nobody; used to send notifications |
-| AI and limit counters | A few days | Nobody |
+| Limit counters | 7 days | Nobody |
 
 ## Technology to add, and why
 
@@ -76,7 +80,7 @@ everyone with the link (the owner's choice). Recorded in the risk assessment for
 |---|---|---|---|
 | The AI | **Claude, from Anthropic**, called only from our server (a Supabase Edge Function), so the key never reaches the phone | Strong in Hebrew and English; can be made to answer in an exact form (structured outputs) | OpenAI (GPT), Google (Gemini). Claude is made by the company that makes me, so weigh my recommendation with that in mind |
 | AI model | To decide in phase 3, by testing real Hebrew and English sentences: **Claude Opus 5.5** (best, about 2-4 US cents a meeting) or **Claude Haiku 5.5** (about 40 times cheaper by list price) | Your cost decision. List prices from Nov 2026, rough guesses before any test | |
-| Address to map point, and the map | To decide in phase 4. Leaning to **Google Maps Platform**: best address data in Israel | The map must not tell a map company about a guest until the guest taps "Open in Maps" | Mapbox, providers built on OpenStreetMap |
+| Address to map point, and the map | To decide in phase 4. Leaning to **Google Maps Platform**: best address data in Israel | The page shows the address and a "Show map" button (owner's choice): the map company hears nothing about a guest until they tap it | Mapbox, providers built on OpenStreetMap |
 | Notifications | **Expo push notifications**, which use Google's Firebase on Android | Expo's own service, works with what we have | Firebase directly, OneSignal |
 | Meeting page on the web, and the link | **The same Expo Router screens, exported for the web**, hosted on our own domain. Android App Links open the app when it's installed | One screen for app and web | A separate website |
 | Emails for sign-up | To decide before phase 2 | Supabase's built-in one is for testing only | |
@@ -94,7 +98,7 @@ involved, and a push. The owner says go for each.
 | 1 | **Legal and data first**: rewrite the legal drafts and the data inventory for this concept (16+, link-only meetings, guests, the AI, notifications, worldwide), and the risk assessment | Your OK on this plan |
 | 2 | **Accounts**: sign up, log in, email confirmation, 16+ check, terms, log out, delete account | An email-sending service |
 | 3 | **Create**: one sentence to a filled-in meeting, check and fix, edit by sentence, post | An Anthropic account and key (you create it; it goes into Supabase's secrets, never the app) |
-| 4 | **The meeting page and the link**, in the app and on the web: summary, details, map, open in Maps or Waze, "I'm coming", report | **The domain** (the trademark search first) |
+| 4 | **The meeting page and the link**, in the app and on the web: summary, details, "Show map", open in Maps or Waze, "I'm coming" (with the guidelines notice, and no phone numbers or links in names), report. The web is for the meeting page only: organisers sign in in the app (the web build's session isn't encrypted). The address becomes a map point on the server when the meeting is saved, and nothing on the page contacts the map service before "Show map" is tapped. To decide: also refuse social media usernames (@name) in guest names | **The domain** (the trademark search first) |
 | 5 | **The organiser's side**: my meetings, the guest list, notifications, cancel, turn the link off or replace it, automatic closing and deletion | |
 | 6 | **Moderation**: the report queue and bans | |
 | 7 | **Launch work**: Hebrew (right to left) and English, the app icon, the open-source licences screen, Google Play's closed test (12 testers for 14 days), the release check at zero | The lawyer's review, the Google Play account |

@@ -13,13 +13,14 @@ them before anyone asks.
    19:30, bring 50 shekels for the shopping, don't bring other friends"*.
 2. **The AI fills in everything**: title, date, time, place, a clear description, the notes (what to
    bring, the rules), and a short summary for guests. The organiser checks it, fixes anything by hand or
-   with another sentence ("move it to 20:00"), and posts.
+   with another sentence ("move it to 20:00"), and posts. Organisers who'd rather not use the AI type the
+   details themselves.
 3. **The organiser gets a link** and shares it anywhere: WhatsApp, Instagram, any app.
-4. **Whoever has the link sees everything**, in the app or in any browser: the summary, the details, a
-   map, buttons to open the place in Google Maps or Waze, and who's coming.
+4. **Whoever has the link sees everything**, in the app or in any browser: the summary, the details, the
+   address with a "Show map" button, buttons to open the place in Google Maps or Waze, and who's coming.
 5. **Guests tap "I'm coming"** with a name, no account needed. The organiser gets a notification.
 
-The app is minimal: no useless information, AI at every step. There is no searching for meetings:
+The app is minimal: no useless information, AI at every step (never required). There is no searching for meetings:
 without the link, nobody sees a meeting.
 
 The full first-version plan, with what's built in which order: [plan-v1.md](plan-v1.md).
@@ -34,7 +35,8 @@ The full first-version plan, with what's built in which order: [plan-v1.md](plan
 
 - **Link-only.** Meetings can't be found or browsed; the link is long and random, and the organiser can
   turn it off or replace it. The page closes a day after the meeting; everything is deleted 30 days after.
-- **Nobody can contact anybody through Metz**: no chat, no messages, no profiles to browse.
+- **No messaging between people**: no chat, no messages, no profiles to browse, and guest names that look
+  like a phone number or a link are refused.
 - **Minimum data.** The app never asks where anyone is: the only place stored is the meeting's, typed by
   the organiser. Text only, no photos.
 - **The database enforces the rules.** Row level security decides who sees and changes each row; counts

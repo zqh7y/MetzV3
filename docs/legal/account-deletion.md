@@ -21,23 +21,25 @@ Write to **ytevil68@gmail.com** from the email address of your account, with the
 "Delete my Metz account". We may ask you to confirm the request, so that nobody can delete someone
 else's account. We delete it within 30 days, and tell you when it's done.
 
-A parent or guardian of a user under 18 can ask us the same way to delete their child's account. We
-confirm the request through the account's own email address first.
+A parent or guardian of an organiser under 18 can ask us the same way to delete their child's account. So
+that nobody can pretend to be a parent, we confirm the request through the account's own email address
+first, unless a child's safety means we act at once.
 
 ## What is deleted
 
-- Your email address, password, account ID, date of birth and display name
-- The meetings you created, with their discussions (including other people's messages in them)
-- The list of meetings you joined, and your show-up record
-- Your messages in meeting discussions
+- Your email address, password, account ID, display name, the record that you passed the age check, and
+  the record of which terms you accepted
+- The meetings you organised, with their details, places and guests' names. Their links stop working
+- The address your notifications were sent to
 - The login session on your phone (removing the app also removes it)
 
 ## What we keep, and for how long
 
 | Data | Why | How long |
 |---|---|---|
-| Reports, blocks and moderation decisions involving you, with a copy of anything reported | To keep people safe, and for legal claims and police requests. Deleting an account doesn't delete the evidence of a report | 1 year after the case is closed, longer only while a legal claim or a police request needs it |
-| A record of which terms you accepted, and when | In case of a legal claim | 7 years, the usual time limit for legal claims in Israel |
+| Reports and moderation decisions involving you, with a copy of the reported meeting (which can include guests' names) | To keep people safe, and for legal claims and police requests. Deleting an account doesn't delete the evidence of a report | 1 year after the case is closed, longer only while a legal claim or a police request needs it |
+| A ban record, only if we closed your account for breaking the rules: a scrambled copy of your email address, and when and why | So you can't sign up again | [[BAN_RETENTION]] |
+| Daily limit counters for your account | Against spam and abuse | 7 days |
 | Technical logs | Security | Request logs: [[LOG_RETENTION]]. Sign-in records: [[SIGN_IN_RECORD_RETENTION]] |
 | Emails you sent us | To answer you, and for privacy requests | 2 years after the conversation ends |
 | Backups of the database | To recover from a failure | Replaced within [[BACKUP_RETENTION]] |
@@ -46,5 +48,9 @@ Everything else is deleted. The full details are in the [privacy policy](privacy
 
 ## Deleting some data, not your account
 
-You can delete a meeting you created or a message you wrote at any time, in the app. To delete other
-data, write to ytevil68@gmail.com.
+- **Organisers** can delete a meeting at any time, in the app. Its details, place and guests' names are
+  deleted, and its link stops working.
+- **Guests** don't have an account. To take back a name you added, open the meeting's link on the same
+  phone or browser and remove it; this still works after the page has closed. From another device, write
+  to ytevil68@gmail.com with the meeting's link and the name.
+- Without doing anything, every meeting is deleted 30 days after it happens.

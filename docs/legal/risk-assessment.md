@@ -1,48 +1,58 @@
 # Risk assessment (data protection impact assessment)
 
-> **Draft.** Internal, not published. Not reviewed by a lawyer. Metz meets at least two of the EU's
-> criteria for a full impact assessment (location data, and users under 18), so one is expected before
-> launch if Metz is offered in the EU (GDPR Art. 35). This is its starting point. Review it with the
-> concept, before launch, and whenever a feature changes what data is collected or who sees it.
+> **Draft.** Internal, not published. Not reviewed by a lawyer. Metz shares meeting places and guests'
+> names with whoever has a link, and its guests may be children, so a full impact assessment is likely
+> expected before launch in the EU and the UK (GDPR Art. 35). This is its starting point. Review it
+> before launch, and whenever a feature changes what data is collected or who sees it.
 
 **Last updated:** 2026-12-17
 
 ## What Metz does with data
 
-People create meetings at a place and time, others nearby find and join them, and the people in a
-meeting talk in its discussion. The data is listed in [`data-inventory.json`](data-inventory.json).
+An organiser (16 or older, with an account) writes one sentence about a meeting. Claude, Anthropic's AI,
+turns it into the meeting's details. The organiser checks them, posts, and shares the meeting's link.
+Whoever has the link sees the meeting's page, in the app or a browser, and can add a name to say they're
+coming; everyone with the link sees the names. The organiser gets a notification without names. The page
+closes 1 day after the meeting; everything is deleted 30 days after. The data is listed in
+[`data-inventory.json`](data-inventory.json).
 
 ## Is it necessary and proportionate?
 
 - Only the data the inventory lists, each with a stated purpose. No advertising, analytics or tracking.
-- Location is approximate, used only to search, and never stored: we store where meetings are, not where
-  people are, and the details of past meetings are deleted 90 days after they happen.
-- Date of birth is the minimum needed to enforce the age rules. No ID documents.
-- Everything has a retention period, and deleting an account deletes its data.
+- No location permission: the only place stored is the meeting's, typed by the organiser.
+- Guests need no account; we keep only the name they type, when, and a random key to take it back (plus
+  the short technical logs every website visitor leaves). A name can't contain a phone number or a link.
+- The date of birth is checked at sign-up and not stored.
+- The organiser's sentence is used once and not stored by Metz. Nothing goes to the AI company unless the
+  organiser uses the AI.
+- The map company hears nothing about a guest until the guest taps "Show map".
+- Short retention: a page closes a day after the meeting; everything is deleted 30 days after.
+- No messages, no photos, no profiles, no search.
 
 ## Risks and how we reduce them
 
 | Risk | Who it harms | How likely, how bad (before) | What reduces it | Left over |
 |---|---|---|---|---|
-| **An adult uses Metz to reach a minor** (grooming, sexual abuse) | Users aged 13 to 17 | Possible, catastrophic | Teens and adults in separate spaces; no private messages for teens; teen profiles show only a name; exact place of a teen meeting only for those who joined; reports about minors first; adults found in the teen space banned and reported; [child safety standards](child-safety-standards.md) | **High.** An adult can lie about their age; a date of birth can't prove it. The main reason an 18+ minimum is still recommended |
-| **A meeting goes wrong in person** (assault, robbery, harassment) | Any user | Possible, severe | Public places only; safety advice; report and block; show-up record; people meet in groups; moderation | Medium. Metz can't control what happens offline |
-| **Someone is tracked or stalked** | Any user | Possible, severe | Users' own location never stored; details of past meetings, and who joined them, deleted 90 days after; approximate location for search; exact place only where needed; blocking hides both people from each other everywhere; parents' requests confirmed through the teen's own account | Low to medium |
-| **What someone joins reveals their religion, health or sexual orientation** | Any user | Possible, serious | Attendance visible only to the people in that meeting; never shown outside it; deleted 90 days after the meeting; never used for anything else | Low |
-| **Evidence lost** (an abuser deletes their account before a report is reviewed) | Victims | Possible, serious | A report keeps a copy of what was reported, separate from the account | Low |
-| **A private meeting found by strangers** | Organisers, attendees | Unlikely, serious | Unguessable ids and row level security, not just hidden in the app; tested | Low |
-| **A data breach** | All users | Unlikely, serious | Deny by default; row level security on every table; tests; only the public key in the app; encrypted session; secret scanning; [incident plan](security-and-incidents.md) | Low |
-| **Harassment, hate, spam, scams** | Any user | Likely, moderate | Terms accepted before posting; report and block on everything; a person reviews every report; [community guidelines](community-guidelines.md) | Medium, depends on moderation keeping up |
-| **A child under 13 signs up** | The child | Possible, serious | Age check at sign-up; accounts closed when found; parents can contact us | Medium. Age can be faked |
-| **One person runs everything** (moderation backlog, lost access) | All users | Likely as Metz grows | Plan for help with moderation before growth; two-factor sign-in; recovery plan | Medium |
+| **A forwarded link shows strangers where and when a group meets, and who is coming** | Organisers and guests | Likely, serious | The owner chose to show names to everyone with the link. Guests are warned before adding a name and can use a nickname or take it back; organisers can turn a link off or replace it; the page closes a day after; links can't be guessed; search engines are asked not to list pages; chat previews show no details | **Medium.** The owner's decision; the alternative (names only for the organiser) would lower it |
+| **An adult uses a meeting link to reach a child** | Guests under 18 | Possible, catastrophic | Metz has no messages; guest names can't contain a phone number or a link; no uploads; little is kept about guests; the AI is instructed to refuse content that targets minors; reports about children first; [child safety standards](child-safety-standards.md) | Low to medium. The contact itself happens outside Metz, where the link was sent, or through a meeting's text, which can be reported |
+| **A meeting goes wrong in person** (assault, robbery, harassment) | Anyone at a meeting | Possible, severe | Meetings among people the organiser invites; safety advice; report button on every page; emergency numbers in the terms | Medium. Metz can't control what happens offline |
+| **A home address is spread** (a meeting at someone's home, in a forwarded link) | Whoever lives there | Possible, serious | Organisers are told who sees the page and asked not to post others' addresses without permission; link off or replace; short page life | Medium. The owner chose to allow meetings at homes |
+| **A guest who is a child shows their name** | Guests under 18 | Likely, moderate | The notice before adding a name; nicknames; no phone numbers or links in names; take it back at any time; parents can ask us to remove it; deleted 30 days after | Low to medium. To confirm with the lawyer |
+| **The AI gets a detail wrong** (time, date, address) | Guests, organisers | Likely, moderate | The organiser checks every field before posting; the AI never posts by itself; the summary is marked as written by AI | Low |
+| **Someone tricks the AI** (instructions hidden in the sentence) | Guests, Metz | Possible, moderate | The AI has no tools and sees no other data; its answer must fit a fixed form, checked again before saving; the organiser reviews it; guests' text never goes to the AI | Low |
+| **Organisers aged 16-17 sign up without a parent** | Organisers aged 16-17 | Likely, moderate | The owner chose no parent step. 16 is the GDPR's highest age of digital consent; the lawyer checks Israel's Capacity Law before launch | Low to medium. To confirm with the lawyer |
+| **What a page shows reveals religion, health or sexual orientation** (a religious event, a support group) | Organisers and guests | Possible, serious | Only people with the link see it; nicknames; short page life; never used for anything else | Low to medium |
+| **Evidence lost** (an abuser deletes a meeting before a report is reviewed) | Victims | Possible, serious | A report keeps a copy of the reported meeting, separate from the account | Low |
+| **A data breach** | Everyone | Unlikely, serious | Deny by default; row level security on every table; tests; only the public key in the app; encrypted session; secret scanning; [incident plan](security-and-incidents.md) | Low |
+| **Spam, scams, offensive names, or an AI bill run up by abuse** | Organisers, Metz | Likely, moderate | Confirmed email to organise; daily limits on AI, meetings and names; organisers remove names; reports; bans | Low to medium |
+| **Someone under 16 becomes an organiser** | The child | Possible, moderate | Age check at sign-up; accounts closed when found; parents can contact us | Medium. Age can be faked |
+| **One person runs everything** (moderation backlog, lost access) | Everyone | Likely as Metz grows | Plan for help with moderation before growth; two-factor sign-in; recovery plan | Medium |
 
 ## Conclusion
 
-With these measures, the risks for adults are acceptable. **The risk to minors stays high**, because age
-can't be verified without collecting much more data. Before launch, with the lawyer, decide between:
-
-1. An 18+ minimum (removes most of the risk, and Google Play's Age-Restricted policy may require it for
-   an app whose core is meeting strangers), or
-2. 13+ with every protection above built, tested, and staffed by enough moderators, and a lawyer's
-   opinion on Israel's Capacity Law and the GDPR's rules for children.
-
-Record the decision in [`docs/project/decisions.md`](../project/decisions.md).
+The link-only concept removes most of the risks of the old idea (strangers finding each other, location
+history, private messages). The risks left are mostly about forwarded links: what a page shows, and to
+whom. Two of them follow the owner's decisions (guests' names visible to everyone with the link, and
+meetings at homes allowed) and are recorded in [`docs/project/decisions.md`](../project/decisions.md).
+Before launch, with the lawyer: confirm the guest-name notice is enough for guests who may be children,
+and what organisers aged 16 and 17 need under Israeli law and in other countries.

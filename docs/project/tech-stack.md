@@ -56,10 +56,11 @@ policy and the Data safety form.
 
 | Need | Options | Leaning |
 |---|---|---|
-| Map | Expo Maps or react-native-maps (Google Maps on Android), MapLibre (open source), Leaflet in a WebView (V2) | Decide when the map is built. The map provider sees the area being viewed |
-| "Near me" search | PostGIS (Postgres add-on) | PostGIS: it runs inside our own database, so locations aren't sent anywhere else |
-| Push notifications | expo-notifications, which uses Firebase Cloud Messaging on Android | expo-notifications. Notification text never holds personal data |
-| Public web pages (privacy policy, terms, delete account) | EAS Hosting (this app's web build), GitHub Pages (needs a public repository or GitHub Pro), another host | EAS Hosting: the pages live in this codebase, next to the app |
+| The AI (phase 3) | Claude from Anthropic, called only from a Supabase Edge Function; OpenAI (GPT); Google (Gemini) | Claude: strong in Hebrew and English, answers in an exact form. Model: Claude Opus 5.5 or the much cheaper Claude Haiku 5.5, decided by testing real sentences. Claude is made by the company that makes Claude Code, so weigh that recommendation with it in mind |
+| Address to map point, and the map (phase 4) | Google Maps Platform, Mapbox, providers built on OpenStreetMap | Google Maps Platform: best address data in Israel. The page shows a "Show map" button: the map company isn't told about a guest until they tap it |
+| Push notifications (phase 5) | Expo push notifications (expo-notifications, which uses Firebase Cloud Messaging on Android), Firebase directly, OneSignal | Expo push. Notification text never holds names or other personal data |
+| Meeting pages and the legal pages on the web (phase 4) | The same Expo Router screens exported for the web, on Metz's own domain (host not chosen: EAS Hosting or another); a separate website | The app's own screens: one screen for app and web. Android App Links open the app when it's installed |
+| Sign-up and password emails (phase 2) | Not compared yet | Supabase's built-in email is for testing only |
 | Crash reports | Sentry, or none | None until the privacy policy covers it |
 
 ## Every package

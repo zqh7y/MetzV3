@@ -6,7 +6,7 @@
 > The detail for each kind of data is in [`data-inventory.json`](data-inventory.json), which is part of
 > this document. **Review it every year by 31 December**, and whenever what Metz collects changes.
 
-**Last updated:** 2026-12-17 · **Status:** the database is designed, not in use. No personal data is held.
+**Last updated:** 2026-12-17 · **Status:** the database is planned (no app tables yet) and not in use. No personal data is held.
 
 ## The database
 
@@ -15,46 +15,55 @@
 | Name | Metz users database |
 | Controller | Artem Scherban, an individual, Israel, ytevil68@gmail.com |
 | Responsible for security | Artem Scherban |
-| Data protection officer | None. Not required at launch as far as is known; check again at each review (location-based services are a possible trigger) |
-| Representative in the EU | [[EU_REPRESENTATIVE]] (only if offered in the EU) |
+| Data protection officer | None. Not required at launch as far as is known; check again at each review |
+| Representatives | EU: [[EU_REPRESENTATIVE]]. UK: [[UK_REPRESENTATIVE]] (Metz is offered worldwide) |
 | Where it is hosted | Supabase, region [[SUPABASE_REGION]] |
 | Who has access | Artem Scherban only, who is also the only moderator. Nobody else has access to the database, the Supabase dashboard or the backups |
 
 ## Purposes
 
-To run Metz, an app for meeting people nearby in real life: accounts, finding and organising meetings,
-talking within a meeting, keeping users safe (reports, blocks, moderation, age protections), security,
-and answering users. The purpose of each kind of data is in the inventory. Data is not used for
-advertising, sold, or used for any other purpose.
+To run Metz, which turns an organiser's sentence into one link with everything about a meeting:
+organisers' accounts, filling in meetings with AI, showing a meeting to the people who have its link,
+guests saying they're coming, notifying organisers, keeping people safe (reports, moderation, the age
+check), security, and answering people. The purpose of each kind of data is in the inventory. Data is
+not used for advertising, sold, or used for any other purpose.
 
 ## Whose data
 
-- Users of Metz, aged 13 and over, including minors aged 13 to 17
-- People who write to us (users, parents and guardians, the authorities)
+- Organisers, aged 16 and over, including minors aged 16 and 17
+- Guests, who have no account and whose age is unknown: they may be children
+- People who write to us or report a meeting (organisers, guests, parents and guardians, the authorities)
 
 ## Kinds of data
 
 Every category, with its purpose, legal basis, who sees it and how long it is kept, is in the inventory's
 `categories`. Data of special sensitivity under Israel's law (Amendment 13), and special-category data
-under the GDPR, is not collected on purpose, but **which meetings a person joins can reveal it** (religion,
-health, sexual orientation). It is treated as sensitive: not public and not used for anything else.
+under the GDPR, is not collected on purpose. A meeting's details, or a guest's name on a meeting's page,
+can still reveal it (a religious event, a support group). Organisers are told that everyone with the link
+sees the page; the page closes a day after the meeting and is deleted 30 days after.
 
 ## Processors and transfers abroad
 
 | Processor | What it does | Agreement | Where |
 |---|---|---|---|
-| Supabase, Inc. | Database, login and file storage | Data processing addendum with the EU standard contractual clauses, part of its terms | [[SUPABASE_REGION]]; its subprocessors (for example in the United States) under the same clauses |
+| Supabase, Inc. | Database and login | Data processing addendum with the EU standard contractual clauses, part of its terms | [[SUPABASE_REGION]]; its subprocessors (for example in the United States) under the same clauses |
+| Anthropic, PBC | AI that fills in, changes and summarises meetings | Commercial terms and data processing addendum (to confirm before use) | United States (to confirm) |
+| 650 Industries, Inc. (Expo) | Passes notifications to organisers' phones | To confirm before use | United States (to confirm) |
+| Google LLC (Firebase Cloud Messaging) | Delivers notifications to Android phones | To confirm before use | Google's data centres |
+| [[MAP_SERVICE]] | Address to map point, and the map | To choose in phase 4 | [[MAP_SERVICE_REGION]] |
+| [[WEB_HOST]] | Serves the meeting pages and the legal pages | To choose in phase 4 | [[WEB_HOST_REGION]] |
+| [[EMAIL_SERVICE]] | Sign-up and password emails | To choose before phase 2 | [[EMAIL_SERVICE_REGION]] |
 | Google (Gmail) | Receives emails sent to the contact address | None: a consumer account. Move to a business mailbox with an agreement before launch | Google's data centres |
 
 Regulation 15 requires a written agreement with every processor that has access to the data, an
 assessment of its risks before using it, and checking on it. The full list is in [`processors.md`](processors.md).
-Whether Israel's regulations on transferring data abroad need anything beyond the Supabase agreement is
-to be confirmed with the lawyer.
+Whether Israel's regulations on transferring data abroad need anything beyond each company's agreement
+is to be confirmed with the lawyer.
 
 ## Main risks
 
-See the [risk assessment](risk-assessment.md): mainly location, minors, strangers meeting, and what
-joining a meeting can reveal.
+See the [risk assessment](risk-assessment.md): mainly forwarded links (a meeting's place, time and
+guests seen by strangers), guests who may be children, and the AI getting details wrong.
 
 ## Security level
 
@@ -79,4 +88,5 @@ Check the level at every review, and before adding anyone's access.
 
 | Date | By | What was checked | Changes |
 |---|---|---|---|
+| 2026-12-17 | Draft prepared for Artem Scherban | Rewritten for the V3 concept (link-only meetings, organisers 16+, guests without accounts, AI). Not yet reviewed by him or a lawyer | Purposes, people, processors and risks updated |
 | 2026-12-17 | Draft prepared for Artem Scherban | First version, before launch. Not yet reviewed by him or a lawyer | Created |

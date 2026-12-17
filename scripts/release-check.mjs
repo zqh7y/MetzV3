@@ -116,6 +116,12 @@ export function findProblems(root, { introspected } = {}) {
     if (item.status !== 'live')
       problems.push(`Not built yet (status '${item.status}'): ${item.name}`);
   }
+  for (const protection of inventory.protections ?? []) {
+    if (protection.status !== 'live')
+      problems.push(
+        `Promised but not built yet (status '${protection.status}'): ${protection.promise}`,
+      );
+  }
   for (const question of inventory.toConfirm ?? []) problems.push(`Open question: ${question}`);
 
   if (introspected) problems.push(...permissionProblems(inventory, introspected));

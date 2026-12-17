@@ -4,7 +4,8 @@ What Metz needs before it goes on Google Play, checked against Google's help pag
 Google changes these rules often: re-check each source before submitting.
 
 **This is not legal advice.** The legal pages written for Metz are drafts, in [`docs/legal/`](legal/README.md).
-Have a lawyer who knows Israeli privacy law (and EU law, if Metz is offered there) review them before launch.
+Metz launches in Israel and worldwide: have a lawyer who knows Israeli privacy law, and EU and UK law, review
+them before launch.
 The research behind them, with sources, is in [`docs/legal/research/`](legal/research/).
 
 `npm run release:check` lists everything in the repository that still blocks a release.
@@ -13,31 +14,32 @@ Status: ⬜ not started · 🟨 in progress · ✅ done. Owner: **Code** is buil
 
 ## 1. Public web pages
 
-Google needs public URLs for these. They will be routes in this app, hosted on the web.
+Google needs public URLs for these. They will be hosted on Metz's domain, with the meeting pages.
 
 | | Page | Why it's required | Owner |
 |---|---|---|---|
 | 🟨 | Privacy policy ([draft](legal/privacy-policy.md)) | Required for every app that handles personal data; linked in Play Console and inside the app; a web page, not a PDF | Code (draft), lawyer reviews |
 | 🟨 | Terms of use ([draft](legal/terms-of-service.md)) and community guidelines ([draft](legal/community-guidelines.md)) | Users must accept terms before posting (user-generated content policy); must explicitly ban child sexual abuse and exploitation | Code (draft), lawyer reviews |
-| 🟨 | Child safety standards ([draft](legal/child-safety-standards.md)) | Required for apps declared as Social or Dating, whatever the users' ages; URL goes in Play Console | Code (draft) |
+| 🟨 | Child safety standards ([draft](legal/child-safety-standards.md)) | Required for apps in the Social or Dating category (and anonymous or random chat apps, which Metz isn't), whatever the users' ages; URL goes in Play Console. Ready either way | Code (draft) |
 | 🟨 | Delete your account, on the web ([draft](legal/account-deletion.md)) | Account deletion must also be possible outside the app; URL goes in the Data safety form | Code |
-| ⬜ | Hosting for these pages | Public, not geofenced, no analytics. Not chosen yet | Code, **you** approve |
+| ⬜ | Hosting for these pages | Public, not geofenced, no analytics. The same host as the meeting pages; not chosen yet | Code, **you** approve |
 
 ## 2. Inside the app
 
 | | Requirement | Source policy | Owner |
 |---|---|---|---|
 | ⬜ | Delete account from inside the app, easy to find, deleting the data (not just deactivating it) | Account deletion | Code |
-| ⬜ | Accept the terms before posting anything | User-generated content | Code |
-| ⬜ | Report and block users and content, from inside the app | User-generated content | Code |
+| ⬜ | Accept the terms before posting anything: organisers at sign-up; guests agree to the community guidelines when they add a name or report, with a link at the button | User-generated content | Code |
+| ⬜ | Report a meeting and its organiser from the meeting page, in the app and on the web. Blocking: Metz has no contact between people and no feed, so what a block should do is decided in phase 6 (moderation) | User-generated content | Code |
 | ⬜ | A way to raise child safety concerns without leaving the app | Child safety standards | Code |
 | ⬜ | Moderation queue that a person actually works through | User-generated content | Code, then **you** moderate |
-| ⬜ | Age check at sign-up (date of birth; under 13 refused) | Child safety, UGC | Code |
-| ⬜ | Teen protections while the minimum age is 13: teens and adults in separate spaces, no private messages for teens, minimal teen profiles, exact place of a teen meeting only for those who joined, reports about minors first | Child safety standards, Families policy (the 13–15 and 16–17 groups can count as children) | Code |
+| ⬜ | Age check at sign-up (date of birth; under 16 refused), in the database too | Child safety, UGC | Code |
+| ⬜ | Protections that hold even if a guest is a child (guests have no account and no checked age): no messages between people, no photos, no search, pages close a day after the meeting, a short safety note on every meeting page, reports about children first | Child safety standards | Code |
 | ⬜ | Privacy policy and terms linked in the app | User data | Code |
-| ⬜ | A short notice where the app asks for data (sign-up first): what is collected, why, whether it's required, who receives it, the right to see and correct it, with a link to the policy | Israel's Privacy Protection Law s.11 | Code |
-| ⬜ | For teens (if the 13–15 or 16–17 groups are targeted, Google may treat them as children): a reminder about real-world risks before they share anything; parents able to manage social features | Families policy | Code |
-| ⬜ | Explain location use in the app before asking for the permission (prominent disclosure, right before the prompt); foreground and approximate only | User data policy; location permissions | Code |
+| ⬜ | A short notice everywhere the app or a meeting page asks for data (sign-up, the "I'm coming" form, the report form): what is collected, why, whether it's required, who receives it, the right to see and correct it, with a link to the policy | Israel's Privacy Protection Law s.11 | Code |
+| ⬜ | AI: report offensive AI-written text from inside the app, and the AI is instructed to refuse prohibited content (child exploitation, deception). Google's examples are chatbots and image generators; Metz's AI only fills in a form, but build both anyway | AI-Generated Content | Code |
+| ⬜ | Ask for notification permission (Android 13 and later) only when the organiser posts a meeting, after saying why; notification text has no names | User data; Android's notification permission | Code (phase 5) |
+| ✅ | No location permission: the app never asks where anyone is. The only place stored is the meeting's, typed by the organiser. If that ever changes: an in-app explanation right before the prompt, foreground and approximate only | User data policy; location permissions | Code |
 | ⬜ | Open-source licences screen | Most packages' licences require their notice to ship with the app | Code |
 | ✅ | Only the Android permissions the app needs: biometrics, storage and "draw over other apps" are blocked in `app.json`, so the generated manifest asks only for internet and vibration (normal permissions, no prompt) | Data minimisation; permissions policy | Code |
 
@@ -49,11 +51,11 @@ The answers are drafted from what the app really does; **you** submit them.
 |---|---|---|
 | 🟨 | Data safety | Answers drafted in [`legal/data-safety.md`](legal/data-safety.md), kept in line with the data inventory by a test |
 | ⬜ | Content rating questionnaire | Users interact and meet in person: answer honestly. Misrepresenting content can get the app removed |
-| ⬜ | Target audience and content | Must match the minimum age. **Risk at 13+:** Google's Age-Restricted policy makes apps whose core is matchmaking or "randomly connecting users… with people they do not know" block minors, and its Families policy says such social apps must not target children. Whether Google sees Metz that way is Google's call. "Restrict Minor Access" works only with an 18+-only audience |
+| ⬜ | Target audience and content | Must match the minimum age: 16-17 and 18+. Google's Age-Restricted policy makes apps whose core is matchmaking or "randomly connecting users… with people they do not know" block minors. Metz is link-only, with no search and no strangers to browse, which is why 16+ was chosen; how Google sees it is still Google's call. "Restrict Minor Access" works only with an 18+-only audience, so it doesn't apply. Google says the 16-17 group "may be considered to include children in some locales": then its Families policy can apply there |
 | ⬜ | Child safety standards | Standards URL, and the named contact (Artem Scherban). Self-certify the in-app reporting |
-| ⬜ | Location permission declaration | Apps requesting precise location (`ACCESS_FINE_LOCATION`) must declare it, enforced from 27 January 2027. Installing `expo-location` adds fine **and** coarse location by default: add `ACCESS_FINE_LOCATION` to `blockedPermissions` when location is built, and use approximate location only |
+| ✅ | Location permission declaration | Not needed: the app asks for no location. (Apps requesting precise location must declare it from 27 January 2027.) If a package ever adds a location permission, the permissions test fails; block it in `app.json` |
 | ⬜ | App access | Reviewers need a working test account, because the app needs sign-in |
-| ⬜ | Store listing | Name, icon, screenshots, descriptions |
+| ⬜ | Store listing | Name, icon, screenshots, descriptions, in Hebrew and English. The category (Social, Events…) decides whether the child safety standards form is required |
 
 ## 4. Only you can do these
 
@@ -73,15 +75,19 @@ The answers are drafted from what the app really does; **you** submit them.
   content to privacy notices, may require a data protection officer for some controllers, and raises fines.
   Israel's data security regulations also apply to databases of personal data.
 - **Israel, minors:** under the Capacity Law, a minor's contract without a parent's consent may be cancelled.
-  There is no digital age of consent in force yet (a draft would set 14). Users under 18 need a parent's or
-  guardian's permission in the drafts.
+  There is no digital age of consent in force yet (a draft would set 14). The owner chose no parent step
+  for organisers aged 16-17; the lawyer confirms whether that holds. Guests have no account and may be
+  children.
 - **Israel, contracts:** the Standard Contracts Law presumes broad liability caps and a foreign court unfair;
   the terms avoid both.
 - **Israel, spam:** marketing messages need prior written consent (up to NIS 1,000 per message without it).
   The drafts promise no marketing without separate consent.
-- **EU (only if Metz is offered there):** GDPR applies: legal basis for each use of data, access and deletion
-  rights, a representative in the EU (Art. 27), records of processing, and an impact assessment (location
-  plus users under 18). The Digital Services Act also needs a legal representative in the EU.
+- **EU and UK (Metz is offered worldwide):** the GDPR and the UK GDPR apply: a legal basis for each use of
+  data, access and deletion rights, a representative in the EU and one in the UK (Art. 27), records of
+  processing, and an impact assessment (guest names shown to anyone with the link, organisers aged 16-17, AI).
+  The EU Digital Services Act may need a legal representative and a point of contact, the UK Online Safety
+  Act may apply, and the EU AI Act asks that people know when text was written by AI. For the lawyer to
+  confirm, with any other country that needs something.
 - **Every country:** what the privacy policy says must match what the app does. A mismatch is the most common way
   apps get into trouble.
 
@@ -90,13 +96,12 @@ The answers are drafted from what the app really does; **you** submit them.
 1. ✅ Who publishes the app: Artem Scherban, personally.
 2. ✅ The email for privacy and child safety requests: the owner's personal email, for now. A professional
    address on Metz's own domain is recommended before launch.
-3. 🟨 Minimum age: 13 for now, the safest documents for a 13+ app. To decide again with the concept: 18+ is the
-   simpler and safer choice for an app about meeting strangers in person (see
+3. ✅ Minimum age: 16 for organisers. Guests need no account (see
    [`legal/risk-assessment.md`](legal/risk-assessment.md)).
-4. Countries: Israel only, or the EU and elsewhere too? (Waiting for the concept.)
-5. Features: the same as Metz V2 (map, meetings, a discussion on each meeting, profiles, Google sign-in,
-   push notifications), or different? Each kind of data goes into the privacy policy and the Data safety form.
-6. The Android package name (for example `com.yourname.metz`). It can never change once the app is on
+4. ✅ Countries: Israel and worldwide, in Hebrew and English.
+5. ✅ Features: the V3 concept in [`project/plan-v1.md`](project/plan-v1.md): one sentence in, one link out.
+6. The app's category on Google Play (Social, Events or another).
+7. The Android package name (for example `com.yourname.metz`). It can never change once the app is on
    Google Play, so it must be chosen before the first build.
 
 ## Sources
@@ -112,6 +117,7 @@ The answers are drafted from what the app really does; **you** submit them.
 - [Age-Restricted Content and Functionality policy](https://support.google.com/googleplay/android-developer/answer/16302250?hl=en)
 - [Families policy](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en)
 - [Data safety form](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)
+- [AI-Generated Content policy](https://support.google.com/googleplay/android-developer/answer/13985936?hl=en)
 - [Precise location declaration](https://support.google.com/googleplay/android-developer/answer/17033915?hl=en)
 - [Policy announcement: 29 October 2026](https://support.google.com/googleplay/android-developer/answer/18100766?hl=en)
 - [Location permission compliance by 27 January 2027 (developer community)](https://support.google.com/googleplay/android-developer/thread/479832550/mandatory-steps-for-location-permission-policy-compliance-by-january-27-2027?hl=en)

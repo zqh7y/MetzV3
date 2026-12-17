@@ -36,6 +36,7 @@ type Inventory = {
   processors: { id: string; name: string; status: string }[];
   categories: Category[];
   packages: Record<string, string>;
+  protections: { id: string; promise: string; where: string[]; status: string }[];
 };
 
 const inventory: Inventory = JSON.parse(read(legal, 'data-inventory.json'));
@@ -97,6 +98,18 @@ describe('the data inventory', () => {
           `${name} sends data to "${sendsTo}", which is not a processor in the inventory`,
         );
       }
+    }
+  });
+
+  test('every protection the documents promise is listed, with where it is promised', () => {
+    expect(inventory.protections.length).toBeGreaterThan(0);
+    const ids = inventory.protections.map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const protection of inventory.protections) {
+      expect(protection.promise.trim()).not.toBe('');
+      expect(['planned', 'live']).toContain(protection.status);
+      expect(protection.where.length).toBeGreaterThan(0);
+      for (const file of protection.where) expect(existsSync(join(legal, file))).toBe(true);
     }
   });
 

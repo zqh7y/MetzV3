@@ -6,107 +6,139 @@
 
 **Last updated:** 2026-12-17 · **In force from:** [[EFFECTIVE_DATE]]
 
-Metz is an app for meeting people near you, in real life. This policy explains what we collect, why,
-who sees it, how long we keep it, and what you can do about it. We wrote it to be read, not skimmed past.
+Metz turns one sentence into one link with everything about a meeting. An organiser describes the
+meeting, Metz's AI can fill in the details, and whoever has the link sees them. This policy explains what we
+collect, why, who sees it, how long we keep it, and what you can do about it.
 
 ## The short version
 
 - We collect only what Metz needs to work and to keep people safe.
 - We never sell your data, show ads, or use analytics or tracking tools.
-- We store where meetings are, not where you are, and we delete the details of past meetings 90 days
-  after they happen.
-- You can see, correct, get a copy of and delete your data. Deleting your account deletes your data,
-  except a few things we keep for safety or the law, for a limited time (listed below).
-- Metz is for people aged at least 13. If you are under 18, you need a parent's or guardian's permission.
+- **Meetings are shared by link only.** Nobody can search for them. But anyone who has a link, including
+  someone it was forwarded to, sees that meeting's page, and the names of the guests who are coming.
+- **We never ask where you are.** The only place we store is the meeting's, typed by the organiser.
+- A meeting's page stops working 1 day after the meeting, and everything about it is deleted 30 days
+  after.
+- When an organiser uses the AI, their sentence and the meeting's details go to **Anthropic**, the
+  company whose AI fills them in. An organiser who types the details by hand sends nothing to Anthropic.
+- You can see, correct, get a copy of and delete your data.
+- Organisers must be **at least 16**. Guests need no account.
 
 ## Who is responsible for your data
 
 Metz is run by **Artem Scherban**, an individual in Israel. He decides how your data is used. In legal
 terms he is the "database controller" under Israel's Privacy Protection Law and the "controller" under
-the EU's General Data Protection Regulation (GDPR).
+the EU's and the UK's General Data Protection Regulation (GDPR).
 
 Contact for anything about your privacy, safety or this policy: **ytevil68@gmail.com**
+
+## Organisers and guests
+
+- **Organisers** have an account. They create meetings and share their links.
+- **Guests** open a link, in the app or in a browser. They need no account. A guest can tap "I'm coming"
+  and type a name.
 
 ## What we collect, and why
 
 > Everything in this table except the login session on your phone is planned: the app doesn't collect
 > it yet. Before launch, the table must match exactly what the app does.
 
-The "legal basis" column is the reason the GDPR allows each use, for users in the EU. "Legitimate
-interest" means a reason of ours that we have weighed against your privacy.
+The "legal basis" column is the reason the GDPR allows each use, for people in the EU and the UK.
+"Legitimate interest" means a reason of ours that we have weighed against your privacy.
 
 | Data | Why we need it | Legal basis | Who can see it | How long we keep it |
 |---|---|---|---|---|
-| **Email address** | To sign you in, confirm your account, reset your password, and contact you about safety or your account | Our agreement with you (contract) | Only you and Metz | Until you delete your account |
-| **Password** | To sign you in. Stored only as a one-way hash: nobody, including us, can read it | Contract | Nobody | Until you delete your account |
-| **Account ID** | A random number that links your account to what you do in the app | Contract | Only Metz | Until you delete your account |
-| **Date of birth** | To check the minimum age and to give users under 18 extra protection | Our legitimate interest in keeping minors safe and enforcing the minimum age | Only Metz. Others may see whether you are a teen or an adult, never your date of birth | Until you delete your account |
-| **Terms you accepted** | To record which version of the terms and guidelines you accepted, and when | Our legitimate interest in being able to show what was agreed, and contract | Only Metz | Until you delete your account, then 7 years, the usual time limit for legal claims in Israel |
-| **Display name** | To show others who is organising or coming to a meeting | Contract | People who see your meetings or your profile | Until you delete your account |
-| **Approximate location** | To show meetings near you. Only if you allow location access; you can say no and search by area instead | Your consent, which you can withdraw in your phone's settings | Nobody. It is never stored in our database and never shown to anyone | Not stored in our database. Supabase's request logs may hold it briefly (see Technical logs) |
-| **Meetings you create** | To publish your meeting (its title, description, time and place) so people can join | Contract | People of your age group (teens or adults): nearby users for a public meeting, only people with the link for a private one | Until 90 days after the meeting, or until you delete it or your account, if sooner |
-| **Meetings you join** | To show who is coming, count people towards a meeting's minimum, and work out your show-up record | Contract | The organiser and the others in that meeting | 90 days after the meeting, or until you delete your account, if sooner. After that only the totals in your show-up record remain |
-| **Show-up record** | To show how reliably you turn up to meetings you join. Only totals, not which meetings | Contract | You and Metz. If other people will see it (for example as a badge), we will say so here first | Until you delete your account |
-| **Messages in meeting discussions** | To let people in a meeting talk to each other | Contract | The people in that meeting | Until the meeting's details are deleted (90 days after it) or your account is |
-| **Reports, blocks and moderation decisions** | To keep people safe, enforce our rules, and handle legal claims and police requests. A report includes a copy of what was reported, so deleting it doesn't delete the evidence | Our legitimate interest in safety, and legal obligation where the law requires us to keep or hand over data | Only the people who moderate Metz. We don't tell the person you report who reported them, unless the law requires it | 1 year after the case is closed, or longer only while a legal claim or a police request needs it. We keep this after an account or meeting is deleted, for this reason only |
-| **Technical logs** (such as your IP address, the type of device and the time of a request or sign-in) | To keep the service secure, stop abuse and fix errors | Our legitimate interest in security | Only Metz and Supabase | Request logs: as long as Supabase keeps them, [[LOG_RETENTION]]. Sign-in records: [[SIGN_IN_RECORD_RETENTION]] |
+| **Email address** (organisers) | To sign you in, confirm your account, reset your password, and contact you about safety or your account | Our agreement with you (contract) | Only you and Metz | Until you delete your account |
+| **Password** (organisers) | To sign you in. Stored only as a one-way hash: nobody, including us, can read it | Contract | Nobody | Until you delete your account |
+| **Account ID** (organisers) | A random number that links your account to the meetings you organise | Contract | Only Metz | Until you delete your account |
+| **Age check** (organisers) | To check that you are at least 16. We ask your date of birth when you sign up, check it, and don't store it: we keep only that you passed the check, and when | Our legitimate interest in enforcing the minimum age | Nobody | The record that you passed: until you delete your account |
+| **Terms you accepted** (organisers) | To record which version of the terms and guidelines you accepted, and when | Our legitimate interest in being able to show what was agreed, and contract | Only Metz | Until you delete your account |
+| **Display name** (organisers) | To show guests who invited them | Contract | Anyone with the link to a meeting you organise, until that page closes | Until you delete your account |
+| **Sentences you write for the AI** (organisers) | To fill in a meeting's details from one sentence, and to change them when you write what to change. You can fill in the details yourself instead, and then nothing about the meeting goes to Anthropic | Contract | Nobody at Metz reads them. They go to Anthropic only to fill in or change the details | Not stored by Metz: used once, then discarded. Anthropic keeps them as its terms say: [[ANTHROPIC_RETENTION]] |
+| **Meeting details** | To show guests everything about the meeting: title, date and time (with the time zone), description, notes (what to bring, the rules), whether the link works, and, when the organiser uses the AI, a short summary it writes. If the organiser then edits by hand, the summary is removed unless they ask the AI to write it again | Contract | The organiser, and anyone with the meeting's link, until the page closes. After that, only the organiser, in the app | The page stops working 1 day after the meeting. Everything is deleted 30 days after the meeting, or sooner if the organiser deletes the meeting or the account. We keep it those 30 days so the organiser can look back at the meeting, and so a report about it can still be checked |
+| **Meeting place** | To show guests where the meeting is, on a map when they tap "Show map", and let them open it in a maps app. It is the place the organiser types (its name, address, and the address's point on a map), never anyone's own location | Contract | The organiser, and anyone with the meeting's link, until the page closes. After that, only the organiser, in the app | As meeting details |
+| **Guest names** | To show who is coming. With each name we keep when it was added, and a scrambled copy of a random key made for that one name and saved on the guest's phone or browser, so they can take the name back. Names that look like a phone number or a link are refused | Your consent: you add your name yourself, and can take it back at any time | **Everyone with the meeting's link**, including the organiser, until the page closes. After that, only the organiser, in the app | Until 30 days after the meeting, or sooner if you take your name back (from the same phone or browser, even after the page has closed), the organiser removes it, or the meeting is deleted. Longer only if the name is part of a report (see below) |
+| **Notification address** (organisers) | To tell you when someone new is coming to your meeting. The address is made by Expo and Google (Firebase) for your phone's copy of Metz. The notification never includes a name or the meeting's title | Contract (the notifications you turned on) | Nobody | Until you sign out, turn notifications off, or delete your account |
+| **Reports and moderation decisions** | To keep people safe, enforce our rules, and handle legal claims and police requests. A report includes the reason, what the reporter wrote, and a copy of the reported meeting (which can include guests' names), so deleting the meeting doesn't delete the evidence. A reporter can add an email address to hear what we decided; it's optional | Our legitimate interest in safety, and legal obligation where the law requires us to keep or hand over data | Only Artem Scherban, who moderates Metz. We don't tell the organiser who reported a meeting, unless the law requires it | 1 year after the case is closed, or longer only while a legal claim or a police request needs it. We keep this after a meeting or account is deleted, for this reason only |
+| **Ban records** | To stop someone whose account we closed for breaking the rules from signing up again. We keep a scrambled copy of the account's email address, and when and why it was closed | Our legitimate interest in safety | Only Artem Scherban | [[BAN_RETENTION]]. We keep this after the account is deleted, for this reason only |
+| **Limit counters** | To stop spam and abuse, with daily limits on AI use, new meetings, guest names and reports. Counted per account, or for someone without an account, per scrambled copy of their network (IP) address | Our legitimate interest in security | Nobody | 7 days |
+| **Technical logs** (your network (IP) address, your type of device or browser, and the time of each request or sign-in) | To keep the service secure, stop abuse and fix errors | Our legitimate interest in security | Only Metz, the companies that host it (Supabase and [[WEB_HOST]]), and [[MAP_SERVICE]] if you tap "Show map" | Request logs: as long as each host keeps them, [[LOG_RETENTION]]. Sign-in records: [[SIGN_IN_RECORD_RETENTION]] |
 | **Emails you send us** | To answer your questions, requests and reports | Our legitimate interest in answering you, and legal obligation for privacy requests | Only Metz | 2 years after the conversation ends |
-| **Login session on your phone** | To keep you signed in. It stays on your phone, encrypted with a key kept in your phone's secure storage | Contract | Nobody | Until you sign out or remove the app |
+| **Login session on your phone** (organisers) | To keep you signed in. It stays on your phone, encrypted with a key kept in your phone's secure storage | Contract | Nobody | Until you sign out or remove the app |
 
 **Backups.** Supabase keeps encrypted backups of our database so data can be recovered after a failure.
 Data you delete stays in them until they are replaced, within [[BACKUP_RETENTION]]. If we ever have to
 restore a backup, we delete again everything that had been deleted since it was made.
 
-**What we never collect:** your contacts, photos you haven't chosen to share, your browsing, your precise
-location, a lasting record of the places you've been, or anything for advertising.
+**What we never collect:** your location, your contacts, your photos, your browsing, or anything for
+advertising. Metz doesn't ask for your phone's location permission at all.
 
-**Sensitive information.** Which meetings you join can reveal things like your religion, health or
-sexual orientation. We treat it as sensitive: it is never shown to anyone outside that meeting, and never
-used for anything except running the meetings you chose to join.
+**Think before you share.** A meeting's page shows its place and time, and the names of the guests, to
+everyone with the link. Share links only with people you'd invite. Organisers can turn a link off or
+replace it at any time. Guests can use a nickname.
 
 ## Do you have to give us this data?
 
 There is no law that requires you to give us any of it. But Metz can't work without some of it:
 
-- **Needed to have an account:** email address, password, date of birth, display name, and accepting
-  the terms. Without them you can't sign up.
-- **Optional:** approximate location (you can search by area instead), and everything you choose to
-  post. Without them, the parts of Metz that use them won't work for you.
+- **To be an organiser:** an email address, a password, your date of birth (checked, not stored), a
+  display name, and accepting the terms. Without them you can't sign up.
+- **Collected automatically** from everyone who uses the app or opens a meeting page, guests included:
+  technical logs and limit counters. Metz can't run safely without them.
+- **Optional:** everything else. Guests don't have to add a name; organisers don't have to use the AI
+  (then nothing about their meeting goes to Anthropic) or turn on notifications.
 
 ## Who receives your data
 
-- **Other Metz users** see only what the table above says they can see.
-- **Supabase** (Supabase, Inc.) hosts our database, login and file storage, and processes your data
-  only on our instructions, under a data processing agreement that includes the EU's standard
-  contractual clauses (contract terms the EU approved for protecting data sent outside it). Your data
-  is stored in [[SUPABASE_REGION]]. Supabase uses its own subprocessors (such as Amazon Web Services) to
-  run its service, and may process some data in other countries under the same agreement.
-- **Google (Gmail)** receives the emails you send to our contact address.
+- **Other people** see only what the table above says they can see.
+- **Companies that work for us**, only on our instructions, under data processing agreements:
+  - **Supabase** (Supabase, Inc.) hosts our database and login. Your data is stored in
+    [[SUPABASE_REGION]]. Supabase uses its own subprocessors (such as Amazon Web Services).
+  - **Anthropic** (Anthropic, PBC) runs Claude, the AI that turns an organiser's sentence into the
+    meeting's details, changes them when asked, and writes the summary for guests. It receives the
+    sentence and the meeting's details, only when the organiser uses the AI. It never receives the names
+    guests add, but a sentence can contain names the organiser writes in it, such as a friend's.
+  - **Expo push service** (650 Industries, Inc.) and **Google (Firebase Cloud Messaging)** deliver
+    notifications to organisers' phones.
+  - **[[MAP_SERVICE]]** turns a meeting's address into a point on the map and draws the map. A meeting
+    page shows the address and a "Show map" button, and doesn't contact it about a guest until the guest
+    taps that button. Then it receives the guest's network (IP) address and browser, as any website does.
+  - **[[WEB_HOST]]** serves the meeting pages and this policy on the web.
+  - **[[EMAIL_SERVICE]]** sends the sign-up and password emails.
+- **Our email provider, Google (Gmail)**, receives the emails you send to our contact address. For now
+  this is a personal Gmail account under Google's own terms, without a data processing agreement. We plan
+  to move to a business mailbox that has one.
+- **Google Maps or Waze**, only if you tap the button to open the place there. From then on their own
+  privacy policies apply.
 - **The police or a court**, when the law requires it, or when someone's life or safety is in danger.
 
 We don't sell, rent or trade your data, and we don't share it with advertisers or data brokers.
 
 ## Children and teens
 
-- Metz is for people aged **at least 13**. We ask for your date of birth when you sign up, and we delete
+- **Organisers must be at least 16.** We check the date of birth when you sign up, and we delete
   accounts that belong to someone younger.
-- **If you are under 18**, you need a parent's or guardian's permission to use Metz.
-- **Teens and adults use Metz separately.** Users aged 13 to 17 see only meetings, profiles and
-  discussions of their own age group, and adults only those of adults. A teen's profile shows only their
-  display name, and the exact place of a teen meeting is shown only to the people who joined it. When a
-  teen turns 18, they move to the adult side.
-- The other protections for users under 18 are in our [child safety standards](child-safety-standards.md).
-- **Parents and guardians** can write to ytevil68@gmail.com to close or delete their child's account.
-  To protect teens from someone pretending to be their parent, we confirm the request through the
-  account's own email address before acting, and we give a copy of a teen's meetings or messages to
-  someone else only where the law requires it.
+- **Guests need no account**, so we don't know their age. A guest can be a child. That's why we keep
+  little about guests: the name they add, when, and a scrambled copy of a random key; a daily count of
+  names added, kept 7 days, under a scrambled copy of their network (IP) address; anything they write in
+  a report; and, as for every website visitor, technical logs (kept [[LOG_RETENTION]]). It's also why
+  Metz refuses names that look like a phone number or a link, and has no messages, uploads or profiles.
+- Our [child safety standards](child-safety-standards.md) explain how we prevent and handle child sexual
+  abuse and exploitation.
+- **Parents and guardians** can write to ytevil68@gmail.com to remove their child's name from a meeting,
+  or to ask us to close the account of an organiser under 18. So that nobody can pretend to be a parent,
+  we confirm a request to close an account through the account's own email address, unless a child's
+  safety means we act at once.
 
 ## How we protect your data
 
-- Everything between the app and our servers is encrypted in transit (HTTPS).
-- Your login session is encrypted on your phone.
-- Our database checks who is asking before it returns or changes anything. It is designed so that one
-  user can't read another user's private data, even with a modified app.
+- Everything between the app, the web pages and our servers is encrypted in transit (HTTPS).
+- An organiser's login session is encrypted on their phone.
+- Our database checks who is asking before it returns or changes anything. It is designed so that a
+  meeting can be opened only with its link, and only its organiser can change it, even with a modified
+  app.
+- Meeting links are long and random, so they can't be guessed. Search engines are asked not to list
+  meeting pages.
 - Only Artem Scherban has administrative access to the data.
 
 No system is perfectly secure. If a breach puts you at risk, we will tell you and the authorities as the
@@ -119,43 +151,54 @@ You can, at any time:
 - **See** the data we hold about you, and get a copy.
 - **Correct** data that is wrong, incomplete, unclear or out of date.
 - **Delete** your account and its data, inside the app or as described in
-  [how to delete your account](account-deletion.md).
-- **Withdraw consent** you gave (for example, location access), without affecting what happened before.
-- **Complain** to Israel's Privacy Protection Authority (the Ministry of Justice), or, if you live in the
-  EU, to your local data protection authority.
+  [how to delete your account](account-deletion.md). Guests can take their name back from the same
+  phone or browser, even after the meeting's page has closed.
+- **Withdraw consent** you gave, without affecting what happened before.
+- **Complain** to Israel's Privacy Protection Authority (the Ministry of Justice), or to the data
+  protection authority where you live.
 
-If you live in the EU you also have the right to restrict or object to some uses of your data, and to
+If you live in the EU or the UK you also have the right to restrict some uses of your data, and to
 receive it in a format a computer can read.
 
+**Your right to object.** If you live in the EU or the UK, you can object at any time to the uses of your
+data that rely on our legitimate interest (see the table). We then stop, unless we have compelling
+reasons, such as keeping people safe or a legal claim.
+
 Write to ytevil68@gmail.com. We answer within 30 days, and may ask you to confirm your identity first.
+For a guest's name, we may ask for the meeting's link, the name, and when you added it, so we remove the
+right one.
 
 ## Messages we send you
 
-We send only messages about your account, your meetings and safety. We will never send you marketing
-messages unless you separately agree to receive them, and you can stop them at any time.
+We send organisers only messages about their account, their meetings and safety, and the notifications
+they turned on. We will never send you marketing messages unless you separately agree to receive them,
+and you can stop them at any time.
 
-## Automated decisions
+## AI and automated decisions
 
-Metz makes no decisions about you that are based only on automated processing and that have legal or
-similarly significant effects. If Metz ever works something out about you automatically that limits what
-you can do (for example a trust level from your show-up record), we will explain it here first, and you
-can ask a person to review it.
+Metz's AI only fills in and changes a meeting's details and writes a summary, from what the organiser
+wrote, and only when the organiser chooses to use it. The organiser checks every detail before posting, and is responsible for it. A summary written by
+the AI is marked as such. Metz makes no decisions about you that are based only on automated processing
+and that have legal or similarly significant effects.
 
 ## Where your data is processed
 
-Metz is run from Israel. Your data is stored with Supabase in [[SUPABASE_REGION]]. The European Union
-recognises Israel as protecting personal data adequately. Where data goes to other countries, such as
-the United States, it is protected by the standard contractual clauses in Supabase's agreement.
+Metz is run from Israel. Your data is stored with Supabase in [[SUPABASE_REGION]]. Anthropic, Expo,
+Google, [[MAP_SERVICE]], [[WEB_HOST]] and [[EMAIL_SERVICE]] may process data in the United States and
+other countries. The European Union recognises Israel as protecting personal data adequately. For data
+that goes to countries without such recognition: [[TRANSFER_SAFEGUARDS]].
 
-## If you live in the EU
+## If you live in the EU or the UK
 
-[[KEEP_ONLY_IF_OFFERED_IN_THE_EU]] Our representative in the EU under the GDPR is [[EU_REPRESENTATIVE]].
-Our legal representative and point of contact under the EU's Digital Services Act: [[DSA_CONTACT]].
+Our representative in the EU under the GDPR (and our legal representative under the EU's Digital
+Services Act, if it requires one) is [[EU_REPRESENTATIVE]]. Our representative in the UK is
+[[UK_REPRESENTATIVE]]. Our point of contact under the EU's Digital Services Act: [[DSA_CONTACT]].
 
 ## Changes to this policy
 
-When we change this policy, we update the date at the top. If a change matters to you, we tell you in the
-app at least 30 days before it takes effect, unless the law or someone's safety requires it sooner.
+When we change this policy, we update the date at the top. If a change matters to you, we tell
+organisers in the app at least 30 days before it takes effect, unless the law or someone's safety requires
+it sooner.
 
 ## Contact
 

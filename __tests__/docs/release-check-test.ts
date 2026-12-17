@@ -16,6 +16,7 @@ function readyInventory() {
     android: { permissions: PERMISSIONS, blockedPermissions: BLOCKED, allowBackup: false },
     processors: [{ id: 'supabase', name: 'Supabase', status: 'live' }],
     categories: [{ id: 'account.email', name: 'Email address', status: 'live' }],
+    protections: [{ id: 'report-button', promise: 'A Report button', status: 'live' }],
     toConfirm: [],
   };
 }
@@ -109,6 +110,16 @@ test.each([
       },
     },
     "Not built yet (status 'planned'): Supabase",
+  ],
+  [
+    'a promised protection is only planned',
+    {
+      inventory: {
+        ...readyInventory(),
+        protections: [{ id: 'x', promise: 'Reports about children first', status: 'planned' }],
+      },
+    },
+    "Promised but not built yet (status 'planned'): Reports about children first",
   ],
   [
     'a question is open',

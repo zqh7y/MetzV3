@@ -29,11 +29,16 @@
    - **Israel's Privacy Protection Authority:** required immediately for a severe incident once the
      database is at medium or high security level. At the individual or basic level there is no legal
      duty, but tell it for any serious breach, and get advice.
-   - **EU data protection authority** (if Metz is offered in the EU): within 72 hours of finding out,
-     unless the breach is unlikely to put anyone at risk.
+   - **The data protection authority of each EU country where affected people live** (Metz has no
+     establishment in the EU, so no single lead authority; our EU representative can help), **and the
+     UK's Information Commissioner's Office**: within 72 hours of finding out, unless the breach is
+     unlikely to put anyone at risk.
+   - **Data protection authorities in other countries** where the affected people live, as their laws
+     require (ask the lawyer).
    - **The police**, for a crime. **Google Play**, if the app itself was affected.
    - **A lawyer**, for anything beyond a minor incident.
-3. **Supabase** tells us of a breach on its side within 48 hours where feasible; the same steps apply.
+3. **Supabase** tells us of a breach on its side within 48 hours where feasible; the same steps apply,
+   and the same for any other company in [`processors.md`](processors.md).
 
 ## After
 
