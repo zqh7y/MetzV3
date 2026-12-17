@@ -69,9 +69,10 @@ npx expo start         # dev server
 ## GitHub settings only the owner can change
 
 - Make the repository private.
-- A ruleset for `main`: require a pull request, require the checks App, Secret scan and Database to
-  pass, block force pushes and deletion. Working alone, don't require an approving review: GitHub
-  doesn't let you approve your own pull request.
+- A ruleset for `main` (needs GitHub Pro for a private repository on a personal account): require a
+  pull request, require the checks App, Secret scan and Database to pass, block force pushes and
+  deletion. Working alone, don't require an approving review: GitHub doesn't let you approve your own
+  pull request. Without Pro, the git hooks and CI are the safety net.
 - Security: turn on private vulnerability reporting (`SECURITY.md` points to it), Dependabot alerts and
   Dependabot security updates.
 
