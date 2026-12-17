@@ -17,6 +17,9 @@ alter default privileges for role postgres in schema public
 
 -- Postgres grants EXECUTE on new functions to PUBLIC through a global default, which a
 -- schema-limited revoke can't remove. This covers functions that postgres creates in any schema,
--- so grant EXECUTE on each function to exactly the roles that need it.
+-- so grant EXECUTE on each function to exactly the roles that need it. That includes helper
+-- functions that row level security policies call (a policy fails with "permission denied for
+-- function" when the role can't execute its helper). Functions of an extension that a migration
+-- installs may be affected too, depending on which role ends up owning them: check their grants.
 alter default privileges for role postgres
   revoke execute on functions from public;

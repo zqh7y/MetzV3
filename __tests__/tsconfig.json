@@ -1,14 +1,12 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "types": [
-      "jest",
-      "node"
-    ]
+    "types": ["jest", "node"]
   },
   "include": [
     "./**/*.ts",
     "./**/*.tsx",
+    "../app.config.ts",
     "../expo-env.d.ts",
     "../.expo/types/**/*.ts"
   ],

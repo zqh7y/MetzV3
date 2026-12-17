@@ -12,9 +12,10 @@ import * as SecureStore from 'expo-secure-store';
 
 import { createEncryptedStorage } from './encrypted-storage';
 
-// Readable once the phone has been unlocked after a restart, and never copied to another
-// device by backups (iOS). Android backups of these keys are turned off by the
-// expo-secure-store config plugin, and app.json turns off Android app backups altogether.
+// Readable once the phone has been unlocked after a restart, and never copied to another device
+// by backups (iOS). On Android, app.json turns cloud backups off, and the expo-secure-store config
+// plugin adds backup and phone-to-phone transfer rules that leave these keys (and the SQLite file
+// holding the ciphertext) out; the Keystore key that protects them never leaves the phone.
 const secureOptions: SecureStore.SecureStoreOptions = {
   keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
 };
@@ -32,9 +33,13 @@ export const authStorage = createEncryptedStorage({
       return key.encoded('base64');
     },
     async encrypt(plaintext, key, additionalData) {
-      const sealed = await aesEncryptAsync(plaintext, await AESEncryptionKey.import(key, 'base64'), {
-        additionalData,
-      });
+      const sealed = await aesEncryptAsync(
+        plaintext,
+        await AESEncryptionKey.import(key, 'base64'),
+        {
+          additionalData,
+        },
+      );
       const combined = await sealed.combined('base64');
       if (typeof combined !== 'string') throw new Error('expected base64 output');
       return combined;

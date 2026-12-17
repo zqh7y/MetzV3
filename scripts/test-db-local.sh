@@ -6,7 +6,9 @@
 #
 # Prefer `npx supabase start && npx supabase test db`, which uses the real Supabase stack. This is
 # the fallback for machines without Docker. The stand-ins are simpler than the real thing, so a
-# pass here is a good sign, not a guarantee.
+# pass here is a good sign, not a guarantee. It runs on whatever Postgres version is installed,
+# while Supabase runs 17 (supabase/config.jsonc). The roles it creates (anon, authenticated,
+# service_role) are cluster-wide and are left in place for the next run.
 #
 # Usage: scripts/test-db-local.sh   (PGHOST/PGUSER etc. pick the server; default: local socket, postgres)
 set -euo pipefail

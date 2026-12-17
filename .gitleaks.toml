@@ -1,0 +1,12 @@
+# Secret scanning rules: gitleaks' defaults, plus the Supabase keys this project must never commit.
+# Used by the pre-commit hook and by CI (gitleaks reads this file from the repository root).
+title = "Metz gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase secret API key (bypasses row level security)"
+regex = '''\bsb_secret_[A-Za-z0-9_-]{16,}'''
+keywords = ["sb_secret_"]

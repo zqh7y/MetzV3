@@ -1,10 +1,10 @@
-# Runs every check on each push to master and on each pull request.
+# Runs every check on each push to main and on each pull request.
 # Actions are pinned to exact commits (the tag is in the comment); Dependabot keeps them current.
 name: Checks
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
 
 permissions:
@@ -12,7 +12,9 @@ permissions:
 
 concurrency:
   group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push to a pull request replaces its older run. Runs on main always finish, so every
+  # commit that lands there is checked.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   app:
@@ -29,7 +31,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - name: Type-check
@@ -46,23 +48,31 @@ jobs:
         run: npm audit --audit-level=high
 
   secrets:
-    name: Secret scan
+    name: Secret scan (whole history)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
+    env:
+      GITLEAKS_VERSION: 8.30.0
+      # From gitleaks_8.30.0_checksums.txt on the gitleaks release page.
+      GITLEAKS_SHA256: 79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install gitleaks (checksum verified)
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+      # Every commit on every branch the checkout fetched, merged branches included.
+      - name: Scan
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --exit-code 1 .'
 
   database:
-    name: Database (security tests, lint)
+    name: Database (security tests, lint, advisor)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -75,5 +85,8 @@ jobs:
         run: supabase db start
       - name: Database tests
         run: supabase test db
+      # Only our schema: Supabase's own `extensions` schema has a lint error that is not ours.
       - name: Database lint
-        run: supabase db lint --fail-on error
+        run: supabase db lint --schema public --fail-on error
+      - name: Security advisor
+        run: supabase issues --type security --fail-on warning
