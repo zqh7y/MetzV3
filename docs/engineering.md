@@ -20,6 +20,8 @@ The tools, environments and routines behind the app. The rules for what code mus
 | Supabase CLI | Local database, migrations, database tests, lint and security checks | `supabase/` |
 | pgTAP | Database tests: row level security, grants, functions | `supabase/tests/database/` |
 | EAS Build and Submit | Android builds in the cloud, and uploads to Google Play | `eas.json` |
+| Claude Code | A hook that blocks skipping git hooks, changing `core.hooksPath` and co-author lines, and asks before a force push; skills and review agents for the project's checks. Loads in sessions opened in this repository | `.claude/` (listed in `CLAUDE.md`) |
+| Release check | Lists what still blocks a release: legal placeholders and drafts, the lawyer's review, unbuilt features, the Android permissions Expo generates. Not in CI: it fails until launch. Its permissions part (`--permissions-only`) does run on every push, through `__tests__/docs/permissions-test.ts` | `scripts/release-check.mjs`, `npm run release:check` |
 
 The app itself does not run in Docker: it runs on phones. Docker runs what the app talks to (the
 local Supabase stack) and, if you want it, the whole development environment.
@@ -68,7 +70,7 @@ npx expo start         # dev server
 
 ## GitHub settings only the owner can change
 
-- Make the repository private.
+- The repository is private (done).
 - A ruleset for `main` (needs GitHub Pro for a private repository on a personal account): require a
   pull request, require the checks App, Secret scan and Database to pass, block force pushes and
   deletion. Working alone, don't require an approving review: GitHub doesn't let you approve your own

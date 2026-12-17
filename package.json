@@ -57,9 +57,11 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p __tests__",
     "format": "prettier --write .",
     "check": "npm run -s typecheck && expo lint && jest --silent",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "release:check": "node scripts/release-check.mjs"
   },
   "private": true,
+  "license": "UNLICENSED",
   "jest": {
     "preset": "jest-expo"
   },

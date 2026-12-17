@@ -28,7 +28,6 @@ do $$ begin
   if not exists (select from pg_roles where rolname = 'service_role') then create role service_role nologin noinherit bypassrls; end if;
 end $$;
 create schema extensions;
-create extension pgtap with schema extensions;
 create schema auth;
 create table auth.users (id uuid primary key, email text);
 create function auth.uid() returns uuid language sql stable as
@@ -50,6 +49,9 @@ for f in supabase/migrations/*.sql; do
   echo "migration: $f"
   psql_db -f "$f" >/dev/null
 done
+# pgTAP goes in after the migrations, as `supabase test db` does, so its functions get the same
+# default privileges (none for anon or authenticated) that the tests meet on the real stack.
+psql_db -c "create extension if not exists pgtap with schema extensions" >/dev/null
 
 failed=0
 for f in supabase/tests/database/*.sql; do
