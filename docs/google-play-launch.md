@@ -53,6 +53,8 @@ Claude drafts the answers from what the app really does; **you** submit them.
 | ⬜ | Google Play developer account and identity verification | |
 | ⬜ | Closed test: at least 12 testers, opted in for 14 days in a row | Required for personal developer accounts created after 13 November 2023, before production access |
 | ⬜ | Lawyer review of the legal pages | |
+| ⬜ | Hosted Supabase project security settings | Apply the auth settings in `supabase/config.jsonc` to the hosted project (`npx supabase config push`, or the dashboard). Turn off **Automatically expose new tables** in the Data API settings. Check the security advisor |
+| ⬜ | GitHub security settings | Turn on Dependabot alerts and security updates, and secret scanning, in the repository's security settings |
 | ⬜ | Someone to work the moderation queue and the child safety contact address | Google expects reports to be acted on in a timely way |
 
 ## 5. The law (for the lawyer to confirm)

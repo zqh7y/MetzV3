@@ -1,6 +1,8 @@
-import 'expo-sqlite/localStorage/install';
 import { createClient } from '@supabase/supabase-js';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
+
+import { authStorage } from './auth-storage';
+import { isSecretSupabaseKey } from './supabase-key';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabasePublishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -11,20 +13,31 @@ if (!supabaseUrl || !supabasePublishableKey) {
   );
 }
 
+// Only the publishable key may ever be in the app. Secret keys bypass row level security.
+if (isSecretSupabaseKey(supabasePublishableKey)) {
+  throw new Error('A Supabase secret key is in the app config. Use the publishable key instead.');
+}
+
+if (!__DEV__ && !supabaseUrl.startsWith('https://')) {
+  throw new Error('The Supabase URL must use https in release builds.');
+}
+
 export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   auth: {
-    storage: localStorage,
+    storage: authStorage,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
   },
 });
 
-// Only refresh the session while the app is in the foreground.
-AppState.addEventListener('change', (state) => {
-  if (state === 'active') {
-    supabase.auth.startAutoRefresh();
-  } else {
-    supabase.auth.stopAutoRefresh();
-  }
-});
+// On the phone, only refresh the session while the app is in the foreground.
+if (Platform.OS !== 'web') {
+  AppState.addEventListener('change', (state) => {
+    if (state === 'active') {
+      supabase.auth.startAutoRefresh();
+    } else {
+      supabase.auth.stopAutoRefresh();
+    }
+  });
+}

@@ -1,0 +1,15 @@
+version: 2
+updates:
+  # Keeps the pinned GitHub Actions up to date.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  # npm: security fixes only. Expo packages must move together with the SDK
+  # (`npx expo install --fix`), so routine version bumps are left to a person.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
