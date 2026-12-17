@@ -4,8 +4,13 @@
 > and has not been reviewed by a lawyer. A lawyer in Israel must review it before launch, and before
 > any of it is relied on.
 
-Metz is published by **Artem Scherban**, an individual in Israel. Minimum age for now: **13**, to be
-decided again with the concept and the lawyer (see the [risk assessment](risk-assessment.md)).
+> **Out of date: these drafts describe the old V2 idea** (finding meetings nearby, 13+, teens kept
+> apart). The V3 concept ([overview](../project/overview.md)) and the owner's decisions (organisers 16+,
+> link-only meetings, guests without accounts, launch worldwide) replace it. Phase 1 of the
+> [plan](../project/plan-v1.md) rewrites every document here before any feature is built.
+
+Metz is published by **Artem Scherban**, an individual in Israel. Minimum age in these drafts: **13**;
+the owner has since decided **16** for organisers, applied in the phase 1 rewrite.
 
 ## The documents
 

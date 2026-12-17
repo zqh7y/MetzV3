@@ -5,7 +5,8 @@ description: Safety and abuse review for a new Metz feature, before it is built.
 
 # Safety review before building a feature
 
-Metz gets strangers to meet in person, and users can be 13 to 17. Safety is designed in before the code.
+Metz gets people to meet in person through links anyone can forward. Organisers can be 16 or 17, and
+guests have no account, so a guest can be any age. Safety is designed in before the code.
 Answer each question below in writing (in the plan, or in the reply), then build what the answers require.
 
 ## 1. How could this be abused?
@@ -25,8 +26,8 @@ Think like each of these, and write down what they could do with the feature:
   each other anywhere, enforced in the database.
 - **Reports go to the moderation queue** a person works through. Reports about minors first.
 - **Terms accepted** before anyone can post.
-- **Teens and adults stay apart** (while the minimum age is 13): the feature must not let an adult see,
-  find or contact a user under 18, or the other way round. Enforced in the database, not the UI.
+- **Safe if a guest is a child:** guests have no account and no checked age. Nothing in Metz may let
+  anyone contact a guest, or learn more about a guest than the name the guest typed.
 - **Minimum data:** only what the feature needs, kept only as long as needed. Where a meeting is, never a
   history of where a person is. Approximate location by default.
 - **Private things are private by the database:** unguessable ids and row level security, never just
@@ -44,7 +45,7 @@ Think like each of these, and write down what they could do with the feature:
 ## 4. Tests that prove it
 
 List the tests the feature needs to prove each protection above, especially in the database (another
-user, a blocked user, a teen and an adult, anon). Each one seen failing once.
+user, a guest without an account, a banned user, anon). Each one seen failing once.
 
 ## 5. Ask, don't guess
 

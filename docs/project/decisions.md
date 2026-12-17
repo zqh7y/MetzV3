@@ -6,6 +6,13 @@ alternatives. Never delete a row: when a decision changes, add a new one that sa
 
 | Date | Decision | By | Why | Instead of |
 |---|---|---|---|---|
+| 2026-12-17 | **The V3 concept: one sentence in, one link out.** The organiser describes a meeting in one sentence; the AI fills in the details; the organiser posts and shares a link; whoever has the link sees everything, in the app or a browser, with a map. No finding meetings. AI also edits by sentence and writes a short summary for guests. Plan: [plan-v1.md](plan-v1.md) | Owner | Meeting details scattered in chats lead to the same questions every time. One organised link answers them | V2's map of nearby meetings to join; AI answering guests' questions (left out of the first version) |
+| 2026-12-17 | **Minimum age for organisers: 16.** Guests need no account | Owner | Strangers can't find each other in this concept, so the risk is lower than V2's. 16 is also the highest age the EU's GDPR sets for consent without a parent | 13+ (more legal work), 18+ (fewer users) |
+| 2026-12-17 | **Launch in Israel and worldwide, in Hebrew and English** | Owner | Reach from the start | Israel only. Worldwide adds EU and UK representatives and more legal work |
+| 2026-12-17 | **Guests tap "I'm coming" with a name, without an account, and everyone with the link sees the names** | Owner | Friends want to see who's coming; an account would slow guests down | Only the organiser sees names, with a count for guests (recommended, because a forwarded link shows the names to strangers); accounts for guests |
+| 2026-12-17 | **The organiser gets a notification when someone is coming, without names** | Owner | The organiser knows without checking | No notifications in the first version |
+| 2026-12-17 | **The meeting page closes 1 day after the meeting; everything is deleted 30 days after** | Owner | A meeting's details are only needed around it | Closing after 7 days and deleting after 90 (the old drafts' rule) |
+| 2026-12-17 | **Dropped two rules from the "meet strangers" idea: teens and adults kept apart, and no meetings at private homes.** Replaces the rows below about separation and private homes | Owner | People meet others they know, by link; meetings at someone's home are a common use. Protections that fit instead: no messaging, link control, report button | Keeping either rule |
 | 2026-12-17 | **Safer defaults in the legal drafts, after an independent review**: details of past meetings (place, time, who joined, the discussion) deleted 90 days after the meeting, keeping only show-up totals; a report keeps a copy of what was reported, so deleting an account doesn't delete evidence; parents' requests confirmed through the teen's own account; no meetings at private homes; no promise to tell the police except about child sexual abuse | Claude, from the review | Keeping a record of every meeting someone went to would be a history of where they've been; an abuser could otherwise delete evidence; someone could pretend to be a parent to find a teen. To confirm with the concept | Keeping meetings until the account is deleted |
 | 2026-12-17 | **The Android build blocks storage and "draw over other apps" permissions**, so it asks only for internet and vibration. Checked in the manifest `npx expo prebuild` generates | Claude | Expo's template adds them by default; Metz uses neither. Fewer permissions, less to declare and explain | Leaving Expo's defaults |
 | 2026-12-17 | **The legal drafts assume the safest teen setup while the minimum age is 13**: teens (13-17) and adults in separate spaces, no private messages for teens, minimal teen profiles, the exact place of a teen meeting only for those who joined | Claude, from the owner's "make it 13+ so documents will be the safest as possible" | Keeping adults and minors apart is the strongest protection a date of birth allows. To confirm with the concept | Mixed meetings with rules |
@@ -29,10 +36,9 @@ alternatives. Never delete a row: when a decision changes, add a new one that sa
 
 | Question | Why it matters | Needed before |
 |---|---|---|
-| The new V3 concept: which features | Decides what data is collected, so the privacy policy and Data safety form follow it | Building any feature |
-| Countries at launch | Decides which laws apply (Israel; GDPR and the DSA for the EU) | Publishing |
-| Minimum age: 13 or 18 | Google Play may require 18+ for an app about meeting strangers; 13+ needs teen protections and parental consent | The concept, and before publishing |
-| Teen protections (13-17), if 13+ stays. The drafts assume full separation of teens and adults | The biggest safety risk in the app | Any feature that lets people find or contact each other |
+| Approving the first-version plan, [plan-v1.md](plan-v1.md), and its defaults | It decides what is built and what data is collected | Phase 1 |
+| The AI model: Claude Opus 5.5 or the much cheaper Claude Haiku 5.5 | Cost per meeting, and quality in Hebrew | Phase 3 |
+| The map and address service (Google Maps Platform recommended) | Another company receives the address of each meeting | Phase 4 |
+| The email-sending service | Sign-up and password emails; Supabase's built-in one is for testing only | Phase 2 |
 | The Supabase region | Where users' data is stored. An EU region (Frankfurt) is recommended: Israel and the EU recognise each other's data protection | Creating the hosted project |
-| The Android package name, like `com.name.metz` | Can never change once the app is on Google Play | The first build |
-| Where the public legal pages are hosted | Google Play needs public URLs | Publishing |
+| The domain, and the Android package name, like `com.name.metz` | The links live on the domain; the package name can never change once the app is on Google Play | Phase 4, and the first build |

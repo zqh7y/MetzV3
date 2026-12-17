@@ -2,8 +2,9 @@
 
 # Metz V3: project rules
 
-Metz is an app for meeting people near you, in real life. It will ship on Google Play.
-Strangers meeting in person makes safety, privacy and security part of every feature, not a later pass.
+Metz turns one sentence into one link with everything about a meeting, for people meeting in real life.
+It will ship on Google Play. People meeting in person, through links anyone can forward, makes safety,
+privacy and security part of every feature, not a later pass.
 These rules apply to every change.
 
 ## Start here
@@ -11,13 +12,15 @@ These rules apply to every change.
 @docs/project/overview.md
 @docs/project/status.md
 
-When needed: `docs/project/architecture.md` (how it fits together), `docs/project/tech-stack.md` (every
+When needed: `docs/project/plan-v1.md` (the first-version plan: what is built, in which order, and its
+safety review), `docs/project/architecture.md` (how it fits together), `docs/project/tech-stack.md` (every
 technology and package, and why), `docs/project/decisions.md` (what was decided, by whom, why),
 `docs/legal/README.md` (the legal drafts), `docs/google-play-launch.md`, `docs/engineering.md`.
 
 ## Working with the owner
 
-- Don't build features until the owner asks. The owner is writing the new V3 concept.
+- Don't build features until the owner asks. Build only what the owner approved in
+  `docs/project/plan-v1.md`, one phase at a time, and only when the owner says go.
 - **Ask, never guess**: missing personal details (names, emails, addresses) and decisions that are the
   owner's (features, ages, countries, who can see what) are asked with a clear question and options.
 - When a technology is added or changed, tell the owner in the reply, in a few plain words: what it is,
@@ -121,8 +124,8 @@ Never claim "no bugs" or "fully secure". Say what was checked and what was not.
 - Reports go to a moderation queue that a person acts on. Blocked users can't see or contact each other.
 - Child sexual abuse and exploitation is prohibited in the terms and community guidelines, and the
   in-app report flow covers it.
-- Enforce the minimum age at sign-up. While it is 13, teens (13-17) and adults are kept apart, in the
-  database: `docs/legal/child-safety-standards.md` lists the protections every feature must keep.
+- Enforce the minimum age for an account (16) at sign-up, in the database too. Guests have no account and
+  no checked age: every feature must stay safe if a guest is a child.
 
 **Dependencies**
 - Add packages with `npx expo install`. Keep the lockfile committed. Prefer Expo and Supabase packages

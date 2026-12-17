@@ -1,51 +1,47 @@
 # Metz: what it is
 
-> **The concept is being rewritten.** The owner is writing the new Metz V3 concept. Until it arrives,
-> this page describes the idea as it stood in Metz V2, the starting point. When the new concept is in,
-> rewrite this page from it and log the change in [decisions.md](decisions.md).
-
 ## In one line
 
-An app for meeting people near you, in real life.
+**One sentence in, one link out**: everything about a meeting, organised in a single link.
 
-## The idea, as it stood in V2
+## The idea
 
-- Someone posts a plan: a run on the beach, a board games night, a study session. It shows up on a
-  map, and people nearby say they're coming.
-- **Plans built to happen.** A meeting can need a minimum number of people by a deadline. It moves from
-  *open* to *gathering* to *confirmed* as people commit. A full meeting has a waitlist.
-- **A discussion on every meeting**, for "where exactly?" and "running late".
-- **Trust earned by showing up.** After a meeting, people say whether they went. Account tiers
-  (Newcomer, Regular, Reliable) come from attending, show-up rate and account age, never from
-  posting, which can be farmed. Trusted and Moderator are given by hand.
-- **Private meetings** stay off the map and every list, and open only from an unguessable link.
-- **A share page** for every meeting, so someone without the app can see it.
-- **Moderation**: meetings from new organisers are reviewed first; everything can be reported; bans.
+People ask the same questions before every meetup: where exactly, what time, what to bring. Metz answers
+them before anyone asks.
+
+1. **The organiser writes one sentence**, for example: *"meeting with friends at Sokolov 80, Holon at
+   19:30, bring 50 shekels for the shopping, don't bring other friends"*.
+2. **The AI fills in everything**: title, date, time, place, a clear description, the notes (what to
+   bring, the rules), and a short summary for guests. The organiser checks it, fixes anything by hand or
+   with another sentence ("move it to 20:00"), and posts.
+3. **The organiser gets a link** and shares it anywhere: WhatsApp, Instagram, any app.
+4. **Whoever has the link sees everything**, in the app or in any browser: the summary, the details, a
+   map, buttons to open the place in Google Maps or Waze, and who's coming.
+5. **Guests tap "I'm coming"** with a name, no account needed. The organiser gets a notification.
+
+The app is minimal: no useless information, AI at every step. There is no searching for meetings:
+without the link, nobody sees a meeting.
+
+The full first-version plan, with what's built in which order: [plan-v1.md](plan-v1.md).
 
 ## Who it's for
 
-- People who want to do things with others nearby, starting in Israel. Which countries at launch is
-  not decided yet.
-- **Minimum age: 13**, the owner's decision (see [decisions.md](decisions.md)). Teens and adults meeting
-  strangers in person is the biggest risk in this app. Teen protections must be designed with the
-  concept, before any feature that lets people find or contact each other.
+- Anyone organising a meetup with people they know: friends, a class, a team, a family.
+- **Organisers are 16 or older** (they have an account). Guests need no account.
+- **Launch: Israel and worldwide, in Hebrew and English.**
 
 ## The safety model
 
-Strangers meet in person, so safety is part of every feature, not a later pass:
-
-- **The database enforces the rules.** Row level security decides who sees and changes each row. The
-  app is never trusted: anything that must not be faked (attendance, trust tier, moderation) is written
-  only by database functions.
-- **Minimum data.** Store where a meeting is, never a history of where a person is. Approximate location
-  wherever it's enough.
-- **Report and block everything**, from inside the app. Reports go to a queue that a person works
-  through. Blocked users can't see or contact each other.
-- **Trust comes from behaviour** (showing up), not from activity.
-- **Teens get stronger protections** than adults. Until the concept decides otherwise, the legal drafts
-  keep teens (13-17) and adults fully apart: separate meetings and profiles, no private messages for
-  teens ([child safety standards](../legal/child-safety-standards.md)). Checked against the law and
-  Google Play's rules with the concept.
+- **Link-only.** Meetings can't be found or browsed; the link is long and random, and the organiser can
+  turn it off or replace it. The page closes a day after the meeting; everything is deleted 30 days after.
+- **Nobody can contact anybody through Metz**: no chat, no messages, no profiles to browse.
+- **Minimum data.** The app never asks where anyone is: the only place stored is the meeting's, typed by
+  the organiser. Text only, no photos.
+- **The database enforces the rules.** Row level security decides who sees and changes each row; counts
+  and statuses are written only by database functions; the app is never trusted.
+- **The AI only fills in a form.** It has no tools and sees nothing else; the organiser checks every
+  field before posting.
+- **Report everything**, from the app and the web page, to a queue that a person works through.
 
 ## Where it came from
 
@@ -53,18 +49,21 @@ Strangers meet in person, so safety is part of every feature, not a later pass:
 |---|---|---|
 | 2023 | GetTogetherGo, MeetingsApp | First tries: a map of meetups, sample data, local accounts |
 | 2024 | Metz | A night-mode map, your location, creating a meeting |
-| 2026 | Metz V2 | Flask API, PostgreSQL, Firebase login, moderation, a second app for organisers. Not published |
-| Dec 2026 | **Metz V3** (this repository) | Rebuilt on Expo and Supabase, security first |
+| 2026 | Metz V2 | Find meetings nearby on a map, join, trust tiers, moderation. Flask API, PostgreSQL, Firebase login. Not published |
+| Dec 2026 | **Metz V3** (this repository) | A new concept: one sentence in, one link out. Rebuilt on Expo and Supabase, security first |
 
 ## What V3 does differently from V2
 
 | V2 | V3 |
 |---|---|
-| A Flask server we wrote and secured ourselves, on Render | Supabase: no server to run; the database itself enforces access |
-| The whole database held in memory and rewritten on every request | Normal database writes |
+| Find strangers' meetings nearby on a map | No finding: meetings are shared by link with people the organiser chooses |
+| Fill in a form | Write one sentence; the AI fills in the form |
+| Everyone needs an account | Only organisers; guests just open the link |
+| The app knew where you were | The app never asks for your location |
+| A Flask server we wrote and secured ourselves | Supabase: no server to run; the database itself enforces access |
 | Firebase login plus our own tokens | Supabase Auth, tied to the database's access rules |
-| No email confirmation (anyone could take an address) | Email confirmation on, strong passwords, rate limits |
-| Session tokens stored unencrypted on the phone (AsyncStorage) | Session encrypted on the phone, key in the Keychain or Keystore |
+| No email confirmation | Email confirmation on, strong passwords, rate limits |
+| Session tokens stored unencrypted on the phone | Session encrypted on the phone, key in the Keychain or Keystore |
 | Checked by hand | Every push checked: types, lint, tests, database security, secret scan |
 | Privacy policy written at the end | Legal documents live in the repository and a test keeps them matched to the code |
 

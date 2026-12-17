@@ -5,8 +5,9 @@ next, what's still unverified.
 
 ## In one line
 
-The foundation is built and checked. No features, no app tables, no users, not on Google Play.
-Waiting for the owner's new V3 concept before building features.
+The foundation is built and checked, and the V3 concept is in: one sentence in, one link out
+([overview.md](overview.md)). The first-version plan ([plan-v1.md](plan-v1.md)) waits for the owner's
+approval. No features, no app tables, no users, not on Google Play.
 
 ## Done
 
@@ -22,6 +23,8 @@ Waiting for the owner's new V3 concept before building features.
 - **Tooling**: git hooks, Dependabot, dev container, EAS build profiles, issue and pull request templates.
 - **Repository**: private, `main` only, every commit by the owner.
 - **Project docs** for new sessions: this folder.
+- **The V3 concept** written up in [overview.md](overview.md), the owner's decisions in
+  [decisions.md](decisions.md), and the first-version plan with its safety review in [plan-v1.md](plan-v1.md).
 - **Legal drafts** in [`docs/legal/`](../legal/README.md), written for 13+ with teen protections: privacy
   policy, terms, community guidelines, child safety standards, account deletion, Data safety answers,
   database definitions, risk assessment, incident plan, processors, business checklist. A data inventory
@@ -37,14 +40,20 @@ Waiting for the owner's new V3 concept before building features.
 
 ## In progress
 
-- Nothing. Waiting for the concept.
+- Nothing. Waiting for the owner's approval of [plan-v1.md](plan-v1.md).
+
+## Out of date until phase 1
+
+- **The legal drafts in [`docs/legal/`](../legal/README.md) still describe V2's idea** (finding meetings
+  nearby, 13+, teens kept apart, no private homes, 90-day deletion). Phase 1 of the plan rewrites them
+  for the V3 concept, before any feature is built.
 
 ## Waiting on the owner
 
-1. **The new V3 concept**: the features, which decide what data is collected.
-2. **Countries at launch.**
-3. **Teen protections** for ages 13-17, designed with the concept (the drafts assume teens and adults
-   are kept fully apart).
+1. **Approving [plan-v1.md](plan-v1.md)**, and its defaults.
+2. **Decisions for later phases** (the AI model, the map service, the email service, the Supabase
+   region): listed in [decisions.md](decisions.md).
+3. **The domain**, needed for the meeting links (phase 4), after the trademark search.
 4. **The Android package name**, before the first build.
 5. **GitHub security settings**: private vulnerability reporting, Dependabot alerts and security updates
    (Settings, then Security).
@@ -52,12 +61,11 @@ Waiting for the owner's new V3 concept before building features.
 7. **Business steps** in [`docs/legal/business-checklist.md`](../legal/business-checklist.md): trademark
    search for "Metz", accountant, domain and professional email, two-factor sign-in on every account.
 
-## Next, once the concept is in
+## Next, once the plan is approved
 
-1. Rewrite [overview.md](overview.md) from the concept.
-2. Design the data model and the teen protections; update the data inventory and the privacy policy
-   first, then build.
-3. Sign-up and login screens (email confirmation, age check, accepting the terms).
+1. Phase 1: rewrite the legal drafts and the data inventory for the V3 concept (`privacy-sync` skill).
+2. Phase 2: accounts (sign up with email confirmation and the 16+ check, log in, delete the account).
+3. The rest, phase by phase, as [plan-v1.md](plan-v1.md) lists.
 
 ## Never verified, so never claim it works
 
