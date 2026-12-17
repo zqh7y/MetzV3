@@ -1,0 +1,17 @@
+name: Feature
+description: Something new the app should do.
+labels: [feature]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What it should do, and for whom
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety and privacy
+      description: >-
+        What data it needs, who can see it, and how it could be misused between strangers. This decides
+        the RLS policies, the report and block flows, and the Data safety answers.

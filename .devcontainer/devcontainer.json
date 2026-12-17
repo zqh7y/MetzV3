@@ -1,0 +1,19 @@
+// A ready-made development environment: Node 22 (as in .nvmrc), Docker for the local Supabase stack,
+// and the recommended editor extensions. Open the folder in VS Code with the Dev Containers extension,
+// or in GitHub Codespaces. Phones reach the dev server with `npx expo start --tunnel`.
+{
+  "name": "Metz",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
+  "features": {
+    // Docker inside the container, for `npx supabase start`.
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  // Expo dev server, Supabase API and Supabase Studio.
+  "forwardPorts": [8081, 54321, 54323],
+  "postCreateCommand": "npm ci",
+  "customizations": {
+    "vscode": {
+      "extensions": ["expo.vscode-expo-tools", "dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  }
+}

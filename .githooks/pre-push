@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs before every push: the same fast checks CI runs, so a broken push is caught here first.
+set -eu
+npm run -s check

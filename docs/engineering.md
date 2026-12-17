@@ -1,0 +1,85 @@
+# How Metz is built and shipped
+
+The tools, environments and routines behind the app. The rules for what code must do are in
+[`CLAUDE.md`](../CLAUDE.md); what Google Play and the law require is in
+[`google-play-launch.md`](google-play-launch.md).
+
+## Tools
+
+| Tool | What it does here | Where it is set up |
+|---|---|---|
+| Git and GitHub | Code and its history. `main` is always releasable | `.gitattributes`, `.github/CODEOWNERS` |
+| Git hooks | Before a commit: refuses `.env` files, scans for secrets. Before a push: types, lint, tests | `.githooks/`, turned on by `npm install` |
+| GitHub Actions | The same checks, plus the database and the whole-history secret scan, on every push to `main` and every pull request | `.github/workflows/checks.yml` |
+| Dependabot | Security updates for npm, GitHub Actions and the dev container | `.github/dependabot.yml` |
+| gitleaks | Secret scanning, with an extra rule for Supabase secret keys | `.gitleaks.toml` |
+| TypeScript, ESLint, Prettier | Types, mistakes and formatting. `npm run format` fixes formatting | `tsconfig.json`, `eslint.config.js`, `.prettierrc.json` |
+| Jest | Unit tests | `__tests__/` |
+| Docker | Runs the local Supabase stack (`npx supabase start`), and the dev container | Docker Desktop, or the dev container |
+| Dev container | A ready Linux environment with Node 22 and Docker, in VS Code or GitHub Codespaces | `.devcontainer/` |
+| Supabase CLI | Local database, migrations, database tests, lint and security checks | `supabase/` |
+| pgTAP | Database tests: row level security, grants, functions | `supabase/tests/database/` |
+| EAS Build and Submit | Android builds in the cloud, and uploads to Google Play | `eas.json` |
+
+The app itself does not run in Docker: it runs on phones. Docker runs what the app talks to (the
+local Supabase stack) and, if you want it, the whole development environment.
+
+## Commands
+
+```bash
+npm install            # also turns on the git hooks
+npm run check          # types, lint and formatting, unit tests (what the pre-push hook runs)
+npm run format         # fix formatting
+npx supabase start     # local Supabase (needs Docker)
+npx supabase test db   # database tests
+npx expo start         # dev server
+```
+
+## Environments
+
+| | Database | Build profile (`eas.json`) | EAS environment | Who installs it |
+|---|---|---|---|---|
+| Local | `npx supabase start` | `development` (dev client) | development | You |
+| Staging | A separate hosted Supabase project | `preview` (APK) | preview | Testers |
+| Production | The production Supabase project | `production` (AAB) | production | Google Play |
+
+- Staging and production are separate Supabase projects, so tests never touch real people's data.
+- Each EAS environment holds `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for its
+  project (`npx eas-cli@latest env:create`). Only those two: a secret key stops the build (`app.config.ts`).
+- Database changes reach a hosted project only through migrations: `npx supabase db push`, staging first.
+
+## Branches, commits and reviews
+
+- `main` is always releasable. Work happens on short branches (`feature/...`, `fix/...`) and reaches
+  `main` through a pull request whose checks pass. The pull request template is the checklist.
+- One change per commit, with a message that says what it does in the imperative ("Add meeting reports").
+- Commits are authored by the owner alone, with no co-author lines.
+
+## Releases
+
+1. `expo.version` in `app.json` is the version people see (1.0.0, 1.1.0...). The build number is kept
+   by EAS (`appVersionSource: remote`) and goes up on every production build.
+2. `npx eas-cli@latest build --platform android --profile production`
+3. `npx eas-cli@latest submit --platform android --profile production` uploads it to the internal
+   testing track as a draft. The app must already exist in Play Console, and EAS needs a Google Service
+   Account key ([Expo's guide](https://docs.expo.dev/submit/android/)).
+4. Test it, then promote it in Play Console: internal, closed testing (12 testers for 14 days, see the
+   launch checklist), then production.
+
+## GitHub settings only the owner can change
+
+- Make the repository private.
+- A ruleset for `main`: require a pull request, require the checks App, Secret scan and Database to
+  pass, block force pushes and deletion. Working alone, don't require an approving review: GitHub
+  doesn't let you approve your own pull request.
+- Security: turn on private vulnerability reporting (`SECURITY.md` points to it), Dependabot alerts and
+  Dependabot security updates.
+
+## Not set up yet, on purpose
+
+Each of these collects data or changes what ships, so the privacy policy and the Data safety answers
+come first:
+
+- Crash reporting (for example Sentry).
+- Over-the-air updates (EAS Update).
+- Analytics: none planned.

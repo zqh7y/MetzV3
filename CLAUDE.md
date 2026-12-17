@@ -14,17 +14,25 @@ A change is not done until all of these pass, and the result is reported honestl
 2. `npm test`, and database tests for every table, policy and function touched:
    `npx supabase start && npx supabase test db` (needs Docker), or `scripts/test-db-local.sh`
    against a local Postgres with pgTAP where Docker isn't available
-3. `npx supabase db lint --fail-on error`, and the Supabase security advisor has no new warnings
-   on the hosted project
+3. `npx supabase db lint --schema public --fail-on error` and `npx supabase issues --type security --fail-on warning`
+   locally, and no new warnings from `npx supabase issues --type security --remote` on the hosted project
 4. A second review of the diff before it is called done: re-read it against the security rules below, and for
    anything touching auth, RLS, database functions, storage or personal data, get an independent review
    (a separate reviewer that sees the code, not the conclusion)
 5. The web preview still loads, when the change affects what the user sees
 
 Every new test must be seen failing once (break the thing it protects, run it, put it back).
-GitHub Actions (`.github/workflows/checks.yml`) runs the same checks plus a secret scan on every push.
+GitHub Actions (`.github/workflows/checks.yml`) runs the same checks, the security advisor and a
+secret scan of the whole history on every push to `main` and every pull request.
 
 Never claim "no bugs" or "fully secure". Say what was checked and what was not.
+
+## Git
+
+- The default branch is `main`. Commits are authored and committed by the owner alone
+  (`zzqxck <113249259+zqh7y@users.noreply.github.com>`, the GitHub no-reply address, which keeps the
+  owner's real email private), with no `Co-Authored-By` or session lines.
+- Never bypass the git hooks (`--no-verify`). Tooling, environments and releases: `docs/engineering.md`.
 
 ## Security rules
 
@@ -40,6 +48,8 @@ Never claim "no bugs" or "fully secure". Say what was checked and what was not.
   by a client `update`. Columns like these are not updatable by `authenticated`.
 - `security definer` functions always `set search_path = ''`, use fully qualified names, check
   `auth.uid()` themselves, and are `revoke`d from `public`/`anon` unless they must be public.
+- Functions that migrations create (as `postgres`, in any schema) grant EXECUTE to nobody by default. Grant it
+  explicitly to the roles that need it, including helper functions that RLS policies call.
 - Validate in the database too: `not null`, `check` constraints for lengths, ranges and enums, foreign keys
   with deliberate `on delete` behaviour. Client validation is for the user's convenience only.
 - Every schema change is a migration in `supabase/migrations/`. Never change the hosted database by hand.
@@ -48,13 +58,16 @@ Never claim "no bugs" or "fully secure". Say what was checked and what was not.
 - The app only ever holds the Supabase URL and the publishable key (`EXPO_PUBLIC_*`). Never a secret key,
   `service_role` key, database password or third-party secret: those live in Edge Function secrets.
 - Never commit `.env.local` or any secret. CI scans for secrets (gitleaks).
-- The app refuses to start with a secret Supabase key (`src/lib/supabase-key.ts`).
+- A secret Supabase key in any `EXPO_PUBLIC_*` variable stops the build (`app.config.ts`), and the app refuses
+  to start with one (`src/lib/supabase-key.ts`). `__tests__/app-config-test.ts` keeps the two checks in agreement.
 
 **Auth and sessions**
 - Email confirmation on. Strong minimum password rules. Rate limits on.
 - The session is stored encrypted on the device: `src/lib/auth-storage.ts` (AES-256-GCM, key in the
   Keychain/Keystore). Never read or write the session any other way.
 - Re-authenticate before sensitive actions (change email or password, delete account).
+- The app uses no biometrics, so `app.json` blocks Android's biometric permissions and sets no Face ID text.
+  A feature that needs them must undo both and update the Play declarations.
 
 **Location and personal data**
 - Collect the minimum. Store where a meeting is, never a history of where a person is.

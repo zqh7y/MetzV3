@@ -8,6 +8,7 @@
     "expo": "~58.1.4",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
+    "expo-dev-client": "~58.0.23",
     "expo-device": "~58.0.5",
     "expo-font": "~58.0.12",
     "expo-glass-effect": "~58.0.6",
@@ -37,8 +38,12 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "expo-doctor": "^1.21.9",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.17",
+    "prettier": "^3.10.3",
     "supabase": "^3.7.0",
     "typescript": "~6.0.3"
   },
@@ -49,10 +54,16 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "jest",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p __tests__"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p __tests__",
+    "format": "prettier --write .",
+    "check": "npm run -s typecheck && expo lint && jest --silent",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "private": true,
   "jest": {
     "preset": "jest-expo"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

@@ -53,8 +53,8 @@ Claude drafts the answers from what the app really does; **you** submit them.
 | ⬜ | Google Play developer account and identity verification | |
 | ⬜ | Closed test: at least 12 testers, opted in for 14 days in a row | Required for personal developer accounts created after 13 November 2023, before production access |
 | ⬜ | Lawyer review of the legal pages | |
-| ⬜ | Hosted Supabase project security settings | Apply the auth settings in `supabase/config.jsonc` to the hosted project (`npx supabase config push`, or the dashboard). Turn off **Automatically expose new tables** in the Data API settings. Check the security advisor |
-| ⬜ | GitHub security settings | Turn on Dependabot alerts and security updates, and secret scanning, in the repository's security settings |
+| ⬜ | Hosted Supabase project security settings | Apply the auth settings in `supabase/config.jsonc` to the hosted project (`npx supabase config push`, or the dashboard). Turn off **Automatically expose new tables** in the Data API settings. Check it with `npx supabase issues --type security --remote` |
+| ⬜ | GitHub settings | Make the repository private. Add a ruleset for `main` (require a pull request and the checks App, Secret scan and Database; block force pushes and deletion). Turn on private vulnerability reporting, Dependabot alerts and Dependabot security updates. GitHub's own secret scanning may not be offered for a private repository on a personal plan; the gitleaks job in CI scans every commit either way. Details in `docs/engineering.md` |
 | ⬜ | Someone to work the moderation queue and the child safety contact address | Google expects reports to be acted on in a timely way |
 
 ## 5. The law (for the lawyer to confirm)
@@ -67,7 +67,7 @@ Claude drafts the answers from what the app really does; **you** submit them.
 - **Every country:** what the privacy policy says must match what the app does. A mismatch is the most common way
   apps get into trouble.
 
-## Decisions needed before the legal pages
+## Decisions needed from you
 
 1. Who publishes the app: you personally, or a company? (The privacy policy must name them.)
 2. Which email address handles privacy and child safety requests?
@@ -75,6 +75,8 @@ Claude drafts the answers from what the app really does; **you** submit them.
 4. Countries: Israel only, or the EU and elsewhere too?
 5. Features: the same as Metz V2 (map, meetings, a discussion on each meeting, profiles, Google sign-in,
    push notifications), or different? Each kind of data goes into the privacy policy and the Data safety form.
+6. The Android package name (for example `com.yourname.metz`). It can never change once the app is on
+   Google Play, so it must be chosen before the first build.
 
 ## Sources
 
