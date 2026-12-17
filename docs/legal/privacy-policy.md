@@ -48,9 +48,9 @@ The "legal basis" column is the reason the GDPR allows each use, for people in t
 
 | Data | Why we need it | Legal basis | Who can see it | How long we keep it |
 |---|---|---|---|---|
-| **Email address** (organisers) | To sign you in, confirm your account, reset your password, and contact you about safety or your account | Our agreement with you (contract) | Only you and Metz | Until you delete your account |
-| **Password** (organisers) | To sign you in. Stored only as a one-way hash: nobody, including us, can read it | Contract | Nobody | Until you delete your account |
-| **Account ID** (organisers) | A random number that links your account to the meetings you organise | Contract | Only Metz | Until you delete your account |
+| **Email address** (organisers) | To sign you in, confirm your account, reset your password, tell you when your password is set or changes, and contact you about safety or your account | Our agreement with you (contract) | Only you and Metz | Until you delete your account, and for up to a day after that in our copy of the sign-in records (see technical logs). If you start signing up and don't finish, within 3 days; if you're under 16, from our database within 10 minutes, except a record of something we did to your sign-up with our own tools, which keeps it for up to a day (our service providers' logs keep a copy as long as they keep logs: see technical logs) |
+| **Password** (organisers) | To sign you in. Stored only as a one-way hash: nobody, including us, can read it | Contract | Nobody | Until you delete your account. If you start signing up and don't finish, within 2 days; at once if you're under 16 |
+| **Account ID** (organisers) | A random number that links your account to the meetings you organise | Contract | Only Metz | Until you delete your account. If you're under 16, within 10 minutes (our sign-in records keep it longer: see technical logs) |
 | **Age check** (organisers) | To check that you are at least 16. We ask your date of birth when you sign up, check it, and don't store it: we keep only that you passed the check, and when | Our legitimate interest in enforcing the minimum age | Nobody | The record that you passed: until you delete your account |
 | **Terms you accepted** (organisers) | To record which version of the terms and guidelines you accepted, and when | Our legitimate interest in being able to show what was agreed, and contract | Only Metz | Until you delete your account |
 | **Display name** (organisers) | To show guests who invited them | Contract | Anyone with the link to a meeting you organise, until that page closes | Until you delete your account |
@@ -62,7 +62,7 @@ The "legal basis" column is the reason the GDPR allows each use, for people in t
 | **Reports and moderation decisions** | To keep people safe, enforce our rules, and handle legal claims and police requests. A report includes the reason, what the reporter wrote, and a copy of the reported meeting (which can include guests' names), so deleting the meeting doesn't delete the evidence. A reporter can add an email address to hear what we decided; it's optional | Our legitimate interest in safety, and legal obligation where the law requires us to keep or hand over data | Only Artem Scherban, who moderates Metz. We don't tell the organiser who reported a meeting, unless the law requires it | 1 year after the case is closed, or longer only while a legal claim or a police request needs it. We keep this after a meeting or account is deleted, for this reason only |
 | **Ban records** | To stop someone whose account we closed for breaking the rules from signing up again. We keep a scrambled copy of the account's email address, and when and why it was closed | Our legitimate interest in safety | Only Artem Scherban | [[BAN_RETENTION]]. We keep this after the account is deleted, for this reason only |
 | **Limit counters** | To stop spam and abuse, with daily limits on AI use, new meetings, guest names and reports. Counted per account, or for someone without an account, per scrambled copy of their network (IP) address | Our legitimate interest in security | Nobody | 7 days |
-| **Technical logs** (your network (IP) address, your type of device or browser, and the time of each request or sign-in) | To keep the service secure, stop abuse and fix errors | Our legitimate interest in security | Only Metz, the companies that host it (Supabase and [[WEB_HOST]]), and [[MAP_SERVICE]] if you tap "Show map" | Request logs: as long as each host keeps them, [[LOG_RETENTION]]. Sign-in records: [[SIGN_IN_RECORD_RETENTION]] |
+| **Technical logs** (your network (IP) address, your type of device or browser, and the time of each request or sign-in) | To keep the service secure, stop abuse and fix errors | Our legitimate interest in security | Only Metz, the companies that host it (Supabase and [[WEB_HOST]]), and [[MAP_SERVICE]] if you tap "Show map" | Request logs: as long as each host keeps them, [[LOG_RETENTION]]. Sign-in records: [[SIGN_IN_RECORD_RETENTION]] in our hosts' own logs. The copy in our database (what you did, when, with your email): for up to a day after you delete your account (if you're under 16, the records of what you did go within 10 minutes of our refusal). When we change or delete an account with our own tools, the record of it keeps the account's email for up to a day after the account is deleted, then only what was done, when, and the account's random number, kept [[DB_SIGN_IN_RECORD_RETENTION]] |
 | **Emails you send us** | To answer your questions, requests and reports | Our legitimate interest in answering you, and legal obligation for privacy requests | Only Metz | 2 years after the conversation ends |
 | **Login session on your phone** (organisers) | To keep you signed in. It stays on your phone, encrypted with a key kept in your phone's secure storage | Contract | Nobody | Until you sign out or remove the app |
 
@@ -116,8 +116,11 @@ We don't sell, rent or trade your data, and we don't share it with advertisers o
 
 ## Children and teens
 
-- **Organisers must be at least 16.** We check the date of birth when you sign up, and we delete
-  accounts that belong to someone younger.
+- **Organisers must be at least 16.** We check the date of birth when you sign up, in the app and
+  again on our server. If you're younger, we refuse, and delete your email and password from our
+  database within 10 minutes, except a record of something we did to your sign-up with our own tools,
+  which keeps the email for up to a day (our service providers' logs keep a copy of the email for as
+  long as they keep logs). We also delete accounts that belong to someone younger.
 - **Guests need no account**, so we don't know their age. A guest can be a child. That's why we keep
   little about guests: the name they add, when, and a scrambled copy of a random key; a daily count of
   names added, kept 7 days, under a scrambled copy of their network (IP) address; anything they write in

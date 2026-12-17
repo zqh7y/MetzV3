@@ -1,6 +1,6 @@
 # Plan for the first version
 
-**Status: accepted; phase 1 is done. Nothing in the app is built yet.** Written 2026-12-17 from the
+**Status: accepted; phase 1 is done; phase 2 (accounts) is in progress.** Written 2026-12-17 from the
 owner's concept ([overview.md](overview.md)) and decisions ([decisions.md](decisions.md)). Each phase
 starts only when the owner says so.
 
@@ -83,7 +83,7 @@ everyone with the link (the owner's choice). Recorded in the risk assessment for
 | Address to map point, and the map | To decide in phase 4. Leaning to **Google Maps Platform**: best address data in Israel | The page shows the address and a "Show map" button (owner's choice): the map company hears nothing about a guest until they tap it | Mapbox, providers built on OpenStreetMap |
 | Notifications | **Expo push notifications**, which use Google's Firebase on Android | Expo's own service, works with what we have | Firebase directly, OneSignal |
 | Meeting page on the web, and the link | **The same Expo Router screens, exported for the web**, hosted on our own domain. Android App Links open the app when it's installed | One screen for app and web | A separate website |
-| Emails for sign-up | To decide before phase 2 | Supabase's built-in one is for testing only | |
+| Emails for sign-up | **Supabase Auth's own emails, sent through an email service** chosen with the domain (Brevo recommended: EU company and data) | Supabase's built-in sender is for testing only. Each email carries a code, never a link | Firebase Authentication (checked and declined: see [decisions.md](decisions.md)), Resend, Postmark, Amazon SES |
 
 Every one of these receives some data, so each goes into the data inventory and the privacy policy
 before it's built (`privacy-sync` skill), and the owner hears about it first.
@@ -96,12 +96,114 @@ involved, and a push. The owner says go for each.
 | # | Phase | Needs first |
 |---|---|---|
 | 1 | **Legal and data first**: rewrite the legal drafts and the data inventory for this concept (16+, link-only meetings, guests, the AI, notifications, worldwide), and the risk assessment | Your OK on this plan |
-| 2 | **Accounts**: sign up, log in, email confirmation, 16+ check, terms, log out, delete account | An email-sending service |
+| 2 | **Accounts**: sign up, log in, email confirmation, 16+ check, terms, log out, delete account. How it works: [Phase 2](#phase-2-accounts) below | Nothing: built and tested on the local Supabase; the email service, the domain and a captcha before real sign-ups |
 | 3 | **Create**: one sentence to a filled-in meeting, check and fix, edit by sentence, post | An Anthropic account and key (you create it; it goes into Supabase's secrets, never the app) |
 | 4 | **The meeting page and the link**, in the app and on the web: summary, details, "Show map", open in Maps or Waze, "I'm coming" (with the guidelines notice, and no phone numbers or links in names), report. The web is for the meeting page only: organisers sign in in the app (the web build's session isn't encrypted). The address becomes a map point on the server when the meeting is saved, and nothing on the page contacts the map service before "Show map" is tapped. To decide: also refuse social media usernames (@name) in guest names | **The domain** (the trademark search first) |
 | 5 | **The organiser's side**: my meetings, the guest list, notifications, cancel, turn the link off or replace it, automatic closing and deletion | |
 | 6 | **Moderation**: the report queue and bans | |
 | 7 | **Launch work**: Hebrew (right to left) and English, the app icon, the open-source licences screen, Google Play's closed test (12 testers for 14 days), the release check at zero | The lawyer's review, the Google Play account |
+
+## Phase 2: accounts
+
+**Signing up, in two steps.**
+
+1. **Email, then a code, then the password.** The person types their email and a password: 10 or more
+   characters, with a letter and a digit (checked by the app and by Supabase Auth). The email gets an
+   8-digit code, valid 10 minutes. Only after the code does the app set the password, sign in with it,
+   and end the code's session, so the phone only ever keeps a password session. Asking for the code
+   first wipes any password someone else gave the same email in an unfinished sign-up, so nobody can
+   sign up someone else's email first and keep the account once its owner confirms it. The app keeps
+   the password in memory between the two screens, never in the screen's address (on the web, that
+   would land in the browser's history). The app shows the same thing whether or not the email
+   already has an account; an existing account gets a sign-in code instead, and typing it signs in
+   with the password just chosen.
+2. **Date of birth, display name, terms.** The database function `create_my_account` checks that the
+   person is 16 or older, that they accepted the current terms version, and the name (1 to 40
+   characters; no hidden or blank-looking characters, Unicode's non-characters among them; no accent
+   or other combining mark at the start,
+   and at most 4 in a row), then creates the account with its own timestamps. The date of birth is
+   checked and never stored, and never sent to the login service. The app asks all of it on the first
+   screen and checks it there too, so an under-16 sends nothing at all; if one reaches the database
+   anyway, their sign-up is deleted at once, and the login service's audit log rows of what they did
+   since their sign-up started within 10 minutes (a job every 5 minutes, which keeps only their random
+   id and when they signed up until it runs; the request itself can't read the whole log in time); a
+   row of what the service did to them with the secret key loses their email the following night. The
+   age is the person's own statement, as in every app: nothing stops someone from signing up again
+   with another date, so the app will remember a refusal on the phone (with the screens, not built
+   yet).
+
+A sign-up that never reaches step 2 can do nothing in Metz, and is deleted after a day (a nightly job).
+If the app closes between the steps, signing in again asks for step 2. A session from an emailed code
+alone never counts as signed in: if the app closed before the password was set, the app forgets that
+session when it starts, and the person asks for a new code.
+
+**Signing in, out, and forgetting the password.** Email and password. A forgotten password: the email
+gets a code, the person types it with the new password, and the app sets it, signs in with it and ends
+the code's session, as at sign-up; setting it ends the account's sessions everywhere else, and an email
+tells the person their password was set. "Log out" ends every session of the account; without a
+connection, it still logs out on the phone.
+
+**Deleting the account**, in the app: the person types their password again. The database deletes only
+within 5 minutes of a password sign-in, and only from a session that still exists. Deleting removes the
+login, the account and everything that belongs to it at once. The login service's audit log keeps the
+email: the nightly job (03:47 UTC) deletes the rows of what the person did, and makes the rows of what
+the service did to them with the secret key lose the email, in two passes over the log (doing it in
+the same call would read the whole log each time and could time out once it is large). The job for a
+refused under-16 deletes only that person's rows since their sign-up started, so it can't be used to
+wipe an account's records before the night. (Someone with a leaked secret key could sign in to an
+unfinished sign-up and refuse it, and its records would go within minutes; it holds nothing in Metz,
+and is deleted within a day anyway.) The two jobs take turns (a lock), so they never work on the same rows at once.
+
+**What the database enforces** (`supabase/migrations/20261217184648_accounts.sql`, 121 tests): an
+organiser reads only their own account and can change only its display name; nobody can add, delete or
+backdate an account row directly; anon can do nothing; a session that has ended (logged out, or ended
+by a password change) can't create or delete an account or change the display name, though its access
+token works until it expires (up to an hour). Reading one's own account doesn't need a live session:
+the row is the person's own, and the app needs it to tell an unfinished sign-up from a finished one.
+Later phases' rules must require an account row and a live session for every change, and for reading
+anything about other people, and must never trust a login's `user_metadata`: the person can write it
+through Supabase Auth's API. The policies call `rls.session_is_live()`, in a schema the Data API
+doesn't expose.
+
+### Safety review (feature-safety, then three independent security reviews)
+
+| Who | What they could try | What stops it |
+|---|---|---|
+| Someone under 16 | Sign up | A neutral date-of-birth question; checked in the app and again in the database; nothing sent if under 16, and a sign-up that reaches the database anyway is deleted at once, and the copy of its sign-in records in our database within 10 minutes (a record made with our own tools loses the email the following night). Signing up again with another date is possible, as in every app that asks for an age; the app will remember a refusal on the phone (with the screens) |
+| An adult after a minor | Find or contact someone through accounts | Accounts show nothing to anyone else: no profiles, no search, no contact. Only the display name appears, on that organiser's meetings (phase 4) |
+| A stalker | Learn someone's email or where they are | The email is never shown to anyone. No location at all |
+| Someone who knows another person's email | Sign it up first with their own password, and keep the account once its owner confirms | Sign-up asks for a code first, which wipes any password already given to the email, and the owner's password is set only after their code. Tested against the local Supabase Auth in three orders, with the attacker trying to sign in hundreds of times while the owner confirmed: never in |
+| A scammer or spammer | Mass sign-ups, or emails to people who didn't ask | A confirmed email before any account; Supabase Auth's limits per IP address (30 sign-ins or sign-ups and 30 code checks per 5 minutes; one email per address per minute) and per project. Not enough against many addresses at once: **a captcha before real sign-ups** (waiting on the owner) |
+| Someone who started a sign-up or a reset with another person's email | Talk them into reading out the code | Every code email says, before the code, never to share it and that Metz never asks for it. Someone who reads it out anyway loses the account |
+| Someone guessing codes | Take over an account with a password-reset code | 8-digit codes, valid 10 minutes. Supabase Auth doesn't lock a code after wrong guesses; it limits each IP address to 30 checks per 5 minutes. Someone with thousands of addresses could still guess, slowly, and the owner would get a reset email for every code. **Those limits were never exercised locally** (the local Auth server doesn't apply them); before launch, check on the hosted project that the 31st check from one client is refused, whatever address it claims: [risk assessment](../legal/risk-assessment.md) |
+| Someone guessing emails | Find out whether an email has an account | The app shows the same thing either way. **Supabase Auth's own answers don't**: their details differ, so someone calling it directly can find out; and anyone with an account can ask the "change email" endpoint about any address, which no captcha or limit covers. Known and accepted: [risk assessment](../legal/risk-assessment.md) |
+| Someone who stole a session | Delete the account, change the password, or the email | The phone only keeps password sessions, and changing the password from one needs the current password (Supabase Auth). Deleting needs the password in the last 5 minutes and a live session (database). A session from an emailed code, which can set a new password without the current one, is replaced right after the code, and a leftover one is forgotten when the app starts. Changing the email (not in the app, but Supabase Auth's API allows it) needs a code from both the old and the new address, at most once a minute, and the old address is told. Every password change is emailed |
+| Someone with an ended session | Rename the account in the hour its access token still works | The rename rule requires a live session (database) |
+| Someone faking | The age record, the terms record, another person's account | Only the database writes those columns and timestamps; row level security limits each organiser to their own row |
+| Someone choosing a deceptive name | A name that looks empty, hides characters, or stacks accents over other text | Hidden, blank-looking, default-ignorable and non-characters refused; no combining mark at the start, at most 4 in a row (database and app, checked character by character against each other). Names that imitate Metz or its staff ("Metz Support", also with look-alike letters): reserved in phase 6 |
+
+**Not built in phase 2**, by choice: changing the email address in the app; a captcha (before real
+sign-ups, with the hosted project); Supabase's leaked-password check (Pro plan only). Tried and
+dropped: refusing email changes in the database. Supabase Auth sends its emails before it saves the
+change, so the emails still went out, and without its once-a-minute limit.
+
+**For phase 6 (moderation)**: deleting an account deletes the copy of its sign-in records in our
+database (the email, what was done and when; network addresses are only in Supabase's own logs while
+multi-factor sign-in, passkeys and linking stay off, since the login service writes them for those)
+within a day, which could lose evidence the police may ask for; keep them for accounts that were
+reported, as the law allows (an exception in the nightly clean-up; the 5-minute one only touches
+refused under-16s, who never had an account). Reserve names that imitate Metz or its staff. Staff
+logins have no account row: the nightly job deletes such logins after a day unless they are made an
+exception, and `create_my_account` must refuse them (by a table of staff ids, not `app_metadata`,
+which the secret key can change), or someone with a leaked key could sign in as one, refuse it as
+under 16, and wipe its records within minutes. The record of what the secret key did directly (the
+dashboard, scripts, later moderation tools) stays, and loses the email once the person is deleted; but
+a sign-in or reset link made with the key, and a factor it deleted, are recorded under the person and
+go with their records, so only Supabase's Auth logs show the key made them. If the key may have
+leaked, export those logs and pause the clean-up jobs first
+([incident plan](../legal/security-and-incidents.md)). Never "soft delete" a login (Supabase's option
+that keeps the row): the clean-up jobs would treat the person as still there, and keep their records
+and account.
 
 ## Worldwide: what it adds
 

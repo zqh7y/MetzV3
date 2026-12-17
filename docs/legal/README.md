@@ -63,6 +63,7 @@ Values in `[[double brackets]]` are filled in before launch. `npm run release:ch
 | `[[EMAIL_SERVICE]]`, `[[EMAIL_SERVICE_LEGAL_NAME]]`, `[[EMAIL_SERVICE_REGION]]` | The service that sends sign-up and password emails, chosen before phase 2 |
 | `[[CONFIRM_2FA_ENABLED]]` | Replace with "on" once two-factor sign-in is on for every account |
 | `[[SIGN_IN_RECORD_RETENTION]]` | How long Supabase Auth keeps sign-in records (IP address, device) |
+| `[[DB_SIGN_IN_RECORD_RETENTION]]` | How long the copy of sign-in records in our database is kept (the login service's audit log), once the owner decides; today there is no end, so this can't stay empty at launch |
 | `[[BAN_RETENTION]]` | How long a ban record (a scrambled copy of a banned account's email) is kept, once decided with the lawyer |
 | `[[TRANSFER_SAFEGUARDS]]` | The safeguards for data sent to countries without an adequacy decision (the EU standard contractual clauses, Israel's rules on transfers abroad), once each company's agreement is confirmed |
 | `[[DSA_CONTACT]]` | The EU Digital Services Act contact point, if the lawyer confirms the act applies |

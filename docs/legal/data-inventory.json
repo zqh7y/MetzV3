@@ -126,10 +126,11 @@
       "purposes": [
         "Sign in",
         "Confirm your account and reset your password",
+        "Tell you when your password is set or changes",
         "Contact you about safety or your account"
       ],
       "legalBasis": "contract",
-      "retention": "Until you delete your account",
+      "retention": "Until you delete your account, and for up to a day after that in our copy of the sign-in records (see technical logs). If you start signing up and don't finish, within 3 days; if you're under 16, from our database within 10 minutes, except a record of something we did to your sign-up with our own tools, which keeps it for up to a day (our service providers' logs keep a copy as long as they keep logs: see technical logs)",
       "recipients": ["supabase", "email", "gmail"],
       "playDataSafety": {
         "type": "Email address",
@@ -147,7 +148,7 @@
       "visibleTo": "Nobody: stored only as a one-way hash",
       "purposes": ["Sign in"],
       "legalBasis": "contract",
-      "retention": "Until you delete your account",
+      "retention": "Until you delete your account. If you start signing up and don't finish, within 2 days; at once if you're under 16",
       "recipients": ["supabase"],
       "playDataSafety": null
     },
@@ -160,7 +161,7 @@
       "visibleTo": "Only Metz",
       "purposes": ["Link your account to the meetings you organise"],
       "legalBasis": "contract",
-      "retention": "Until you delete your account",
+      "retention": "Until you delete your account. If you're under 16, within 10 minutes (our sign-in records keep it longer: see technical logs)",
       "recipients": ["supabase"],
       "playDataSafety": {
         "type": "User IDs",
@@ -404,7 +405,7 @@
       "visibleTo": "Only Metz, the companies that host it, and the map service when a guest taps 'Show map'",
       "purposes": ["Keep the service secure", "Stop abuse", "Fix errors"],
       "legalBasis": "legitimate interests (security)",
-      "retention": "Request logs: as long as each host keeps them for the plan in use: [[LOG_RETENTION]]. Sign-in records: [[SIGN_IN_RECORD_RETENTION]]",
+      "retention": "Request logs: as long as each host keeps them for the plan in use: [[LOG_RETENTION]]. Sign-in records: [[SIGN_IN_RECORD_RETENTION]] in our hosts' own logs. The copy in our database (what you did, when, with your email): for up to a day after you delete your account (if you're under 16, the records of what you did go within 10 minutes of our refusal). When we change or delete an account with our own tools, the record of it keeps the account's email for up to a day after the account is deleted, then only what was done, when, and the account's random number, kept [[DB_SIGN_IN_RECORD_RETENTION]]",
       "recipients": ["supabase", "webhost", "maps"],
       "playDataSafety": {
         "type": "Diagnostics",

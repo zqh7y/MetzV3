@@ -1,0 +1,11 @@
+<!-- Email change, sent to both the old and the new address, each with its own code: both are needed.
+     The app doesn't offer it yet, but Supabase Auth's API does. No links and no images. -->
+<h2>Confirm the new email for your Metz account</h2>
+<p>Someone asked to move the Metz account of {{ .Email }} to {{ .NewEmail }}.</p>
+<p>To confirm, type this code in the Metz app:</p>
+<p><strong>Never share this code. Metz will never ask you for it.</strong></p>
+<p style="font-size: 28px; font-weight: bold; letter-spacing: 4px">{{ .Token }}</p>
+<p>
+  It works for 10 minutes. If this wasn't you, ignore this email: nothing changes without the code.
+  Then change your password in the app ("Forgot password").
+</p>

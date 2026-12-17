@@ -22,6 +22,7 @@ can't fall behind.
 | **PostgreSQL 17** | The database | Real tables, links between them and rules the data must follow | NoSQL like Firestore (meetings, people and reports are linked data) |
 | **Row level security** | The database decides who may read or change each row | Even a hacked or fake app can't read other people's data | Checking permissions only in app code (the app can't be trusted) |
 | **Supabase Auth** | Sign-up, login, email confirmation | Built in, and the database knows who is asking (`auth.uid()`) | Firebase Auth plus our own tokens (V2: two systems glued together) |
+| **pg_cron** | Runs a database job on a schedule: deleting unfinished sign-ups and the login records of deleted people every night, and within minutes for a refused under-16 (later, closing and deleting old meetings) | Built into Supabase's Postgres; the job is part of a migration, so it's tested and reviewed like the rest | A scheduled server function (another piece to secure), deleting by hand |
 
 ## On the phone: keeping the login safe
 
@@ -39,6 +40,7 @@ can't fall behind.
 | **Jest** with **jest-expo** | Unit tests | Expo's recommended test setup | Vitest (Expo's test preset is built for Jest) |
 | **pgTAP** | Database tests: row security, permissions, functions | Tests run inside Postgres, where the rules live. Supabase CLI runs them | Testing the database only through the app |
 | **Supabase CLI** | Local database, migrations, database tests, security checks | Official tool, same checks locally and in CI | Changing the database by hand (never allowed) |
+| **Unicode data from Babel** (`regenerate-unicode-properties`, already installed with Expo's Babel, not added) | `scripts/unicode-marks.mjs` prints the list of accent characters the database refuses in names, and a test checks it equals what the app's rule compiles to | The app's rule is compiled by Babel with its own Unicode data, so the database must use the same data or the two would disagree on some characters | Node's built-in Unicode data (older than Babel's: 39 characters differed) |
 | **ESLint** and **Prettier** | Finds mistakes, fixes formatting | Expo's lint config plus the standard formatter | Arguing about formatting |
 | **Git**, **GitHub** | Code and its history, private repository | Standard | Anything else |
 | **GitHub Actions** | Runs every check on every push and pull request | Free with GitHub, next to the code | A separate CI service |
@@ -60,7 +62,7 @@ policy and the Data safety form.
 | Address to map point, and the map (phase 4) | Google Maps Platform, Mapbox, providers built on OpenStreetMap | Google Maps Platform: best address data in Israel. The page shows a "Show map" button: the map company isn't told about a guest until they tap it |
 | Push notifications (phase 5) | Expo push notifications (expo-notifications, which uses Firebase Cloud Messaging on Android), Firebase directly, OneSignal | Expo push. Notification text never holds names or other personal data |
 | Meeting pages and the legal pages on the web (phase 4) | The same Expo Router screens exported for the web, on Metz's own domain (host not chosen: EAS Hosting or another); a separate website | The app's own screens: one screen for app and web. Android App Links open the app when it's installed |
-| Sign-up and password emails (phase 2) | Not compared yet | Supabase's built-in email is for testing only |
+| Sign-up and password emails (with the domain) | Brevo (French, data in the EU, about 300 emails a day free), Resend (3,000 a month free), Postmark, Amazon SES. All need a verified domain. Firebase Authentication was checked and declined (see decisions) | Brevo. Plugged into Supabase Auth as its email server (SMTP); Supabase's built-in email is for testing only |
 | Crash reports | Sentry, or none | None until the privacy policy covers it |
 
 ## Every package

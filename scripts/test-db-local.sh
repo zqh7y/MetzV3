@@ -29,13 +29,40 @@ do $$ begin
 end $$;
 create schema extensions;
 create schema auth;
-create table auth.users (id uuid primary key, email text);
+create table auth.users (
+  id uuid primary key, email varchar(255), email_confirmed_at timestamptz,
+  created_at timestamptz default now(), raw_user_meta_data jsonb
+);
+create table auth.sessions (
+  id uuid primary key, user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz default now()
+);
+-- Like the real one: no foreign key to auth.users, so nothing deletes its rows with a user.
+create table auth.audit_log_entries (
+  instance_id uuid, id uuid primary key, payload json, created_at timestamptz,
+  ip_address varchar(64) not null default ''
+);
+-- Read the claims the way Supabase's own functions do: one claim, or the whole token as JSON.
+create function auth.jwt() returns jsonb language sql stable as
+  $f$ select coalesce(nullif(current_setting('request.jwt.claim', true), ''),
+                      nullif(current_setting('request.jwt.claims', true), ''))::jsonb $f$;
 create function auth.uid() returns uuid language sql stable as
-  $f$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $f$;
+  $f$ select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''),
+                      (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'))::uuid $f$;
 create function auth.role() returns text language sql stable as
-  $f$ select nullif(current_setting('request.jwt.claim.role', true), '') $f$;
+  $f$ select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''),
+                      (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role')) $f$;
 grant usage on schema public, auth, extensions to anon, authenticated, service_role;
-grant execute on function auth.uid(), auth.role() to anon, authenticated, service_role;
+grant execute on function auth.uid(), auth.role(), auth.jwt() to anon, authenticated, service_role;
+-- pg_cron needs to be loaded when the server starts, so a plain Postgres rarely has it working. A
+-- stand-in that records scheduled jobs in cron.job, as the real one does; the migrations' `create
+-- extension pg_cron` lines are skipped below.
+create schema cron;
+create table cron.job (jobid bigserial primary key, schedule text, command text, jobname text,
+                       username text default current_user);
+create function cron.schedule(job_name text, schedule text, command text) returns bigint
+  language sql as $f$ insert into cron.job (jobname, schedule, command)
+                      values (job_name, schedule, command) returning jobid $f$;
 -- Supabase's own default: new objects in public are granted to the Data API roles. The
 -- secure_defaults migration must undo this, so the stand-in has to do it too.
 alter default privileges for role postgres in schema public grant all on tables to anon, authenticated, service_role;
@@ -47,7 +74,7 @@ psql -X -q -d postgres -c "alter database \"$DB\" set search_path = \"\$user\", 
 shopt -s nullglob
 for f in supabase/migrations/*.sql; do
   echo "migration: $f"
-  psql_db -f "$f" >/dev/null
+  sed -E 's/^create extension if not exists pg_cron[^;]*;/-- (pg_cron stand-in, see above)/' "$f" | psql_db >/dev/null
 done
 # pgTAP goes in after the migrations, as `supabase test db` does, so its functions get the same
 # default privileges (none for anon or authenticated) that the tests meet on the real stack.

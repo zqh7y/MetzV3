@@ -12,7 +12,7 @@ delete your account, we delete it and its data, except the few things listed und
 
 ## In the app
 
-[[IN_APP_DELETION_STEPS]]. You confirm your password first, so nobody else can delete your account.
+[[IN_APP_DELETION_STEPS]]. You confirm your password first, so someone who picks up your unlocked phone can't delete your account without your password, or your email (where a code to reset the password is sent).
 Your account is deleted at once.
 
 ## Without the app
@@ -40,7 +40,7 @@ first, unless a child's safety means we act at once.
 | Reports and moderation decisions involving you, with a copy of the reported meeting (which can include guests' names) | To keep people safe, and for legal claims and police requests. Deleting an account doesn't delete the evidence of a report | 1 year after the case is closed, longer only while a legal claim or a police request needs it |
 | A ban record, only if we closed your account for breaking the rules: a scrambled copy of your email address, and when and why | So you can't sign up again | [[BAN_RETENTION]] |
 | Daily limit counters for your account | Against spam and abuse | 7 days |
-| Technical logs | Security | Request logs: [[LOG_RETENTION]]. Sign-in records: [[SIGN_IN_RECORD_RETENTION]] |
+| Technical logs | Security | Request logs: [[LOG_RETENTION]]. Sign-in records in our hosts' own logs: [[SIGN_IN_RECORD_RETENTION]] (the copy in our database is deleted within a day of the account, at our nightly clean-up; a record that we changed or deleted the account with our own tools keeps the email until then, and afterwards only what was done, when, and the account's random number, kept [[DB_SIGN_IN_RECORD_RETENTION]]) |
 | Emails you sent us | To answer you, and for privacy requests | 2 years after the conversation ends |
 | Backups of the database | To recover from a failure | Replaced within [[BACKUP_RETENTION]] |
 

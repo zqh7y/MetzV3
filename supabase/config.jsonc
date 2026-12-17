@@ -267,9 +267,12 @@
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
       "max_frequency": "60s",
       // Number of characters used in the email OTP.
-      "otp_length": 6,
-      // Number of seconds before the email OTP expires (defaults to 1 hour).
-      "otp_expiry": 900,
+      // 8 digits, valid 10 minutes: Supabase Auth doesn't lock a code after wrong guesses (it only
+      // limits each IP address, token_verifications above), so the length is what keeps guessing out.
+      // CODE_LENGTH in src/features/account/rules.ts must match (a test compares them).
+      "otp_length": 8,
+      // Number of seconds before the email OTP expires (defaults to 1 hour). The emails say 10 minutes.
+      "otp_expiry": 600,
 
       // Use a production-ready SMTP server
       // "smtp": {
@@ -282,22 +285,48 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Metz's emails carry a code the person types in the app, never a link: no deep link to
+      // hijack, and no link to track. Set the same templates on the hosted project (Authentication,
+      // Emails), which needs a custom SMTP server (the email service, chosen with the domain).
+      "template": {
+        "confirmation": {
+          "subject": "Your Metz code",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Reset your Metz password",
+          "content_path": "./supabase/templates/recovery.html"
+        },
+        "magic_link": {
+          "subject": "Your Metz sign-in code",
+          "content_path": "./supabase/templates/magic_link.html"
+        },
+        "email_change": {
+          "subject": "Confirm your new Metz email",
+          "content_path": "./supabase/templates/email_change.html"
+        },
+        // A signed-in person confirming it's them (Supabase Auth's reauthenticate endpoint). The app
+        // doesn't use it, but anyone signed in can ask for it: without this, Supabase's own email goes
+        // out, with the code in the subject and no warning.
+        "reauthentication": {
+          "subject": "Confirm it's you on Metz",
+          "content_path": "./supabase/templates/reauthentication.html"
+        }
+      },
 
-      // Uncomment to customize notification email template
-      // "notification": {
-      //   "password_changed": {
-      //     "enabled": true,
-      //     "subject": "Your password has been changed",
-      //     "content_path": "./supabase/templates/password_changed_notification.html"
-      //   }
-      // },
+      // Tells the person when their password changes, so a takeover doesn't go unnoticed.
+      "notification": {
+        "password_changed": {
+          "enabled": true,
+          "subject": "Your Metz password was set",
+          "content_path": "./supabase/templates/password_changed_notification.html"
+        },
+        "email_changed": {
+          "enabled": true,
+          "subject": "Your Metz email was changed",
+          "content_path": "./supabase/templates/email_changed_notification.html"
+        }
+      },
     },
 
     "sms": {
@@ -305,7 +334,11 @@
       // To block new signups only, set enable_signup = false under [auth] instead.
       "enabled": false,
       // If enabled, users need to confirm their phone number before signing in.
-      "enable_confirmations": false,
+      // On, although Metz has no phone sign-in: with it off, signing up with an email that already
+      // has an account answers "User already registered". With it on, the answer looks like a normal
+      // sign-up, though its details still differ: whether an email has an account can still be found
+      // out (docs/legal/risk-assessment.md). Checked by signing up twice with the same email.
+      "enable_confirmations": true,
       // Template for sending OTP to users
       "template": "Your code is {{ .Code }}",
       // Controls the minimum amount of time that must pass before sending another sms otp.

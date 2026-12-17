@@ -17,7 +17,32 @@
 
 1. **Stop it.** Rotate the exposed key or password, sign out other sessions, turn off the broken feature,
    or pause the project in Supabase if needed.
-2. **Keep the evidence.** Don't delete logs. Write down what you saw and when.
+2. **Keep the evidence.** Don't delete logs. Write down what you saw and when. If a Supabase secret key,
+   the old `service_role` key or JWT secret, the database password or the Supabase account may be in
+   someone else's hands:
+   - Export Supabase's own Auth and API logs first (Logs in the dashboard): they have the same
+     events with network addresses, the free plan keeps them for a day, and for some of what the key
+     did they are the only record (below). Download the latest backup too if the plan has them
+     (Database, Backups), before it rolls over.
+   - Pause every clean-up job at once, so nothing the intruder touched is deleted until you know whom
+     to tell. In the Supabase dashboard's SQL editor:
+     `select cron.alter_job(jobid, active := false) from cron.job where jobname like 'delete-%';`
+     (`active := true` turns them back on). While they are paused, the promises they keep are on hold:
+     an under-16's refused sign-up keeps its sign-in records, deleted people's records keep their
+     email, and unfinished sign-ups stay. Turn them back on as soon as the evidence is exported.
+   - What is left in our database: the record of what the key did directly (creating, changing or
+     deleting a login from the dashboard or a script) is kept under the service, with the email of
+     the person it touched until the nightly job (03:47 UTC), then only their random number; paused
+     before the night, it keeps everything. But a sign-in or password-reset link made with the key, and
+     a sign-in factor it deleted, are recorded under the person, as if they had done it: those rows go
+     with the person's own records the night after the person is deleted, and only Supabase's Auth
+     logs (requests to `/admin/`) show the key made them. The job every 5 minutes deletes only what a
+     refused under-16 did since their sign-up started; but a login with no account yet (an unfinished
+     sign-up) can be signed in to with such a link and then refused, and its rows, the link's
+     included, then go within minutes.
+   - Pausing doesn't help if the database password leaked: whoever has it can delete rows and change
+     the jobs themselves. Then Supabase's logs and the backups are the record.
+   - Ask the lawyer how long to keep all of it.
 3. **Start the record** below, with the time you found out.
 
 ## The first 72 hours
@@ -58,6 +83,8 @@
 - Two-factor sign-in on GitHub, Supabase, Expo, Google Play and the email account
 - Turn on GitHub's private vulnerability reporting and Dependabot alerts
 - A password manager for every account, and a recovery plan if the phone or laptop is lost
+- An alert when a clean-up job fails: today a failed run is only a row in `cron.job_run_details`,
+  which nobody sees, so the records it should delete stay without anyone knowing
 
 ## Incident record
 

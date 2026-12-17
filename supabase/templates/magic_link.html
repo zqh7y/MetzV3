@@ -1,0 +1,13 @@
+<!-- Sent when someone signs up with an email that already has an account: Supabase Auth sends a
+     sign-in code instead of a sign-up code. Typing it in the app's sign-up screen signs in and sets
+     the password typed there. No links and no images. -->
+<h2>Your Metz sign-in code</h2>
+<p>
+  Someone started signing up for Metz with this email, which already has an account. If that was
+  you, type this code in the Metz app to sign in and set the password you just chose:
+</p>
+<p><strong>Never share this code. Metz will never ask you for it.</strong></p>
+<p style="font-size: 28px; font-weight: bold; letter-spacing: 4px">{{ .Token }}</p>
+<p>
+  It works for 10 minutes. If this wasn't you, ignore this email: nothing changes without the code.
+</p>
