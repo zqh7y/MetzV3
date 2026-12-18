@@ -1,5 +1,5 @@
 // What the top of the main screen says at a given moment, by the phone's own clock: "Good morning",
-// "Good afternoon" or "Good evening", and the date ("Friday · 18 December"). Nothing is sent
+// "Good afternoon" or "Good evening", and the date ("Friday, 18 December"). Nothing is sent
 // anywhere; the screen works these out again each time it shows.
 
 // Morning from 5:00, afternoon from 12:00, evening from 18:00 until 4:59.
@@ -20,5 +20,5 @@ const LOCALE = 'en-GB';
 export function dayLine(now: Date): string {
   const weekday = now.toLocaleDateString(LOCALE, { weekday: 'long' });
   const dayMonth = now.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' });
-  return `${weekday} · ${dayMonth}`;
+  return `${weekday}, ${dayMonth}`;
 }

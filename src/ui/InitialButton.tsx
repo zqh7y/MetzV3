@@ -1,10 +1,10 @@
 // The round button with the first letter of the person's name, at the top of the main screen: it
-// opens their account. A thin dark ring with the letter in the serif inside, like a monogram (the
-// owner's pick "C Editorial", 18 December); filled with a slightly darker paper while pressed.
+// opens their account. Filled with the main colour's gradient, the letter in white, with a soft pink
+// glow under it (the owner's pick "A Soft and rounded", 18 December); darker while pressed.
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { initialOf } from './initial';
-import { useTheme } from './theme';
+import { accentFill, controlHeight, useTheme } from './theme';
 
 type Props = {
   /** The person's display name: the button shows its first letter. */
@@ -15,37 +15,30 @@ type Props = {
 };
 
 export function InitialButton({ name, accessibilityLabel, onPress }: Props) {
-  const { color, type } = useTheme();
+  const { color, type, shadow } = useTheme();
   return (
     <Pressable
       role="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      hitSlop={HIT_SLOP}
-      style={({ pressed }) => [
-        styles.ring,
-        { borderColor: color.text, backgroundColor: pressed ? color.paperPressed : color.paper },
-      ]}
+      style={({ pressed }) => [styles.circle, shadow.glow, accentFill(color, pressed, DIAGONAL)]}
     >
-      <Text numberOfLines={1} style={[type.cardTitle, { color: color.text }]}>
+      <Text numberOfLines={1} style={[type.labelLarge, { color: color.onAccent }]}>
         {initialOf(name)}
       </Text>
     </Pressable>
   );
 }
 
-// 40 across, its ring 1 thick; a tap up to 2 outside it still counts, so it answers across 44, the
-// smallest a finger reliably hits (controlHeight).
-const SIZE = 40;
-const RING = 1;
-const HIT_SLOP = 2;
+// The gradient runs from the top left to the bottom right, like the drawing's.
+const DIAGONAL = 135;
 
+// 44 across: the smallest a finger reliably hits (controlHeight).
 const styles = StyleSheet.create({
-  ring: {
-    width: SIZE,
-    height: SIZE,
-    borderRadius: SIZE / 2,
-    borderWidth: RING,
+  circle: {
+    width: controlHeight,
+    height: controlHeight,
+    borderRadius: controlHeight / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },

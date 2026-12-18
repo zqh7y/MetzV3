@@ -12,12 +12,12 @@ logic and Google sign-in's logic are built and tested on the local Supabase (Goo
 stand-in for Google, never real Google). **The account screens are rebuilt** in the style the owner
 asked for on 18 December (modelled on his screenshots of TikTok's sign-up, smaller and squarer, Inter
 font, one main colour), reviewed, and committed and pushed with Google sign-in. **The main screen is
-built** (18 December), in the look the owner picked last, "C Editorial", after he found the stickers
-look "like a child app": like a magazine's front page on cream paper, today's date, "Good evening,
-(name)." in a serif, one photo with "Plan a meetup in one sentence." and "Start writing" under it,
-"Your plans" (empty for now), the initial in a thin ring that opens the account; "New meeting" opens
-its own screen, which doesn't make meetings yet (phase 3). Only the main screen has this look; the
-others stay as they were. No users, not on Google Play.
+built** (18 December), in the look the owner picked last, "A Soft and rounded", after he found "C
+Editorial" "raw" rather than modern: a soft lavender-grey page with white cards, today's date, the
+initial in a round pink-orange button that opens the account, "Good evening," and the name big and
+bold, a white card with a photo, "Plan a meetup in one sentence." and "Start writing →", "Your plans"
+(empty for now); "New meeting" opens its own screen in the same look, which doesn't make meetings yet
+(phase 3). Only these two screens have this look; the others stay as they were. No users, not on Google Play.
 
 ## Done
 
@@ -96,50 +96,60 @@ others stay as they were. No users, not on Google Play.
     real phone or emulator**: only the web build has run.
   - **Development-only switches** (a browser on the dev server, never a release build or a phone):
     `?accent=` another candidate colour, `?google=1` shows the Google row the web never has.
-- **The main screen** (18 December, its contents and look chosen by the owner, three times: first in
+- **The main screen** (18 December, its contents and look chosen by the owner, four times: first in
   words, then from screenshots after he found the first version "very boring", then "C Editorial"
-  after he found the second, "B Stickers", "like a child app" and asked for "serious and styled.
-  Maybe we even need images"):
+  after he found the second, "B Stickers", "like a child app", then "A Soft and rounded" after he
+  found "C Editorial" "doednt look modern it looks raw" (his words)):
   - **Main screen** (`src/app/(app)/index.tsx`, the signed-in group's first screen, the address
-    "/"), in the owner's pick "C Editorial" (of three: A Photo, B Night, C Editorial), on cream
-    paper: at the top today's date in small capitals ("Friday · 18 December") and the person's
-    initial in a thin dark ring (opens the account screen, which has a back arrow), with a thin line
-    under them; "Good morning", "Good afternoon" or "Good evening" by the phone's clock, and the
-    name in italic in the deeper pink on the next line ("Artem."), in Instrument Serif, a
-    magazine-like serif; one photo (friends seen from behind, looking at the sea) with "One
-    sentence in, one link out." in serif italic under it, "Plan a meetup in one sentence.", a short
-    line, and the main pink-orange button "Start writing" (opens New meeting); "Your plans" in the
-    serif with a dark line under it, and "No meetings yet". Meetings will have no photos (his
-    choice): text and dates only. With no connection it shows the same "No connection" view as the
-    account screen (one shared piece, still white).
-  - **New meeting** (`src/app/(app)/new-meeting.tsx`): a back arrow, "New meeting", the sentence
-    box (grows as the text does), and "Create meeting", which only says "Coming soon.": nothing typed
-    is saved or sent, and it's forgotten when the screen closes. Phase 3 makes it work.
-  - **Shared pieces** in `src/ui/`: InitialButton (the ring), ActionCard (the photo, its caption,
-    the title and the shared main button), EmptyState (a title and a line, with a thin line under
-    them), Greeting, Overline (the date), SectionTitle (with its dark line), `greeting.ts` (what the
-    clock says), Screen's `paper` option, Field's several-lines option; theme entries for the paper,
-    its pressed shade and the thin lines, and six serif and small-capitals text styles; Instrument
-    Serif (upright and italic) bundled in `assets/fonts/` with its licence (SIL Open Font License),
-    byte for byte the files in Google Fonts' repository; the photo in `assets/photos/friends.jpg`
-    (from Unsplash, 1200x675, 124 KB). Fredoka, the 3D stickers (Fluent Emoji), the tilts and the
-    light pink tint are gone with "B Stickers".
-  - **"C Editorial" checked** (18 December): every flow walked again in a browser (390x844) on a
-    fresh sign-up (the main screen, the account and back, New meeting from "Start writing", both
-    opened by their address, no connection, log out), and the main screen again with a long name
-    (three lines), a Hebrew name, and on a 320-wide screen with the text 1.6 times bigger (the date
-    wraps, the initial stays on screen). Unit tests for the greeting's hours and the date, for the
-    fonts (now also upright or italic) and for the paper's colours, each seen failing once. A
-    separate checker, first shown to catch a planted difference, compared the screen with the
-    agreed checklist in two rounds: all thirteen lines met; fixed after the first round, the date
-    now gives way on a narrow screen so the initial stays on it, the greeting and the date are read
-    again when the app comes back from the background, two text pieces take a style the way the
-    others do, and seven comments; after the second, a confusing name and a long comment line.
-    Left as they are: the empty 44-high bar every screen
-    without Back keeps at the top (the main screen starts lower than in the mockup); on the web the
-    initial answers taps across 40, not 44 (the web's Pressable ignores the extra margin a phone
-    gives it); with the phone's text set very large on a narrow phone, "afternoon," can break in the
-    middle of the word.
+    "/"), in the owner's pick "A Soft and rounded" (of three: A Soft and rounded, B Dark and bold,
+    C Glass and gradient), on a soft lavender-grey page (`#F4F3F8`): at the top today's date
+    ("Friday, 18 December") and the person's initial in a round pink-orange button with a soft
+    pink glow (opens the account screen, which has a back arrow); "Good morning", "Good afternoon"
+    or "Good evening" by the phone's clock, and the name on the next line, both big and bold in
+    Inter; a white card with a soft shadow holding the photo (friends seen from behind, looking at
+    the sea, rounded corners), "Plan a meetup in one sentence.", a short line, and a taller
+    pink-orange "Start writing →" (opens New meeting); "Your plans", and a white "No meetings yet"
+    card with a pink calendar on a light pink square. Meetings will have no photos (his choice):
+    text and dates only. With no connection it shows the same "No connection" view as the account
+    screen (one shared piece, still white).
+  - **New meeting** (`src/app/(app)/new-meeting.tsx`), in the same look: a round white Back, "New
+    meeting" as big as the greeting, "Say it in one sentence. We fill in the rest, and you check it
+    before posting.", the sentence in a big white card with an example in it ("Dinner with friends at
+    Sokolov 80, Holon, at 19:30. Bring 50 shekels.") and a hint under it, and a taller "Create
+    meeting", which only says "Coming soon.": nothing typed is saved or sent, and it's forgotten when
+    the screen closes. The new line and the example are the mockup's words, kept by the owner ("Keep
+    them"). Phase 3 makes it work.
+  - **Shared pieces** in `src/ui/`: InitialButton (the round initial), ActionCard (the white card
+    with the photo, the title, a line and the main button), EmptyState (a white card with the drawn
+    calendar), Greeting, SectionTitle, `greeting.ts` (what the clock says), Screen's `soft` option
+    (the soft page and a round Back), Button's `size="large"` (52 high) and `arrow`, Field's
+    `card` (a white card) and `example` (an example in the box, the label still read by screen
+    readers), Title's `display` (the big title); theme entries for the soft page, a light pink, the
+    bigger corners (16 and 24), three soft shadows, and four text styles (the big title, the lead
+    line, the sentence, a larger label). The photo in `assets/photos/friends.jpg` (from Unsplash,
+    1200x675, 124 KB). Instrument Serif and its licence, the cream paper, the thin lines and the
+    small capitals are gone with "C Editorial".
+  - **"A Soft and rounded" checked** (18 December): every flow walked again in a browser (390x844)
+    on a fresh sign-up (the main screen, the account and back, New meeting from "Start writing",
+    both opened by their address, no connection on all three, "Try again", log out, New meeting's
+    address signed out), and on a 320-wide screen with the text 1.6 times bigger (the initial stays
+    on screen). Unit tests for the soft page's colours (every text on it at 4.5 to 1, the focus
+    border against it and the calendar on its light pink at 3 to 1), the shadows (their colour
+    written right, and faint) and the date's new form, each seen failing once. A separate checker,
+    first shown to catch a planted difference, compared both screens with the agreed checklist
+    (sixteen lines) and the drawing, in two rounds: all sixteen lines met; fixed after the first,
+    the sentence card's text now 16 in from its edges, the soft page's round Back lined up with
+    the content with room under it, the lead line given its own option the way the big title is,
+    a test that checked nothing new now checking the focus border against the soft page, and two
+    comments; after the second, a long comment line. Left as they are: the
+    empty 44-high bar every screen without Back keeps at the top (the main screen starts lower than
+    New meeting's Back); the sizes only one piece uses (the photo's height, the sentence card's,
+    the calendar's square and its drawing) are kept in that piece's file, as before; with the text
+    very large on a narrow phone, the comma after "afternoon" can drop to a line of its own (the
+    word alone fills the line); on a screen wider than 448 (a tablet, a wide browser, a phone on
+    its side) the round Back stays at the left while the content is centred, so they no longer
+    line up (the white pages' arrow does the same, unseen). **Not checked on a phone or
+    emulator.**
   - **Account deletion** is two taps from the main screen (the initial, then "Delete my account"),
     written into [account-deletion.md](../legal/account-deletion.md).
   - **Checked**: every flow in a browser (Playwright, 390x844) against the local Supabase, on a
@@ -327,12 +337,13 @@ others stay as they were. No users, not on Google Play.
 - Sign-up emails through a real email service (only Supabase's local test mailbox so far).
 - The pink-orange gradient on a phone: React Native 0.88 draws `backgroundImage` with the new
   architecture; only the web build has run it. Where it can't draw, the plain pink shows instead.
-- The main screen and New meeting on a phone: only the web build has run. In particular Instrument
-  Serif and its italic (a Hebrew name falls back to the phone's font, seen only in a browser), the
-  date written by Hermes's own date formatting (`toLocaleDateString`, only run in Node and the
-  browser), the photo's sharpness on the sharpest screens, the sentence box growing by itself (React
-  Native's own behaviour, not seen here), and the initial's pattern running on Hermes (only
-  compiled). On the web, the sentence box grows only where the browser has CSS
+- The main screen and New meeting on a phone: only the web build has run. In particular the soft
+  shadows and the round initial's pink glow (React Native 0.88 draws `boxShadow` with the new
+  architecture; on the web it is CSS), the gradient inside the round initial, the date written by
+  Hermes's own date formatting (`toLocaleDateString`, only run in Node and the browser), the photo's
+  sharpness on the sharpest screens, the sentence card growing past its height by itself with a
+  long sentence (React Native's own behaviour, not seen here), and the initial's pattern running on
+  Hermes (only compiled). On the web, the sentence box grows only where the browser has CSS
   `field-sizing` (Chrome, Edge, Safari): in Firefox it stays one row and scrolls.
 - The session encryption on a real phone. Tested in Jest with fakes, and Expo's native code was read,
   but no Android or iOS build has run it.
@@ -382,7 +393,7 @@ others stay as they were. No users, not on Google Play.
   file-matching libraries used by Jest and Expo's build tools, not bundled into the app. Re-run
   `npm audit` after each Expo or Jest update.
 - The app needs an in-app screen listing open-source licences (MIT, Apache, and the SIL Open Font
-  License of Inter and Instrument Serif require it) before launch. The main screen's photo is under
+  License of Inter require it) before launch. The main screen's photo is under
   the Unsplash License, which asks for no credit; crediting its photographer there would be polite.
 - The main screen's photo (`assets/photos/friends.jpg`) was taken from Unsplash's free library by
   its image address (`images.unsplash.com/photo-1529156069898-49953e39b3ac`); its page on Unsplash,

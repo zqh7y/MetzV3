@@ -3,6 +3,8 @@
 // one a problem, which is written under the box and read out. Password fields get "Show". A field of
 // several lines (multiline) starts one line high and grows as the text does: on a phone by itself; on
 // the web, where it is a box of a fixed number of rows, one row that the browser sizes to its text.
+// A card field (New meeting's sentence box, the owner's pick "A Soft and rounded") is a big white
+// card with round corners and a soft shadow, bigger words, and room for a few lines from the start.
 import { type Ref, useState } from 'react';
 import {
   Platform,
@@ -25,6 +27,10 @@ type Props = Omit<TextInputProps, 'style' | 'placeholderTextColor' | 'placeholde
   error?: string | null;
   /** A short line under the field that helps before anything goes wrong. */
   hint?: string;
+  /** Shown in grey inside the empty field instead of its name (which screen readers still say). */
+  example?: string;
+  /** A big white card to write in: New meeting's sentence box, on the soft page. */
+  card?: boolean;
   password?: boolean;
   ref?: Ref<TextInputInstance>;
 };
@@ -33,13 +39,16 @@ export function Field({
   label,
   error,
   hint,
+  example,
+  card = false,
   password = false,
   onFocus,
   onBlur,
   ref,
   ...input
 }: Props) {
-  const { color, radius, space, type } = useTheme();
+  const { color, radius, space, type, shadow } = useTheme();
+  const rest = card ? color.background : color.surface;
   const [focused, setFocused] = useState(false);
   const [shown, setShown] = useState(false);
 
@@ -49,18 +58,19 @@ export function Field({
         style={[
           styles.box,
           {
-            minHeight: controlHeight,
-            borderRadius: radius.md,
-            backgroundColor: color.surface,
-            borderColor: error ? color.danger : focused ? color.focus : color.surface,
+            minHeight: card ? CARD_HEIGHT : controlHeight,
+            borderRadius: card ? radius.xl : radius.md,
+            backgroundColor: rest,
+            borderColor: error ? color.danger : focused ? color.focus : rest,
           },
+          card && [styles.card, shadow.card],
         ]}
       >
         <TextInput
           ref={ref}
           accessibilityLabel={label}
           aria-invalid={Boolean(error)}
-          placeholder={label}
+          placeholder={example ?? label}
           placeholderTextColor={color.placeholder}
           selectionColor={color.accent}
           cursorColor={color.focus}
@@ -75,7 +85,7 @@ export function Field({
             onBlur?.(event);
           }}
           style={[
-            type.body,
+            card ? type.entry : type.body,
             styles.input,
             { color: color.text, paddingHorizontal: space.md },
             // Several lines: sm above and below, centred while it is one line, so the box stays 44
@@ -86,6 +96,8 @@ export function Field({
               textAlignVertical: 'top',
             },
             input.multiline && Platform.OS === 'web' && growsOnWeb,
+            // A card starts its text at the top left, like a page, lg in from every edge.
+            card && [styles.cardInput, { paddingHorizontal: space.lg, paddingVertical: space.lg }],
           ]}
           rows={input.multiline && Platform.OS === 'web' ? 1 : undefined}
           {...input}
@@ -117,8 +129,13 @@ export function Field({
 // one row and scrolls). Not in React Native's style types, so written as a cast.
 const growsOnWeb = { fieldSizing: 'content' } as TextStyle;
 
+// A card field is at least 192 high (on the base of 4): four or five lines of a sentence.
+const CARD_HEIGHT = 192;
+
 const styles = StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5 },
+  card: { alignItems: 'stretch' },
+  cardInput: { alignSelf: 'stretch' },
   // minWidth 0: on the web an input won't shrink below its own default width, which pushed "Show"
   // out of the box. A solid outline 0 wide: the box's own border shows focus, not the browser's ring.
   input: { flex: 1, minWidth: 0, alignSelf: 'stretch', outlineStyle: 'solid', outlineWidth: 0 },

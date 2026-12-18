@@ -17,6 +17,6 @@ it.each([
 });
 
 it('writes the date as the weekday, then the day and the month', () => {
-  expect(dayLine(at(19))).toBe('Friday · 18 December');
-  expect(dayLine(new Date(2027, 0, 7, 9))).toBe('Thursday · 7 January');
+  expect(dayLine(at(19))).toBe('Friday, 18 December');
+  expect(dayLine(new Date(2027, 0, 7, 9))).toBe('Thursday, 7 January');
 });

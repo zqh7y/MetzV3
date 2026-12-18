@@ -1,59 +1,49 @@
 // Every piece of text in Metz goes through one of these, so sizes and colours come from the theme.
-import { Text as NativeText, StyleSheet, type TextProps, View } from 'react-native';
+import { Text as NativeText, type TextProps } from 'react-native';
 
 import { useTheme } from './theme';
 
 type Props = TextProps & { muted?: boolean; center?: boolean };
 
-/** The screen's title: one per screen, read first by screen readers. */
-export function Title({ style, center, ...props }: Props) {
+/**
+ * The screen's title: one per screen, read first by screen readers. Display: the big words of the
+ * main screen and New meeting (the owner's pick "A Soft and rounded").
+ */
+export function Title({ style, center, display, ...props }: Props & { display?: boolean }) {
   const { type, color } = useTheme();
   return (
     <NativeText
       role="heading"
       aria-level={1}
-      style={[type.title, { color: color.text }, center && { textAlign: 'center' }, style]}
+      style={[
+        display ? type.display : type.title,
+        { color: color.text },
+        center && { textAlign: 'center' },
+        style,
+      ]}
       {...props}
     />
   );
 }
 
 /**
- * The main screen's greeting, big and in the serif: "Good evening," and on the next line the person's
- * name in italic, in the links' deeper pink ("Artem."). The screen's title: its one heading of level
- * 1 (the date and the initial come before it).
+ * The main screen's greeting, big and bold: "Good evening," and on the next line the person's name.
+ * The screen's title: its one heading of level 1 (the date and the initial come before it).
  */
 export function Greeting({ hello, name }: { hello: string; name: string }) {
-  const { type, color } = useTheme();
-  return (
-    <NativeText role="heading" aria-level={1} style={[type.greeting, { color: color.text }]}>
-      {`${hello},\n`}
-      <NativeText style={[type.greetingName, { color: color.link }]}>{`${name}.`}</NativeText>
-    </NativeText>
-  );
+  return <Title display>{`${hello},\n${name}`}</Title>;
 }
 
-/** The small capitals at the top of the main screen (the date). */
-export function Overline({ style, ...props }: TextProps) {
-  const { type, color } = useTheme();
-  return <NativeText style={[type.overline, { color: color.textMuted }, style]} {...props} />;
-}
-
-/**
- * A big section heading on the main screen ("Your plans"), in the serif, with a dark line under it
- * across the screen, like a magazine's.
- */
+/** A section's heading on the main screen ("Your plans"). */
 export function SectionTitle({ style, ...props }: TextProps) {
-  const { type, color, space } = useTheme();
+  const { type, color } = useTheme();
   return (
-    <View style={[styles.section, { borderColor: color.text, paddingBottom: space.sm }]}>
-      <NativeText
-        role="heading"
-        aria-level={2}
-        style={[type.sectionTitle, { color: color.text }, style]}
-        {...props}
-      />
-    </View>
+    <NativeText
+      role="heading"
+      aria-level={2}
+      style={[type.title, { color: color.text }, style]}
+      {...props}
+    />
   );
 }
 
@@ -70,12 +60,13 @@ export function Heading({ style, ...props }: Props) {
   );
 }
 
-export function Body({ style, muted, center, ...props }: Props) {
+/** Body text. Lead: the bigger line under New meeting's title. */
+export function Body({ style, muted, center, lead, ...props }: Props & { lead?: boolean }) {
   const { type, color } = useTheme();
   return (
     <NativeText
       style={[
-        type.body,
+        lead ? type.lead : type.body,
         { color: muted ? color.textMuted : color.text },
         center && { textAlign: 'center' },
         style,
@@ -112,8 +103,3 @@ export function TextLink({ style, ...props }: TextProps) {
     />
   );
 }
-
-// The line under a section's title: as thin as the "or" divider's (OrDivider).
-const styles = StyleSheet.create({
-  section: { borderBottomWidth: StyleSheet.hairlineWidth * 2 },
-});

@@ -13,6 +13,7 @@ import {
   isAccentName,
   makePalette,
   palette,
+  shadowsFor,
 } from '@/ui/theme';
 
 const TEXT = 4.5;
@@ -49,10 +50,9 @@ describe.each(Object.entries(accentChoices))('the %s palette (%s)', (name, accen
     ['white words on the delete button', p.onAccent, p.danger],
     ['white words on the pressed delete button', p.onAccent, p.dangerPressed],
     ['text on the info box', p.text, p.surface],
-    ["text on the main screen's paper", p.text, p.paper],
-    ['text on pressed paper (the initial)', p.text, p.paperPressed],
-    ['muted text on the paper', p.textMuted, p.paper],
-    ['the name in the greeting, on the paper', p.link, p.paper],
+    ['text on the soft page (main screen, New meeting)', p.text, p.canvas],
+    ['muted text on the soft page (the date, the lead)', p.textMuted, p.canvas],
+    ['placeholders in a white box (the sentence box)', p.placeholder, p.background],
   ])('%s read at 4.5 to 1', (_what, ink, ground) => {
     expect(contrast(ink, ground)).toBeGreaterThanOrEqual(TEXT);
   });
@@ -62,7 +62,8 @@ describe.each(Object.entries(accentChoices))('the %s palette (%s)', (name, accen
     ['the focus border against the page', p.focus, p.background],
     ['an empty checkbox on the page', p.line, p.background],
     ['a ticked checkbox on the page', p.accent, p.background],
-    ["the initial's ring on the paper", p.text, p.paperPressed],
+    ["the focus border against the soft page (the sentence card's edge)", p.focus, p.canvas],
+    ["the empty list's calendar on its pale square", p.focus, p.accentTint],
   ])('%s shows at 3 to 1', (_what, mark, ground) => {
     expect(contrast(mark, ground)).toBeGreaterThanOrEqual(LINE);
   });
@@ -120,4 +121,19 @@ it('accepts only the candidate names, not names every object has', () => {
   for (const name of ['toString', '__proto__', 'constructor', 'hasOwnProperty', '', 'Violet', 1]) {
     expect(isAccentName(name)).toBe(false);
   }
+});
+
+// The soft look's shadows (the owner's pick "A Soft and rounded"): colours a phone can read
+// (#RRGGBBAA), and faint, so a card never looks dirty.
+describe.each(Object.entries(shadowsFor(palette)))('the %s shadow', (_name, style) => {
+  const colours = style.boxShadow.match(/#[0-9A-Fa-f]+/g) ?? [];
+
+  it('names its colours as #RRGGBBAA', () => {
+    expect(colours.length).toBeGreaterThan(0);
+    for (const colour of colours) expect(colour).toMatch(/^#[0-9A-Fa-f]{8}$/);
+  });
+
+  it('stays faint: under a third opaque', () => {
+    for (const colour of colours) expect(parseInt(colour.slice(7), 16) / 255).toBeLessThan(1 / 3);
+  });
 });

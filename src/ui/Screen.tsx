@@ -1,7 +1,7 @@
-// The frame of every screen: a white page (cream paper on the main screen), room for the phone's
-// notch, a bar at the top with "Back", the content (scrolling when taller than the screen), and at
-// the bottom an optional pinned button that rises above the keyboard and an optional grey band
-// ("Already have an account? Log in").
+// The frame of every screen: a white page (a soft lavender grey on the main screen and New meeting),
+// room for the phone's notch, a bar at the top with "Back", the content (scrolling when taller than
+// the screen), and at the bottom an optional pinned button that rises above the keyboard and an
+// optional grey band ("Already have an account? Log in").
 import { router, useCanGoBack } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -22,11 +22,14 @@ type Props = {
   band?: ReactNode;
   /** Puts the content in the middle of the screen (short screens, like a spinner). */
   centered?: boolean;
-  /** Cream paper instead of the white page: the main screen only. */
-  paper?: boolean;
+  /**
+   * The soft grey page under white cards (the owner's pick "A Soft and rounded"): the main screen
+   * and New meeting. Back is then a white circle.
+   */
+  soft?: boolean;
 };
 
-export function Screen({ children, back, footer, band, centered = false, paper = false }: Props) {
+export function Screen({ children, back, footer, band, centered = false, soft = false }: Props) {
   const { color } = useTheme();
   const insets = useSafeAreaInsets();
   // The hook, not router.canGoBack(): read during drawing, the call can give an out-of-date answer.
@@ -35,15 +38,19 @@ export function Screen({ children, back, footer, band, centered = false, paper =
     typeof back === 'function' ? back : () => (canGoBack ? router.back() : router.replace('/'));
 
   return (
-    <View style={[styles.fill, { backgroundColor: paper ? color.paper : color.background }]}>
+    <View style={[styles.fill, { backgroundColor: soft ? color.canvas : color.background }]}>
       <KeyboardAvoidingView style={styles.fill} behavior="padding">
         <View
           style={[
             styles.bar,
-            { paddingTop: insets.top + space.xs, paddingLeft: insets.left + space.sm },
+            {
+              paddingTop: insets.top + space.xs,
+              // The soft page's round Back shows its edge, so it lines up with the content.
+              paddingLeft: insets.left + (soft ? space.xl : space.sm),
+            },
           ]}
         >
-          {back ? <BackButton onPress={goBack} /> : null}
+          {back ? <BackButton onPress={goBack} round={soft} /> : null}
         </View>
         <ScrollView
           style={styles.fill}
@@ -51,7 +58,8 @@ export function Screen({ children, back, footer, band, centered = false, paper =
             styles.scroll,
             {
               paddingHorizontal: space.xl,
-              paddingTop: space.sm,
+              // Room under the soft page's round Back, as the owner's pick draws it.
+              paddingTop: soft && back ? space.xl : space.sm,
               paddingBottom: footer || band ? space.xl : space.xl + insets.bottom,
             },
             centered && styles.centered,
@@ -95,15 +103,20 @@ export function Screen({ children, back, footer, band, centered = false, paper =
   );
 }
 
-function BackButton({ onPress }: { onPress: () => void }) {
-  const { color } = useTheme();
+function BackButton({ onPress, round }: { onPress: () => void; round: boolean }) {
+  const { color, shadow } = useTheme();
   return (
     <Pressable
       role="button"
       accessibilityLabel="Back"
       onPress={onPress}
       hitSlop={8}
-      style={({ pressed }) => [styles.back, pressed && { backgroundColor: color.surface }]}
+      style={({ pressed }) => [
+        styles.back,
+        // On the soft page: a white circle with a soft shadow.
+        round && [styles.round, shadow.low, { backgroundColor: color.background }],
+        pressed && { backgroundColor: color.surface },
+      ]}
     >
       <View style={[styles.chevron, { borderColor: color.text }]} />
     </Pressable>
@@ -120,6 +133,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  round: { borderRadius: controlHeight / 2 },
   // A "<" drawn as the left and bottom edges of a square, turned 45 degrees.
   chevron: {
     width: 11,

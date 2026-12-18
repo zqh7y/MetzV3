@@ -1,6 +1,6 @@
 // What the screens of someone signed in show when their account couldn't be loaded (no connection):
-// try again, or log out (which still works on the phone without a connection). The main screen and
-// the account screen both show it; the account screen with its back arrow.
+// try again, or log out (which still works on the phone without a connection). The main screen,
+// the account screen and New meeting show it; the last two with their back arrow.
 import { useState } from 'react';
 
 import { Button, Message, Screen, Title } from '@/ui';
