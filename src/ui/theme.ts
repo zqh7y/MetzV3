@@ -1,15 +1,23 @@
 // The one place for Metz's colours, sizes and spacing. Screens never write a colour or a size of
 // their own: they take it from here, so a change is made once.
-// Metz is always light: a white page, near-black text, neutral greys, and one main colour (the
-// accent) for the main button, links, the checkbox and focus. The owner chose violet, one violet
-// everywhere (18 December); the other candidates below stay only to compare in development
-// (preview.ts). Every text colour reads at 4.5 to 1 or more on what it sits on
-// (__tests__/ui/theme-test.ts checks every candidate).
+// Metz is always light: a white page, near-black text, lavender greys, and one main colour (the
+// accent): pink, running into orange on the big surfaces (the main button, the action card); plain
+// pink for the ticked box, the spinner and the drawings; a deeper pink, worked out below, for the
+// focus border, the caret and the links. The owner's choice of 18 December, from a screenshot he
+// sent, replacing violet; the other candidates below stay only to compare in development
+// (preview.ts). Every text colour reads at 4.5 to 1 or more on what it sits on, except white words
+// on the pink-orange, which he chose knowing they read at about 2.3 to 3 to 1
+// (__tests__/ui/theme-test.ts checks every candidate, and holds that exception to his colours).
+import type { ViewStyle } from 'react-native';
+
 import { mix, readableOn } from './color';
 import { preview } from './preview';
 
-/** The candidate main colours, each dark enough for white text on it. */
+/**
+ * The candidate main colours. Pink is the owner's; the others are dark enough for white text on them.
+ */
 export const accentChoices = {
+  pink: '#FD5A81',
   violet: '#6D3BF5',
   blue: '#2563EB',
   rose: '#E11D48',
@@ -20,7 +28,10 @@ export const accentChoices = {
 
 export type AccentName = keyof typeof accentChoices;
 
-export const DEFAULT_ACCENT: AccentName = 'violet';
+export const DEFAULT_ACCENT: AccentName = 'pink';
+
+/** Where the main colour runs to on the big surfaces: orange for pink. The others stay plain. */
+export const accentEnds: Partial<Record<AccentName, string>> = { pink: '#FF8C3D' };
 
 export function isAccentName(name: unknown): name is AccentName {
   return typeof name === 'string' && Object.hasOwn(accentChoices, name);
@@ -28,10 +39,15 @@ export function isAccentName(name: unknown): name is AccentName {
 
 /**
  * Google's "neutral" button colours for "Continue with Google" (its branding guidelines: fill
- * #F2F2F2, no border, text #1F1F1F, the standard coloured G). Metz's grey surface is the same grey,
- * so the Google row looks like the other rows.
+ * #F2F2F2, no border, text #1F1F1F, the standard coloured G). Google's own grey, lighter and more
+ * neutral than Metz's lavender rows: its guidelines fix the fill. Pressed, a slightly darker grey of
+ * its own, never Metz's lavender.
  */
-export const googleNeutral = { fill: '#F2F2F2', ink: '#1F1F1F' } as const;
+export const googleNeutral = {
+  fill: '#F2F2F2',
+  pressed: mix('#F2F2F2', '#000000', 0.06),
+  ink: '#1F1F1F',
+} as const;
 
 export type Palette = {
   background: string;
@@ -45,7 +61,12 @@ export type Palette = {
   line: string;
   accent: string;
   accentPressed: string;
+  /** Where the accent runs to on the big surfaces (accentFill); the accent itself where it doesn't. */
+  accentEnd: string;
+  accentEndPressed: string;
   onAccent: string;
+  /** The border of the field being typed in, and every field's caret: the accent, deep enough to see on grey. */
+  focus: string;
   /** The accent for words (links, "Log in"): a darker shade where the accent is too light on grey. */
   link: string;
   danger: string;
@@ -55,22 +76,26 @@ export type Palette = {
 
 const neutral = {
   background: '#FFFFFF',
-  surface: googleNeutral.fill,
-  surfacePressed: '#E4E4E7',
+  // Lavender greys, from the owner's screenshot (18 December).
+  surface: '#E5E5F3',
+  surfacePressed: '#D7D7E4',
   text: '#161616',
   textMuted: '#5C5C66',
-  placeholder: '#6B6B75',
+  placeholder: '#66666F',
   line: '#8A8A93',
   onAccent: '#FFFFFF',
   danger: '#C01C37',
   dangerSurface: '#FDECEF',
 };
 
-export function makePalette(accent: string): Palette {
+export function makePalette(accent: string, accentEnd: string = accent): Palette {
   return {
     ...neutral,
     accent,
     accentPressed: mix(accent, '#000000', 0.15),
+    accentEnd,
+    accentEndPressed: mix(accentEnd, '#000000', 0.15),
+    focus: readableOn(accent, [neutral.surface], 3),
     dangerPressed: mix(neutral.danger, '#000000', 0.15),
     link: readableOn(accent, [neutral.background, neutral.surface, neutral.surfacePressed]),
   };
@@ -81,7 +106,18 @@ export const accentName: AccentName = isAccentName(preview.accent)
   ? preview.accent
   : DEFAULT_ACCENT;
 
-export const palette: Palette = makePalette(accentChoices[accentName]);
+export const palette: Palette = makePalette(accentChoices[accentName], accentEnds[accentName]);
+
+/**
+ * A big surface in the main colour (the main button, the action card): the accent running into
+ * accentEnd, darker while pressed. The plain accent stays underneath, for anything that can't draw
+ * the gradient.
+ */
+export function accentFill(color: Palette, pressed: boolean, angle: number): ViewStyle {
+  const from = pressed ? color.accentPressed : color.accent;
+  const to = pressed ? color.accentEndPressed : color.accentEnd;
+  return { backgroundColor: from, backgroundImage: `linear-gradient(${angle}deg, ${from}, ${to})` };
+}
 
 /** Spacing on a base of 4. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
@@ -99,7 +135,7 @@ export const fontFamily = 'Inter';
 /**
  * Two fonts for one place each, the owner's picks of 18 December (SIL Open Font License, licences in
  * assets/fonts/OFL-*.txt), loaded by useAppFonts in fonts.ts: Pacifico, handwriting, for the main
- * screen's greeting, and Fredoka, rounded, for the title of the big violet card. Pacifico has no
+ * screen's greeting, and Fredoka, rounded, for the title of the big pink card. Pacifico has no
  * Hebrew letters: a Hebrew name shows in the phone's own font. Fredoka has them.
  */
 export const greetingFontFamily = 'Pacifico';

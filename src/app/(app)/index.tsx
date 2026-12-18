@@ -1,5 +1,5 @@
 // The main screen, the first one for someone with an account: a greeting with their name in
-// handwriting, the big violet card for a new meeting, and their meetings (none yet: making meetings
+// handwriting, the big pink card for a new meeting, and their meetings (none yet: making meetings
 // is phase 3 of docs/project/plan-v1.md, the list phase 5). The square with their initial, at the
 // top right, opens their account.
 import { router } from 'expo-router';

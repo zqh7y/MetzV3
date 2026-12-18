@@ -1,4 +1,4 @@
-// A small calendar, drawn: a white page with a violet top and six days, one of them violet. Only
+// A small calendar, drawn: a white page with a pink top and six days, one of them pink. Only
 // decoration, for an empty list of meetings (EmptyState).
 import { StyleSheet, View } from 'react-native';
 

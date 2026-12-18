@@ -1,9 +1,9 @@
-// The big violet card for a screen's one main action ("New meeting" on the main screen): a white
-// square with a plus, the action's name in Fredoka and a short line under it, in white. It darkens
-// while pressed, like the main button.
+// The big card in the main colour (pink into orange) for a screen's one main action ("New meeting"
+// on the main screen): a white square with a plus, the action's name in Fredoka and a short line
+// under it, in white. It darkens while pressed, like the main button.
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { useTheme } from './theme';
+import { accentFill, useTheme } from './theme';
 
 type Props = {
   title: string;
@@ -27,8 +27,8 @@ export function ActionCard({ title, words, hint, onPress }: Props) {
           borderRadius: radius.md,
           padding: space.lg,
           gap: space.xl,
-          backgroundColor: pressed ? color.accentPressed : color.accent,
         },
+        accentFill(color, pressed, CORNER_TO_CORNER),
       ]}
     >
       <View style={[styles.square, { borderRadius: radius.md, backgroundColor: color.onAccent }]}>
@@ -43,6 +43,8 @@ export function ActionCard({ title, words, hint, onPress }: Props) {
   );
 }
 
+// The main colour's gradient runs from the top left corner to the bottom right.
+const CORNER_TO_CORNER = 135;
 // The plus: two bars 16 long and 2 thick, crossed in the middle of a 32 square.
 const BOX = 32;
 const PLUS = 16;

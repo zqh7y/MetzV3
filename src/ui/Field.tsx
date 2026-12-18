@@ -52,7 +52,7 @@ export function Field({
             minHeight: controlHeight,
             borderRadius: radius.md,
             backgroundColor: color.surface,
-            borderColor: error ? color.danger : focused ? color.accent : color.surface,
+            borderColor: error ? color.danger : focused ? color.focus : color.surface,
           },
         ]}
       >
@@ -63,7 +63,7 @@ export function Field({
           placeholder={label}
           placeholderTextColor={color.placeholder}
           selectionColor={color.accent}
-          cursorColor={color.accent}
+          cursorColor={color.focus}
           secureTextEntry={password && !shown}
           autoCorrect={false}
           onFocus={(event) => {

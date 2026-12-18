@@ -47,7 +47,7 @@ export function DateField({ value, onChange, error, autoFocus }: Props) {
         placeholder={placeholder}
         placeholderTextColor={color.placeholder}
         selectionColor={color.accent}
-        cursorColor={color.accent}
+        cursorColor={color.focus}
         keyboardType="number-pad"
         inputMode="numeric"
         maxLength={placeholder.length}
@@ -64,7 +64,7 @@ export function DateField({ value, onChange, error, autoFocus }: Props) {
             minHeight: controlHeight,
             borderRadius: radius.md,
             backgroundColor: color.surface,
-            borderColor: error ? color.danger : focused === name ? color.accent : color.surface,
+            borderColor: error ? color.danger : focused === name ? color.focus : color.surface,
             color: color.text,
           },
         ]}

@@ -12,7 +12,7 @@ type Props = {
   busy?: boolean;
   disabled?: boolean;
   /** The row's colours, when someone else's rules set them (Google's). */
-  colours?: { fill: string; ink: string };
+  colours?: { fill: string; pressed: string; ink: string };
 };
 
 export function RowButton({
@@ -26,6 +26,7 @@ export function RowButton({
   const { color, radius, space, type } = useTheme();
   const inactive = disabled || busy;
   const fill = colours?.fill ?? color.surface;
+  const fillPressed = colours?.pressed ?? color.surfacePressed;
   const ink = colours?.ink ?? color.text;
 
   return (
@@ -41,7 +42,7 @@ export function RowButton({
           minHeight: controlHeight,
           borderRadius: radius.md,
           paddingHorizontal: space.md,
-          backgroundColor: pressed ? color.surfacePressed : fill,
+          backgroundColor: pressed ? fillPressed : fill,
         },
         disabled && !busy && styles.off,
       ]}

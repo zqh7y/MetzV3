@@ -1,8 +1,13 @@
 // Every candidate main colour must keep every text readable (4.5 to 1, WCAG AA for normal text) and
 // the lines a person must see (an empty checkbox, a field's border) at 3 to 1 (WCAG 1.4.11).
+// One exception, the owner's choice of 18 December: white words on his pink-orange read at about 2.3
+// to 3 to 1 (docs/project/decisions.md). They are held at that, so they can't quietly get worse.
 import { contrast } from '@/ui/color';
 import {
   accentChoices,
+  accentEnds,
+  accentFill,
+  type AccentName,
   DEFAULT_ACCENT,
   googleNeutral,
   isAccentName,
@@ -12,13 +17,23 @@ import {
 
 const TEXT = 4.5;
 const LINE = 3;
+/** White words on the owner's pink-orange: his choice, at the orange end about 2.3 to 1. */
+const OWNERS_PINK = 2.3;
 
-describe.each(Object.entries(accentChoices))('the %s palette (%s)', (_name, accent) => {
-  const p = makePalette(accent);
+describe.each(Object.entries(accentChoices))('the %s palette (%s)', (name, accent) => {
+  const p = makePalette(accent, accentEnds[name as AccentName]);
+  const onMain = name === 'pink' ? OWNERS_PINK : TEXT;
 
   it.each([
-    ['white words on the main button', p.onAccent, p.accent],
-    ['white words on the pressed main button', p.onAccent, p.accentPressed],
+    ['the main colour', p.accent],
+    ['the pressed main colour', p.accentPressed],
+    ['the far end of the main colour', p.accentEnd],
+    ['the pressed far end of the main colour', p.accentEndPressed],
+  ])(`white words on %s read at ${onMain} to 1`, (_what, ground) => {
+    expect(contrast(p.onAccent, ground)).toBeGreaterThanOrEqual(onMain);
+  });
+
+  it.each([
     ['links on the page', p.link, p.background],
     ['links on grey (the band, a field)', p.link, p.surface],
     ['links on pressed grey', p.link, p.surfacePressed],
@@ -30,6 +45,7 @@ describe.each(Object.entries(accentChoices))('the %s palette (%s)', (_name, acce
     ['placeholders in a field', p.placeholder, p.surface],
     ['problems on the page', p.danger, p.background],
     ['problems in their pink box', p.danger, p.dangerSurface],
+    ['problems on grey (a field with a problem)', p.danger, p.surface],
     ['white words on the delete button', p.onAccent, p.danger],
     ['white words on the pressed delete button', p.onAccent, p.dangerPressed],
     ['text on the info box', p.text, p.surface],
@@ -38,7 +54,8 @@ describe.each(Object.entries(accentChoices))('the %s palette (%s)', (_name, acce
   });
 
   it.each([
-    ['the focus border on a grey field', p.accent, p.surface],
+    ['the focus border on a grey field', p.focus, p.surface],
+    ['the focus border against the page', p.focus, p.background],
     ['an empty checkbox on the page', p.line, p.background],
     ['a ticked checkbox on the page', p.accent, p.background],
   ])('%s shows at 3 to 1', (_what, mark, ground) => {
@@ -47,24 +64,54 @@ describe.each(Object.entries(accentChoices))('the %s palette (%s)', (_name, acce
 });
 
 it('darkens the delete button while it is pressed', () => {
-  const p = makePalette(accentChoices.violet);
+  const p = makePalette(accentChoices[DEFAULT_ACCENT]);
   expect(p.dangerPressed).not.toBe(p.danger);
   expect(contrast(p.onAccent, p.dangerPressed)).toBeGreaterThan(contrast(p.onAccent, p.danger));
 });
 
 it('follows Google’s neutral button colours, and its words read on it', () => {
-  expect(googleNeutral).toEqual({ fill: '#F2F2F2', ink: '#1F1F1F' });
+  expect(googleNeutral.fill).toBe('#F2F2F2');
+  expect(googleNeutral.ink).toBe('#1F1F1F');
   expect(contrast(googleNeutral.ink, googleNeutral.fill)).toBeGreaterThanOrEqual(TEXT);
+  expect(contrast(googleNeutral.ink, googleNeutral.pressed)).toBeGreaterThanOrEqual(TEXT);
 });
 
-it("uses the owner's choice, violet, outside a development browser", () => {
-  expect(DEFAULT_ACCENT).toBe('violet');
+it('keeps the Google row a neutral grey while pressed, never Metz’s lavender', () => {
+  const [r, g, b] = [1, 3, 5].map((i) => googleNeutral.pressed.slice(i, i + 2));
+  expect(r).toBe(g);
+  expect(g).toBe(b);
+  expect(contrast('#000000', googleNeutral.pressed)).toBeLessThan(
+    contrast('#000000', googleNeutral.fill),
+  );
+});
+
+it("uses the owner's choice, pink into orange, outside a development browser", () => {
+  expect(DEFAULT_ACCENT).toBe('pink');
   expect(isAccentName(DEFAULT_ACCENT)).toBe(true);
-  expect(palette.accent).toBe(accentChoices[DEFAULT_ACCENT]);
+  expect(palette.accent).toBe('#FD5A81');
+  expect(palette.accentEnd).toBe('#FF8C3D');
+});
+
+it('keeps the other candidates plain: no second colour to run into', () => {
+  const p = makePalette(accentChoices.violet);
+  expect(p.accentEnd).toBe(p.accent);
+  expect(p.accentEndPressed).toBe(p.accentPressed);
+});
+
+it('fills the big surfaces with the main colour running into its far end, darker when pressed', () => {
+  const p = makePalette(accentChoices.pink, accentEnds.pink);
+  expect(accentFill(p, false, 90)).toEqual({
+    backgroundColor: p.accent,
+    backgroundImage: `linear-gradient(90deg, ${p.accent}, ${p.accentEnd})`,
+  });
+  expect(accentFill(p, true, 135)).toEqual({
+    backgroundColor: p.accentPressed,
+    backgroundImage: `linear-gradient(135deg, ${p.accentPressed}, ${p.accentEndPressed})`,
+  });
 });
 
 it('accepts only the candidate names, not names every object has', () => {
-  expect(isAccentName('violet')).toBe(true);
+  expect(isAccentName('pink')).toBe(true);
   for (const name of ['toString', '__proto__', 'constructor', 'hasOwnProperty', '', 'Violet', 1]) {
     expect(isAccentName(name)).toBe(false);
   }

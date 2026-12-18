@@ -11,8 +11,8 @@ legal drafts describe V3. Phase 2 (accounts) is in progress: the database part, 
 logic and Google sign-in's logic are built and tested on the local Supabase (Google sign-in against a
 stand-in for Google, never real Google). **The account screens are rebuilt** in the style the owner
 asked for on 18 December (modelled on his screenshots of TikTok's sign-up, smaller and squarer, Inter
-font, one violet), reviewed, and committed and pushed with Google sign-in. **The main screen is
-built** (18 December): "Hi, (name)" in handwriting, a big violet "New meeting" card, "Your meetings"
+font, one main colour), reviewed, and committed and pushed with Google sign-in. **The main screen is
+built** (18 December): "Hi, (name)" in handwriting, a big pink-orange "New meeting" card, "Your meetings"
 (empty for now), the initial at the top right that opens the account; "New meeting" opens its own
 screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
 
@@ -69,8 +69,12 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
     goes back to the start. Routes: `src/app/(auth)/` (signed out), `src/app/finish-sign-up.tsx`,
     `src/app/(app)/account.tsx`, `src/app/legal/[doc].tsx`; Expo Router's protected groups in
     `src/app/_layout.tsx` decide which exist at each step.
-  - **Style** (decisions of 18 December): white page, grey `#F2F2F2` fields and rows, one violet
-    `#6D3BF5` (the owner's look A) for the main button, links, the checkbox and focus; corners of 8; controls 44 high; Inter font (Hebrew in the phone's own font, the owner's choice);
+  - **Style** (decisions of 18 December): white page, lavender-grey `#E5E5F3` fields and rows, and
+    the main colour from the owner's screenshot: pink `#FD5A81` running into orange `#FF8C3D` on the
+    main button and the big card (React Native's own gradient), plain pink for the ticked box, a
+    deeper pink computed by the theme for the focus border and the caret (to show on grey) and for
+    links (to read at 4.5 to 1); white words on the pink-orange read at only 2.3 to 3 to 1, his
+    choice (it replaced violet `#6D3BF5`); corners of 8; controls 44 high; Inter font (Hebrew in the phone's own font, the owner's choice);
     each screen only its title, fields and actions. Shared pieces in `src/ui/` (Screen, Button,
     RowButton, LinkList, Field, EmailField with domain chips, DateField, CodeField, Checkbox, Message,
     Band, OrDivider, Loading, Text) and every value in `src/ui/theme.ts`; screens never write a colour or
@@ -89,7 +93,7 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
   words, then from screenshots after he found the first version "very boring"):
   - **Main screen** (`src/app/(app)/index.tsx`, the signed-in group's first screen, the address
     "/"): the person's initial in a grey square at the top right (opens the account screen, which
-    now has a back arrow), "Hi, (name)" in Pacifico (handwriting), a big violet card "New meeting"
+    now has a back arrow), "Hi, (name)" in Pacifico (handwriting), a big pink-orange card "New meeting"
     with a white plus, its title in Fredoka and "One sentence in, one link out", and "Your meetings"
     with an empty-state card (a small drawn calendar, "No meetings yet"). With no connection it
     shows the same "No connection" view as the account screen (one shared piece).
@@ -271,6 +275,8 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
   Providers).
 - Sign-ups by bots: no captcha yet.
 - Sign-up emails through a real email service (only Supabase's local test mailbox so far).
+- The pink-orange gradient on a phone: React Native 0.88 draws `backgroundImage` with the new
+  architecture; only the web build has run it. Where it can't draw, the plain pink shows instead.
 - The main screen and New meeting on a phone: only the web build has run. In particular Pacifico with
   a Hebrew name (Android should draw the Hebrew letters in its own font), the sentence box growing by
   itself (React Native's own behaviour, not seen here), and the initial's pattern running on Hermes
@@ -290,6 +296,16 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
 
 ## Known issues to fix
 
+- **White words on the main colour are hard to read**: the owner's pink-orange (18 December) gives
+  white words 2.3 to 3 to 1, below the 4.5 to 1 the rest of the app keeps (WCAG AA). People with low
+  vision, or in bright sun, may struggle with the main buttons. His choice, made knowing it; the
+  theme test holds it at his colours. Deeper versions that read at 4.5 were shown to him (rose
+  `#E11D48` to burnt orange `#C2410C`), and dark words on his colours. Two things follow from it: a
+  main button that can't be pressed yet (faded, as before) reads at only 1.4 to 1.6 to 1 (the
+  standard exempts it, but it is fainter than with violet), and the links, a deeper pink so they
+  read at 4.5 on the greys (`#A23A53`), sit close to the red of problems (`#C01C37`).
+- "Continue with Google" keeps Google's own grey `#F2F2F2` (its branding guidelines fix the fill),
+  lighter and more neutral than Metz's lavender rows, and a darker grey of its own while pressed.
 - **The twelfth security review's findings** (18 December, all low), to fix in the next change:
   1. The sign-up steps keep what an abandoned sign-up typed (email, date of birth, password, name)
      until someone logs in, and fill it into the next sign-up on the same phone; the password step's

@@ -40,14 +40,14 @@ export function CodeField({ length, value, onChange, label, error, autoFocus }: 
                 {
                   borderRadius: radius.md,
                   backgroundColor: color.surface,
-                  borderColor: error ? color.danger : isActive ? color.accent : color.surface,
+                  borderColor: error ? color.danger : isActive ? color.focus : color.surface,
                 },
               ]}
             >
               {value[i] ? (
                 <Text style={[type.code, { color: color.text }]}>{value[i]}</Text>
               ) : isActive ? (
-                <View style={[styles.caret, { backgroundColor: color.accent }]} />
+                <View style={[styles.caret, { backgroundColor: color.focus }]} />
               ) : null}
             </View>
           );
