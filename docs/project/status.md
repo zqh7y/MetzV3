@@ -47,14 +47,14 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
   within 5 minutes of a password sign-in; unfinished sign-ups, and the login service's audit log rows
   about deleted people, deleted or cleared of the email nightly by pg_cron. Code-only emails, and
   emails when the password is set or the email changes; every code email says never to share the
-  code. 122 database tests. How it works:
+  code. 124 database tests. How it works:
   [plan-v1.md, Phase 2](plan-v1.md#phase-2-accounts).
 - **The app's account logic** (`src/features/account/`): the sign-up rules (the same as the
   database's, and tests check every Unicode character against both), the calls to Supabase (a code
   before any password, so nobody can sign up someone else's email first and keep it; after a code,
   the app signs in with the new password and ends the code's session, so the phone keeps only password
   sessions), and a watcher that follows the session and the account (a code session alone never counts
-  as signed in). 90 tests. Every flow (sign-up, an existing account signing up again, reset, rename,
+  as signed in). 172 tests in `__tests__/features/account/`. Every flow (sign-up, an existing account signing up again, reset, rename,
   log out everywhere, delete) tried against the local Supabase Auth server.
 - **The account screens, rebuilt** (18 December, after the owner removed the first ones):
   - **Flow**: sign up is the first screen (email, or "Continue with Google" on Android; "Already have
@@ -65,7 +65,11 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
     Google). The account screen: the email under the title, rename, the legal pages as one grey
     list, log out, delete (asks for the password, or Google for an account made with Google). What the steps were told (password, name, date of
     birth, the ticked terms) waits in memory and counts only straight after that sign-up's code:
-    logging in, Google, logging out or leaving the code step forget it; after "Not yet" every step
+    logging in, Google, a session ending any way, a password reset or leaving the code step forget
+    it, the first screen forgets the later steps' answers each time it shows, and a password is never
+    filled in again; "Finish signing up" uses them only for the same email, and makes the account only
+    while the session is still that email's (someone else signing in forgets them); a password reset's code is forgotten when its last step
+    closes or the first screen or log-in shows; after "Not yet" every step
     goes back to the start. Routes: `src/app/(auth)/` (signed out), `src/app/finish-sign-up.tsx`,
     `src/app/(app)/account.tsx`, `src/app/legal/[doc].tsx`; Expo Router's protected groups in
     `src/app/_layout.tsx` decide which exist at each step.
@@ -118,7 +122,8 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
     fixed and checked again (no Back on the account's offline view, the card's screen-reader hint,
     a colour name, "Coming soon." staying after an edit, two drawing sizes), and one kept: the
     shared offline view is titled "Your account" on the main screen too (the owner's to change).
-    A thirteenth independent security review (nothing above low) found two low things, both
+    An independent security review of the main screen (nothing above low; separate from the
+    numbered reviews of the account flows below) found two low things, both
     fixed: New meeting showed its form to a session with no account when the account couldn't be
     loaded (now the offline view, like the other two screens), and a wrong comment about how "/"
     reaches sign-up (two screens now share it: Expo Router's own order of the root's route files
@@ -128,12 +133,14 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
 - **Sign in with Google's logic** (asked for by the owner), Android only: Google's own sheet on the
   phone (from the "Continue with Google" row on the sign-up and log-in screens), the token checked by Supabase with a fresh nonce; the
   database keeps only the email, whether it is verified and the Google account's number, and drops the
-  name from its copy of the sign-in records (59 database tests); Google is added to an existing account
+  name from its copy of the sign-in records (71 database tests); Google is added to an existing account
   with the same email only for a Gmail or Google Workspace address, otherwise the sign-in is refused,
   and nothing else can be added to an account once its email is confirmed, even by a signed-in session
   (an email tells the person when a session adds one); an account made with Google can't be given a
   password; deleting it asks for Google again, and the database takes a Google sign-in as proof only
-  for an account made with Google (its one sign-in method), the password only for one made with an
+  for an account made with Google (its first sign-in method) that still has only that Google account,
+  or only Google accounts with its own email that Google says is verified, the password only for one
+  made with an
   email, so a sign-in method someone managed to add still couldn't delete it; log out, deletion, a failed Google sign-in and an
   under-16 refusal clear Google's copy on the phone and Metz's access at Google. Tried against the real
   login server with a stand-in for Google (also the refused and allowed links, and a stolen session
@@ -172,8 +179,21 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
   findings: the sign-up's answers outliving the sign-up, the under-16 stop skipped by opening a later
   step's address, deletion resting on one trigger, and the Google library's version range plus an
   unused package. All fixed (decisions of 18 December), each new test seen failing once. A twelfth,
-  of those fixes, found them fixed and nothing above low: five small findings, listed under "Known
-  issues" to fix next, and the account deletion page, corrected.
+  of those fixes, found them fixed and nothing above low: five small findings, all fixed, and the
+  account deletion page, corrected. A thirteenth, of those fixes, found nothing above low: a Google
+  account with no email that the backup deletion check let through, an account made with Google that
+  a renamed Google email made undeletable in the app, "Finish signing up" racing a second browser
+  tab, a password reset's code left in memory, and screen wiring no unit test covers. All fixed or
+  written down below. A fourteenth, of those fixes, found nothing above low: a second Google account
+  with the account's email that Google hadn't verified still counted, a sign-in method with no time
+  could hide which came first, and four smaller ones (the finish form keeping one person's answers
+  when another tab signs someone else in, the reset code's boxes kept after Back, and two written
+  down below). Fixed. A fifteenth, of those fixes, found them working (tried in a browser, also two
+  tabs) and nothing above low: the sign-up's answers kept when another tab signs a different person
+  in, the linking check reading "verified" more loosely than the deletion check, and a guard the
+  typecheck could lose. Fixed, and a sixteenth, of those, found them working and nothing above low
+  (the account provider's wiring of the rule is now checked by the typecheck). Decisions of 18
+  December; each new test seen failing once.
 - **Release check**: `npm run release:check` lists everything that blocks a release, including every
   protection the legal documents promise (the inventory's `protections`) until it is built.
 - **Android permissions trimmed**: storage and "draw over other apps" blocked; the generated manifest asks
@@ -217,14 +237,12 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
 
 ## Next
 
-1. The twelfth security review's five low findings (under "Known issues"), unless another session
-   has fixed them.
-2. Phase 3 (create a meeting from one sentence), then the rest, phase by phase, as
+1. Phase 3 (create a meeting from one sentence), then the rest, phase by phase, as
    [plan-v1.md](plan-v1.md) lists. Phase 3's server function and the database must refuse a
    session with no account (no age check, no terms), with tests: the signed-in screens also open
-   for one when the account can't be loaded (thirteenth security review). New meeting must never
+   for one when the account can't be loaded (the main screen's security review). New meeting must never
    fill its text from the address, so a forwarded link can't write a meeting.
-3. Phase 6 (moderation) decides what "block" means in Metz, where nobody can message anybody.
+2. Phase 6 (moderation) decides what "block" means in Metz, where nobody can message anybody.
 
 ## Never verified, so never claim it works
 
@@ -306,21 +324,18 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
   read at 4.5 on the greys (`#A23A53`), sit close to the red of problems (`#C01C37`).
 - "Continue with Google" keeps Google's own grey `#F2F2F2` (its branding guidelines fix the fill),
   lighter and more neutral than Metz's lavender rows, and a darker grey of its own while pressed.
-- **The twelfth security review's findings** (18 December, all low), to fix in the next change:
-  1. The sign-up steps keep what an abandoned sign-up typed (email, date of birth, password, name)
-     until someone logs in, and fill it into the next sign-up on the same phone; the password step's
-     "Show" would show the earlier person's password. Fix: never fill in the password, and forget the
-     answers when the first screen shows again.
-  2. On the web, "Finish signing up" could use one person's answers for another who signs in in a
-     second tab while it is open. Fix: use them only if their email matches the session's.
-  3. The confirmed sign-up answers can stay in memory if the session ends without "Log out" (another
-     tab, a failed refresh), or if Back is pressed while the code is being checked. Fix: forget them
-     whenever a session ends, at a password reset, and when the code step has closed.
-  4. An account made with Google that ends up with two Google sign-ins with the same email (a
-     Workspace admin re-creating the person) can't delete itself in the app, only by email.
-  5. The database's backup check for deleting takes any email sign-in as the account's own, also one
-     added later (only possible if the triggers stopped, and the old inbox would still have to confirm
-     the email change). Fix: count only the email sign-in made with the account.
+- On the web only (a preview today): "Finish signing up" checks the session's email right before
+  making the account, but the request reads the session again, so another tab signing someone else in
+  within those milliseconds could still get the account made with the first person's answers.
+  Before a real web version: send the expected user to `create_my_account` and check it there.
+- Deleting an account made with Google that has two or more Google accounts: the database checks
+  each one's email and that Google verified it, but can't check again that Google runs the address
+  (the linking check does at sign-in; the "hd" it uses isn't kept). This matters only if the
+  triggers that stop a stolen session adding a sign-in method stopped running.
+- Which screen forgets what, and when (the sign-up's answers, a reset's code), is checked only by
+  browser walkthroughs run by hand (Playwright against the local Supabase); the unit tests cover the
+  rules those screens call, not the screens. Render tests need a testing library (React Native
+  Testing Library is the usual one): to add before the screens grow.
 - The app icon, splash screen and favicon are the Expo template's (Expo's logo). Replace them before any
   build anyone else sees.
 - Some packages came with the Expo template and nothing uses them yet (marked in

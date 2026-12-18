@@ -181,12 +181,16 @@ save neither.
 
 **Deleting the account**, in the app: the person types their password again, or for an account made
 with Google, signs in with the same Google account again. The database deletes only from a session
-that still exists, and only within 5 minutes of signing in the way the account was made: with the
-password for an account made with an email (even one that also signs in with Google), with Google for
-an account made with Google (its only sign-in method). So if the triggers that stop a stolen session
-adding a password or its own Google account ever stopped running (a hosted project that refuses them,
-or a login service that adds sign-in methods another way), what it added still couldn't delete the
-account. Deleting removes the
+that still exists, and only within 5 minutes of signing in the way the account was made (its first
+sign-in method): with the password for an account made with an email (even one that also signs in
+with Google), with Google for an account made with Google, and then only if it still has only that
+one Google account (whatever email Google now gives it), or every sign-in method it has is a Google
+account with the account's own email, verified by Google (a Workspace account an admin re-created
+still counts; a Google account with no email, or an unverified one, never does). Two methods of
+different kinds made at the same moment, or one with no time, leave it unknown, and nothing deletes
+the account in the app. So if the triggers that stop a stolen session adding a password or its own Google account
+ever stopped running (a hosted project that refuses them, or a login service that adds sign-in
+methods another way), what it added still couldn't delete the account. Deleting removes the
 login, the account and everything that belongs to it at once. The login service's audit log keeps the
 email: the nightly job (03:47 UTC) deletes the rows of what the person did, and makes the rows of what
 the service did to them with the secret key lose the email, in two passes over the log (doing it in

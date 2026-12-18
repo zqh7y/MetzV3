@@ -1,8 +1,10 @@
 // A forgotten password, step 3: the new password. The code and the password go together
 // (api.confirmPasswordReset): the code signs the person in, the new password is set, and the account
-// is logged out everywhere else. A wrong or expired code sends the person back to the code.
-import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
+// is logged out everywhere else. A wrong or expired code sends the person back to the code. Leaving
+// this step forgets the code, so nobody can come back to it (Forward in a browser, a link) and set a
+// password with someone else's code.
+import { Redirect, router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 
 import type { AccountError } from '@/features/account/api';
 import { useAccount } from '@/features/account/AccountProvider';
@@ -15,13 +17,14 @@ import { Button, Field, Message, Screen, Title } from '@/ui';
 
 export default function NewPassword() {
   const { api } = useAccount();
-  const { reset, setReset } = useSignUpFlow();
+  const { reset, setReset, forgetResetCode } = useSignUpFlow();
   const [password, setPassword] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const [failure, setFailure] = useState<AccountError | null>(null);
   const [busy, setBusy] = useState(false);
   // For an email whose account was made with Google: it has no password to reset.
   const google = useGoogleSignIn();
+  useFocusEffect(useCallback(() => forgetResetCode, [forgetResetCode]));
 
   const { email, code } = reset;
   if (!email || !code) return <Redirect href="/reset-password" />;

@@ -1,8 +1,9 @@
 // A forgotten password, step 2: the emailed code. It is only kept here (in memory) and checked
 // together with the new password on the next step (api.confirmPasswordReset), so the code alone never
-// signs anyone in on this phone.
-import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
+// signs anyone in on this phone. The boxes empty when this step is left, as the next step forgets the
+// code when it is left: coming Back here means typing the code again.
+import { Redirect, router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
 import { useAccount } from '@/features/account/AccountProvider';
@@ -21,6 +22,7 @@ export default function ResetCode() {
   const [notice, setNotice] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const resend = useResendTimer();
+  useFocusEffect(useCallback(() => () => setTyped(''), []));
 
   // Sent back from the next step with the code refused: empty boxes for the right one, until the
   // person types again.

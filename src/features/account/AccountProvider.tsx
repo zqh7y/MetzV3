@@ -7,7 +7,7 @@ import { createContext, type ReactNode, use, useEffect, useRef, useState } from 
 import { type AccountApi, createAccountApi } from './api';
 import { type AccountState, watchAccount } from './account-watcher';
 import type { Google } from './google-types';
-import { createDraftBox, type DraftBox, forgettingDraft } from './sign-up-draft';
+import { createDraftBox, type DraftBox, forgetsDraft, forgettingDraft } from './sign-up-draft';
 
 export type { SignUpDraft } from './sign-up-draft';
 
@@ -32,7 +32,7 @@ type Props = {
 
 export function AccountProvider({ client, children, google, api: given }: Props) {
   const [box] = useState(createDraftBox);
-  // Logging in, Google and logging out forget the draft first.
+  // Logging in, Google, logging out and a password reset forget the draft first.
   const [api] = useState(() =>
     forgettingDraft(
       given ?? createAccountApi(client as SupabaseClient, { google: google ?? null }),
@@ -51,11 +51,13 @@ export function AccountProvider({ client, children, google, api: given }: Props)
     };
   }, [client, api]);
 
-  // Once there is an account, the draft is never needed again.
-  const ready = state.status === 'ready';
+  // Once there is an account the draft is never needed again, and a session that ends some other
+  // way than "Log out", or someone else signing in, forgets it too (forgetsDraft).
+  const before = useRef<AccountState>(state);
   useEffect(() => {
-    if (ready) box.clear();
-  }, [ready, box]);
+    if (forgetsDraft(before.current, state)) box.clear();
+    before.current = state;
+  }, [state, box]);
 
   const value: Context = {
     state,

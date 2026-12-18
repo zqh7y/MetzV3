@@ -2,7 +2,7 @@
 // then the app sets the password chosen earlier and signs in with it (api.confirmEmail). The screens
 // then move on by themselves to "Finish signing up", which makes the account.
 import { Redirect, router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import type { AccountError } from '@/features/account/api';
@@ -29,7 +29,14 @@ export default function Code() {
   const refusal = useRefusal();
 
   // Leaving this step without confirming (back, or the app moving elsewhere) forgets the draft.
-  useEffect(() => () => draft.dropUnconfirmed(), [draft]);
+  const open = useRef(false);
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+      draft.dropUnconfirmed();
+    };
+  }, [draft]);
 
   // Opened without the steps before (the app restarted, which forgets them), or this phone
   // remembers an age refusal: back to the start.
@@ -50,7 +57,7 @@ export default function Code() {
     setBusy(false);
     // On success the account watcher moves on to "Finish signing up": nothing to do here.
     if (!result.ok) {
-      draft.set(signUp);
+      draft.checkFailed(signUp, open.current);
       setProblem(result.error);
     }
   };

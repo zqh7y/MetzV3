@@ -297,6 +297,11 @@ export function createAccountApi(client: SupabaseClient, options: Options = {}) 
     }
   }
 
+  /** Whether two emails are the same address (Supabase Auth keeps them in lower case). */
+  function sameEmail(a: string | undefined, b: string): boolean {
+    return a !== undefined && a !== '' && a.toLowerCase() === b.toLowerCase();
+  }
+
   /** Forgets Google's copy on this phone of each Google account the user signs in with. */
   async function forgetGoogle(user: Pick<User, 'identities'> | null | undefined) {
     if (!google) return;
@@ -306,10 +311,19 @@ export function createAccountApi(client: SupabaseClient, options: Options = {}) 
   /**
    * Step 2 of signing up: the database checks the age, the terms and the name. Someone under 16 is
    * refused and the database deletes their sign-up at once; the app then forgets the session too.
+   * Only if the session signed in now is still `forEmail`'s: on the web another tab can sign
+   * someone else in between the screen showing and this call, and the answers typed for one person
+   * must never make another's account. (The refusal of a date this phone remembers applies to whoever
+   * is signed in, so it passes none.)
    */
-  async function createAccount(birthDate: string, displayName: string): Promise<Result> {
+  async function createAccount(
+    birthDate: string,
+    displayName: string,
+    forEmail: string | undefined,
+  ): Promise<Result> {
     // Who is signing up, read before the database may delete them: to forget Google's copy after.
-    const user = google ? await signedInUser() : undefined;
+    const user = google || forEmail !== undefined ? await signedInUser() : undefined;
+    if (forEmail !== undefined && !sameEmail(user?.email, forEmail)) return fail('signed-out');
     const created = await attempt(async () => {
       const { data, error } = await client.rpc('create_my_account', {
         birth_date: birthDate,
@@ -355,8 +369,9 @@ export function createAccountApi(client: SupabaseClient, options: Options = {}) 
 
     /**
      * The code from the sign-up email, then the password the person chose (setPassword). If the code
-     * worked but the password couldn't be set, the screen keeps the password in memory and calls
-     * setPassword again; the code's session alone never counts as signed in (account-watcher.ts).
+     * worked but the password couldn't be set (no connection, say), the code is used up: the person
+     * asks for a new one on the same screen. The code's session alone never counts as signed in
+     * (account-watcher.ts), and one left over is forgotten when the app next starts.
      */
     confirmEmail: async (email: string, code: string, password: string): Promise<Result> => {
       const confirmed = await verifyCode(email, code, 'email');
@@ -392,7 +407,9 @@ export function createAccountApi(client: SupabaseClient, options: Options = {}) 
       return confirmed.ok ? setPassword(email, newPassword) : confirmed;
     },
 
-    createAccount,
+    /** The last step of signing up, for the email the screen shows (none given: nothing is sent). */
+    createAccount: (birthDate: string, displayName: string, forEmail: string) =>
+      createAccount(birthDate, displayName, forEmail ?? ''),
 
     /**
      * This phone remembers an under-16 refusal (age-refusal.ts) and someone has an unfinished sign-up
@@ -401,7 +418,7 @@ export function createAccountApi(client: SupabaseClient, options: Options = {}) 
      * The name is empty, so nothing can be created: if the server's date already makes them 16, the
      * database refuses the name and the sign-up waits for the nightly clean-up.
      */
-    refuseSignUp: (birthDate: string) => createAccount(birthDate, ''),
+    refuseSignUp: (birthDate: string) => createAccount(birthDate, '', undefined),
 
     /** The signed-in person's account, or null if they haven't finished signing up. */
     loadAccount: (userId: string) =>

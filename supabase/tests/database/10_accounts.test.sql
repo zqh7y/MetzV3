@@ -17,7 +17,7 @@ begin
     execute format('grant execute on function %s to anon, authenticated', f);
   end loop;
 end $$;
-select plan(122);
+select plan(124);
 
 -- Act as a signed-in user, with the claims Supabase Auth puts in the access token. Each test user's
 -- session has the user's own id; pass another to act with a session that no longer exists.
@@ -168,7 +168,14 @@ select is(public.create_my_account((select sixteen_today from day), '2026-12-17'
 select throws_ok(
   $$ select public.create_my_account((select sixteen_today from day), '2026-12-17', 'Artem') $$,
   '23505', null, 'an account cannot be created twice');
+-- The duplicate check comes before the age check, so an existing account sending an under-16 date
+-- is refused as a duplicate and never deleted.
+select throws_ok(
+  $$ select public.create_my_account((select sixteen_today + 1 from day), '2026-12-17', 'Artem') $$,
+  '23505', null, 'an existing account sending an under-16 date is refused as a duplicate');
 reset role;
+select is((select count(*)::int from auth.users where id = '00000000-0000-0000-0000-00000000000a'), 1,
+          'and is not deleted');
 
 -- Under 16: refused, and the sign-up is deleted at once. What the audit log keeps about it goes within
 -- minutes: a job does it, after a minute, not the request.

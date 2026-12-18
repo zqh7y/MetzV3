@@ -1,8 +1,8 @@
 // The first screen for someone signed out: signing up. The email first (nothing is sent yet: the
 // next steps ask the date of birth, the password and the name, and only then is a code emailed), or
 // Google on Android. "Log in" is in the band at the bottom.
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
 import { GoogleRow } from '@/features/account/GoogleRow';
@@ -28,12 +28,20 @@ import {
 import { preview } from '@/ui/preview';
 
 export default function SignUp() {
-  const { signUp, setSignUp } = useSignUpFlow();
+  const { signUp, setSignUp, restartSignUp, forgetResetCode } = useSignUpFlow();
   const { space } = useTheme();
   const refusal = useRefusal();
   const google = useGoogleSignIn();
   const [email, setEmail] = useState(signUp.email ?? '');
   const [problem, setProblem] = useState<string | null>(null);
+  // Back on this screen, the sign-up starts again: the later steps' answers are forgotten, and so
+  // is a password reset's code.
+  useFocusEffect(
+    useCallback(() => {
+      restartSignUp();
+      forgetResetCode();
+    }, [restartSignUp, forgetResetCode]),
+  );
 
   const band = (
     <BandLink

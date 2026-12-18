@@ -182,10 +182,70 @@ describe('confirmPasswordReset sets the new password, and keeps only a password 
 });
 
 describe('createAccount', () => {
+  const session = (email: string) => ({
+    error: null,
+    data: { session: { user: { id: 'u1', email, identities: [] } } },
+  });
+
+  test('for an email: only while the session is still that email’s', async () => {
+    const same = fakeClient({
+      getSession: session('a@b.co'),
+      rpc: { error: null, data: 'created' },
+    });
+    expect(await same.api.createAccount('2000-01-01', 'Artem', 'A@B.co')).toEqual(done);
+    expect(names(same.calls)).toEqual(['getSession', 'rpc']);
+
+    // Another tab signed someone else in: nothing is sent.
+    const other = fakeClient({ getSession: session('c@d.co') });
+    expect(await other.api.createAccount('2000-01-01', 'Artem', 'a@b.co')).toEqual({
+      ok: false,
+      error: 'signed-out',
+    });
+    expect(names(other.calls)).toEqual(['getSession']);
+
+    // Nobody signed in, or the session can't be read.
+    for (const answer of [
+      { error: null, data: { session: null } },
+      new Error('storage'),
+      session(''),
+    ]) {
+      const none = fakeClient({ getSession: answer });
+      expect(await none.api.createAccount('2000-01-01', 'Artem', 'a@b.co')).toEqual({
+        ok: false,
+        error: 'signed-out',
+      });
+      expect(names(none.calls)).toEqual(['getSession']);
+    }
+    const blank = fakeClient({ getSession: session('') });
+    expect(await blank.api.createAccount('2000-01-01', 'Artem', '')).toEqual({
+      ok: false,
+      error: 'signed-out',
+    });
+  });
+
+  test('a screen must say which email the account is for', async () => {
+    const { api, calls } = fakeClient({
+      getSession: session('a@b.co'),
+      rpc: { error: null, data: 'created' },
+    });
+    // @ts-expect-error -- the email is required: the typecheck fails if it ever becomes optional.
+    const result = await api.createAccount('2000-01-01', 'Artem');
+    // And without one, nothing is sent.
+    expect(result).toEqual({ ok: false, error: 'signed-out' });
+    expect(names(calls)).toEqual(['getSession']);
+  });
+
   test('sends the current terms version', async () => {
-    const { api, calls } = fakeClient({ rpc: { error: null, data: 'created' } });
-    expect(await api.createAccount('2000-01-01', 'Artem')).toEqual({ ok: true, value: undefined });
+    const { api, calls } = fakeClient({
+      getSession: session('a@b.co'),
+      rpc: { error: null, data: 'created' },
+    });
+    expect(await api.createAccount('2000-01-01', 'Artem', 'a@b.co')).toEqual({
+      ok: true,
+      value: undefined,
+    });
     expect(calls).toEqual([
+      { name: 'getSession', args: [] },
       {
         name: 'rpc',
         args: [
@@ -197,26 +257,35 @@ describe('createAccount', () => {
   });
 
   test('under 16: refused, and the session is forgotten on this phone', async () => {
-    const { api, calls } = fakeClient({ rpc: { error: null, data: 'too_young' } });
-    expect(await api.createAccount('2015-01-01', 'Artem')).toEqual({
+    const { api, calls } = fakeClient({
+      getSession: session('a@b.co'),
+      rpc: { error: null, data: 'too_young' },
+    });
+    expect(await api.createAccount('2015-01-01', 'Artem', 'a@b.co')).toEqual({
       ok: false,
       error: 'too-young',
     });
-    expect(calls[1]).toEqual({ name: 'signOut', args: [{ scope: 'local' }] });
+    expect(calls[2]).toEqual({ name: 'signOut', args: [{ scope: 'local' }] });
   });
 
   test('a refusal keeps the session', async () => {
-    const { api, calls } = fakeClient({ rpc: { error: { code: '23514', hint: 'terms' } } });
-    expect(await api.createAccount('2000-01-01', 'Artem')).toEqual({
+    const { api, calls } = fakeClient({
+      getSession: session('a@b.co'),
+      rpc: { error: { code: '23514', hint: 'terms' } },
+    });
+    expect(await api.createAccount('2000-01-01', 'Artem', 'a@b.co')).toEqual({
       ok: false,
       error: 'terms-out-of-date',
     });
-    expect(names(calls)).toEqual(['rpc']);
+    expect(names(calls)).toEqual(['getSession', 'rpc']);
   });
 
   test('an answer it doesn’t know is not a success', async () => {
-    const { api } = fakeClient({ rpc: { error: null, data: null } });
-    expect(await api.createAccount('2000-01-01', 'Artem')).toEqual({ ok: false, error: 'unknown' });
+    const { api } = fakeClient({ getSession: session('a@b.co'), rpc: { error: null, data: null } });
+    expect(await api.createAccount('2000-01-01', 'Artem', 'a@b.co')).toEqual({
+      ok: false,
+      error: 'unknown',
+    });
   });
 });
 
@@ -762,7 +831,7 @@ describe('Google’s copy on the phone', () => {
       },
       { google, nonce },
     );
-    expect(await api.createAccount('2015-01-01', 'Gal')).toEqual({
+    expect(await api.createAccount('2015-01-01', 'Gal', 'a@b.co')).toEqual({
       ok: false,
       error: 'too-young',
     });

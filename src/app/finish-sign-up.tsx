@@ -1,7 +1,8 @@
 // Signing up, the last step: the database makes the account after checking the age, the terms and
 // the name again. Straight after the email code, it uses what the sign-up steps were told (kept in
 // memory only) and asks nothing. After a Google sign-in, or if the app closed in between, it asks for
-// them here.
+// them here. The form starts again for each person signed in (on the web, another tab can sign
+// someone else in while it is open).
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
@@ -20,6 +21,7 @@ import {
   checkDisplayName,
   formatDate,
 } from '@/features/account/rules';
+import { draftFor } from '@/features/account/sign-up-draft';
 import {
   birthDateOf,
   type DateParts,
@@ -46,12 +48,20 @@ import {
 type Problems = Partial<Record<'name' | 'birth' | 'terms', string>>;
 
 export default function FinishSignUp() {
+  const { state } = useAccount();
+  return <FinishSignUpForm key={state.status === 'needs-account' ? state.userId : ''} />;
+}
+
+function FinishSignUpForm() {
   const { api, draft, refresh, state } = useAccount();
   const { space } = useTheme();
   const refusal = useRefusal();
   const email = state.status === 'needs-account' ? state.email : '';
-  // The draft counts only straight after this sign-up's code confirmed the email it was typed for.
-  const [typed] = useState(() => draft.confirmedFor(email));
+  // The draft counts only straight after this sign-up's code confirmed the email it was typed for,
+  // and only while the session is still that email's (on the web, another tab can sign someone else
+  // in while this screen stays open).
+  const [confirmed] = useState(() => draft.confirmedFor(email));
+  const typed = draftFor(confirmed, email);
   const [name, setName] = useState('');
   const [birth, setBirth] = useState<DateParts>({ day: '', month: '', year: '' });
   const [accepted, setAccepted] = useState(false);
@@ -63,7 +73,8 @@ export default function FinishSignUp() {
   const create = async (birthDate: CalendarDate, displayName: string) => {
     setFailure(null);
     setBusy(true);
-    const result = await api.createAccount(formatDate(birthDate), displayName);
+    // Only for the email this screen shows (the database itself only knows who the session is).
+    const result = await api.createAccount(formatDate(birthDate), displayName, email);
     if (result.ok) {
       draft.clear();
       // Moves on to the account by itself once the account is loaded.

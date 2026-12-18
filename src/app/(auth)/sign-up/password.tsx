@@ -1,7 +1,8 @@
 // Signing up, step 3: the password. Kept in memory only; it is set after the emailed code, on the
-// code screen (api.confirmEmail).
-import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
+// code screen (api.confirmEmail). The field is never filled in from memory and empties when the step
+// is left, so going back shows an empty field and nobody can "Show" what someone else typed.
+import { Redirect, router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 
 import { passwordText } from '@/features/account/messages';
 import { checkPassword, PASSWORD_MIN } from '@/features/account/rules';
@@ -12,8 +13,9 @@ import { Button, Field, Screen, Title } from '@/ui';
 export default function Password() {
   const { signUp, setSignUp } = useSignUpFlow();
   const refusal = useRefusal();
-  const [password, setPassword] = useState(signUp.password ?? '');
+  const [password, setPassword] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
+  useFocusEffect(useCallback(() => () => setPassword(''), []));
 
   // Opened without the steps before, or this phone remembers an age refusal: back to the start.
   if (!signUp.email || !signUp.birthDate || refusal.until) return <Redirect href="/" />;

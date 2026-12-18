@@ -1,7 +1,8 @@
 // Logging in: email and password, or Google on Android. "Forgot password?" starts a reset with the
-// email typed here. "Sign up" is in the band at the bottom.
-import { router, useCanGoBack } from 'expo-router';
-import { useRef, useState } from 'react';
+// email typed here. "Sign up" is in the band at the bottom. Showing this screen forgets a password
+// reset's code.
+import { router, useCanGoBack, useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import type { TextInputInstance } from 'react-native';
 import { View } from 'react-native';
 
@@ -30,11 +31,16 @@ import { preview } from '@/ui/preview';
 
 export default function LogIn() {
   const { api } = useAccount();
-  const { setReset } = useSignUpFlow();
+  const { setReset, forgetResetCode } = useSignUpFlow();
   const { space } = useTheme();
   const canGoBack = useCanGoBack();
   const refusal = useRefusal();
   const google = useGoogleSignIn();
+  useFocusEffect(
+    useCallback(() => {
+      forgetResetCode();
+    }, [forgetResetCode]),
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [problems, setProblems] = useState<{ email?: string; password?: string }>({});
