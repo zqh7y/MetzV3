@@ -12,10 +12,12 @@ logic and Google sign-in's logic are built and tested on the local Supabase (Goo
 stand-in for Google, never real Google). **The account screens are rebuilt** in the style the owner
 asked for on 18 December (modelled on his screenshots of TikTok's sign-up, smaller and squarer, Inter
 font, one main colour), reviewed, and committed and pushed with Google sign-in. **The main screen is
-built** (18 December), in the look the owner picked, "B Stickers": "Hey (name)!", a tilted pink-orange
-"New meeting" ticket with 3D stickers, "Your plans" (empty for now), the initial in a round sticker
-that opens the account; "New meeting" opens its own
-screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
+built** (18 December), in the look the owner picked last, "C Editorial", after he found the stickers
+look "like a child app": like a magazine's front page on cream paper, today's date, "Good evening,
+(name)." in a serif, one photo with "Plan a meetup in one sentence." and "Start writing" under it,
+"Your plans" (empty for now), the initial in a thin ring that opens the account; "New meeting" opens
+its own screen, which doesn't make meetings yet (phase 3). Only the main screen has this look; the
+others stay as they were. No users, not on Google Play.
 
 ## Done
 
@@ -94,36 +96,50 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
     real phone or emulator**: only the web build has run.
   - **Development-only switches** (a browser on the dev server, never a release build or a phone):
     `?accent=` another candidate colour, `?google=1` shows the Google row the web never has.
-- **The main screen** (18 December, its contents and look chosen by the owner, twice: first in
-  words, then from screenshots after he found the first version "very boring"):
+- **The main screen** (18 December, its contents and look chosen by the owner, three times: first in
+  words, then from screenshots after he found the first version "very boring", then "C Editorial"
+  after he found the second, "B Stickers", "like a child app" and asked for "serious and styled.
+  Maybe we even need images"):
   - **Main screen** (`src/app/(app)/index.tsx`, the signed-in group's first screen, the address
-    "/"), redone the same day in the owner's pick "B Stickers", after he asked for the look of event
-    apps on Google Play (Meetup, Partiful, Luma, Eventbrite, Evite were looked at) and found three
-    plain layouts "boring": "Hey (name)!" in Fredoka with a pink-orange stroke under it, the
-    person's initial in a round light-pink sticker beside it (opens the account screen, which has a
-    back arrow), "New meeting" as a tilted pink-orange ticket (bites in its sides, a dashed tear-off
-    line, "One sentence in, one link out.", a white "Start writing" pill) with 3D sparkles and a 3D
-    link on its corners, and "Your plans" with a tilted lavender card and a 3D calendar ("No meetings
-    yet"). With no connection it shows the same "No connection" view as the account screen (one
-    shared piece).
+    "/"), in the owner's pick "C Editorial" (of three: A Photo, B Night, C Editorial), on cream
+    paper: at the top today's date in small capitals ("Friday · 18 December") and the person's
+    initial in a thin dark ring (opens the account screen, which has a back arrow), with a thin line
+    under them; "Good morning", "Good afternoon" or "Good evening" by the phone's clock, and the
+    name in italic in the deeper pink on the next line ("Artem."), in Instrument Serif, a
+    magazine-like serif; one photo (friends seen from behind, looking at the sea) with "One
+    sentence in, one link out." in serif italic under it, "Plan a meetup in one sentence.", a short
+    line, and the main pink-orange button "Start writing" (opens New meeting); "Your plans" in the
+    serif with a dark line under it, and "No meetings yet". Meetings will have no photos (his
+    choice): text and dates only. With no connection it shows the same "No connection" view as the
+    account screen (one shared piece, still white).
   - **New meeting** (`src/app/(app)/new-meeting.tsx`): a back arrow, "New meeting", the sentence
     box (grows as the text does), and "Create meeting", which only says "Coming soon.": nothing typed
     is saved or sent, and it's forgotten when the screen closes. Phase 3 makes it work.
-  - **Shared pieces** in `src/ui/`: InitialButton (the round sticker), ActionCard (the ticket),
-    EmptyState (the tilted card with a sticker), Greeting (with its stroke), SectionTitle, Field's
-    several-lines option (Screen's place at the right of its top bar, for the old initial square,
-    is gone); theme entries for the light pink tint,
-    the big corners and four Fredoka sizes; Fredoka bundled in `assets/fonts/` with its licence (SIL
-    Open Font License); three 3D stickers from Microsoft's Fluent Emoji in `assets/stickers/` with
-    their licence (MIT). The drawn calendar and the Pacifico font are gone.
-  - **"B Stickers" checked** (18 December): every flow walked again in a browser (390x844) on a
-    fresh sign-up, also with a three-line name; a separate checker, first shown to catch a planted
-    difference, compared the screen with the owner's pick in two rounds (numbers named, the bites
-    moved onto the tear-off line, the gaps given to the screen, the unused top-bar slot removed, the
-    link sticker made small enough to stay sharp). Left as they are: with a name on several lines
-    the stroke is three quarters of the widest line, not the last; the calendar sticker reaches up
-    to the bottom of "Your plans" on the right, so a much longer heading (a translation) could touch
-    it.
+  - **Shared pieces** in `src/ui/`: InitialButton (the ring), ActionCard (the photo, its caption,
+    the title and the shared main button), EmptyState (a title and a line, with a thin line under
+    them), Greeting, Overline (the date), SectionTitle (with its dark line), `greeting.ts` (what the
+    clock says), Screen's `paper` option, Field's several-lines option; theme entries for the paper,
+    its pressed shade and the thin lines, and six serif and small-capitals text styles; Instrument
+    Serif (upright and italic) bundled in `assets/fonts/` with its licence (SIL Open Font License),
+    byte for byte the files in Google Fonts' repository; the photo in `assets/photos/friends.jpg`
+    (from Unsplash, 1200x675, 124 KB). Fredoka, the 3D stickers (Fluent Emoji), the tilts and the
+    light pink tint are gone with "B Stickers".
+  - **"C Editorial" checked** (18 December): every flow walked again in a browser (390x844) on a
+    fresh sign-up (the main screen, the account and back, New meeting from "Start writing", both
+    opened by their address, no connection, log out), and the main screen again with a long name
+    (three lines), a Hebrew name, and on a 320-wide screen with the text 1.6 times bigger (the date
+    wraps, the initial stays on screen). Unit tests for the greeting's hours and the date, for the
+    fonts (now also upright or italic) and for the paper's colours, each seen failing once. A
+    separate checker, first shown to catch a planted difference, compared the screen with the
+    agreed checklist in two rounds: all thirteen lines met; fixed after the first round, the date
+    now gives way on a narrow screen so the initial stays on it, the greeting and the date are read
+    again when the app comes back from the background, two text pieces take a style the way the
+    others do, and seven comments; after the second, a confusing name and a long comment line.
+    Left as they are: the empty 44-high bar every screen
+    without Back keeps at the top (the main screen starts lower than in the mockup); on the web the
+    initial answers taps across 40, not 44 (the web's Pressable ignores the extra margin a phone
+    gives it); with the phone's text set very large on a narrow phone, "afternoon," can break in the
+    middle of the word.
   - **Account deletion** is two taps from the main screen (the initial, then "Delete my account"),
     written into [account-deletion.md](../legal/account-deletion.md).
   - **Checked**: every flow in a browser (Playwright, 390x844) against the local Supabase, on a
@@ -311,11 +327,12 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
 - Sign-up emails through a real email service (only Supabase's local test mailbox so far).
 - The pink-orange gradient on a phone: React Native 0.88 draws `backgroundImage` with the new
   architecture; only the web build has run it. Where it can't draw, the plain pink shows instead.
-- The main screen and New meeting on a phone: only the web build has run. In particular the tilted
-  ticket, card and sticker (`transform: rotate`) and the stickers hanging over their edges, Fredoka
-  with a Hebrew name, a long name beside the initial, the sentence box growing by
-  itself (React Native's own behaviour, not seen here), and the initial's pattern running on Hermes
-  (only compiled). On the web, the sentence box grows only where the browser has CSS
+- The main screen and New meeting on a phone: only the web build has run. In particular Instrument
+  Serif and its italic (a Hebrew name falls back to the phone's font, seen only in a browser), the
+  date written by Hermes's own date formatting (`toLocaleDateString`, only run in Node and the
+  browser), the photo's sharpness on the sharpest screens, the sentence box growing by itself (React
+  Native's own behaviour, not seen here), and the initial's pattern running on Hermes (only
+  compiled). On the web, the sentence box grows only where the browser has CSS
   `field-sizing` (Chrome, Edge, Safari): in Firefox it stays one row and scrolls.
 - The session encryption on a real phone. Tested in Jest with fakes, and Expo's native code was read,
   but no Android or iOS build has run it.
@@ -364,9 +381,13 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
 - `npm audit` reports 22 moderate issues, none high or critical. All trace back to `glob` and `minimatch`,
   file-matching libraries used by Jest and Expo's build tools, not bundled into the app. Re-run
   `npm audit` after each Expo or Jest update.
-- The app needs an in-app screen listing open-source licences (MIT, Apache, the SIL Open Font
-  License of Inter and Fredoka, and the MIT licence of the Fluent Emoji stickers require it) before
-  launch.
+- The app needs an in-app screen listing open-source licences (MIT, Apache, and the SIL Open Font
+  License of Inter and Instrument Serif require it) before launch. The main screen's photo is under
+  the Unsplash License, which asks for no credit; crediting its photographer there would be polite.
+- The main screen's photo (`assets/photos/friends.jpg`) was taken from Unsplash's free library by
+  its image address (`images.unsplash.com/photo-1529156069898-49953e39b3ac`); its page on Unsplash,
+  and so its photographer and licence, were not opened. Unsplash's paid photos are served from
+  another address, so it should be a free one: open its page and confirm before release.
 - Nothing alerts when a clean-up job fails (unfinished sign-ups, sign-in records): a failed run is only
   a row in `cron.job_run_details`. Add an alert before launch (in the incident plan's to-do list).
 - A registered "METZ" trademark for consumer electronics (class 9) appeared in search results, not

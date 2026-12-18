@@ -49,8 +49,10 @@ describe.each(Object.entries(accentChoices))('the %s palette (%s)', (name, accen
     ['white words on the delete button', p.onAccent, p.danger],
     ['white words on the pressed delete button', p.onAccent, p.dangerPressed],
     ['text on the info box', p.text, p.surface],
-    ['the initial on its pink sticker', p.link, p.accentSoft],
-    ['the initial on its pressed pink sticker', p.link, p.accentSoftPressed],
+    ["text on the main screen's paper", p.text, p.paper],
+    ['text on pressed paper (the initial)', p.text, p.paperPressed],
+    ['muted text on the paper', p.textMuted, p.paper],
+    ['the name in the greeting, on the paper', p.link, p.paper],
   ])('%s read at 4.5 to 1', (_what, ink, ground) => {
     expect(contrast(ink, ground)).toBeGreaterThanOrEqual(TEXT);
   });
@@ -60,6 +62,7 @@ describe.each(Object.entries(accentChoices))('the %s palette (%s)', (name, accen
     ['the focus border against the page', p.focus, p.background],
     ['an empty checkbox on the page', p.line, p.background],
     ['a ticked checkbox on the page', p.accent, p.background],
+    ["the initial's ring on the paper", p.text, p.paperPressed],
   ])('%s shows at 3 to 1', (_what, mark, ground) => {
     expect(contrast(mark, ground)).toBeGreaterThanOrEqual(LINE);
   });

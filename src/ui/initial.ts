@@ -1,6 +1,6 @@
-// The first letter of a name, for the square that opens the account (InitialButton): one character
-// as a person sees it, so an accent, a flag or an emoji with a skin tone isn't cut in half, and in
-// capitals where the script has them.
+// The first letter of a name, for the round button that opens the account (InitialButton): one
+// character as a person sees it, so an accent, a flag or an emoji with a skin tone isn't cut in half,
+// and in capitals where the script has them.
 
 // One character as a person sees it: a flag (two regional indicator letters) or any character that
 // isn't a mark, then what joins onto it: marks (accents, variation selectors, a keycap), skin tones,

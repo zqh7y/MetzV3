@@ -1,6 +1,7 @@
-// The frame of every screen: a white page, room for the phone's notch, a bar at the top with "Back",
-// the content (scrolling when taller than the screen), and at the bottom an optional pinned button
-// that rises above the keyboard and an optional grey band ("Already have an account? Log in").
+// The frame of every screen: a white page (cream paper on the main screen), room for the phone's
+// notch, a bar at the top with "Back", the content (scrolling when taller than the screen), and at
+// the bottom an optional pinned button that rises above the keyboard and an optional grey band
+// ("Already have an account? Log in").
 import { router, useCanGoBack } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -21,9 +22,11 @@ type Props = {
   band?: ReactNode;
   /** Puts the content in the middle of the screen (short screens, like a spinner). */
   centered?: boolean;
+  /** Cream paper instead of the white page: the main screen only. */
+  paper?: boolean;
 };
 
-export function Screen({ children, back, footer, band, centered = false }: Props) {
+export function Screen({ children, back, footer, band, centered = false, paper = false }: Props) {
   const { color } = useTheme();
   const insets = useSafeAreaInsets();
   // The hook, not router.canGoBack(): read during drawing, the call can give an out-of-date answer.
@@ -32,7 +35,7 @@ export function Screen({ children, back, footer, band, centered = false }: Props
     typeof back === 'function' ? back : () => (canGoBack ? router.back() : router.replace('/'));
 
   return (
-    <View style={[styles.fill, { backgroundColor: color.background }]}>
+    <View style={[styles.fill, { backgroundColor: paper ? color.paper : color.background }]}>
       <KeyboardAvoidingView style={styles.fill} behavior="padding">
         <View
           style={[

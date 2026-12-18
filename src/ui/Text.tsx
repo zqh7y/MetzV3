@@ -1,7 +1,7 @@
 // Every piece of text in Metz goes through one of these, so sizes and colours come from the theme.
 import { Text as NativeText, StyleSheet, type TextProps, View } from 'react-native';
 
-import { accentFill, useTheme } from './theme';
+import { useTheme } from './theme';
 
 type Props = TextProps & { muted?: boolean; center?: boolean };
 
@@ -19,34 +19,41 @@ export function Title({ style, center, ...props }: Props) {
 }
 
 /**
- * The main screen's greeting ("Hey Artem!"), big and rounded, with a short pink-orange stroke under
- * it, a little tilted, as if drawn: the screen's title, read first by screen readers.
+ * The main screen's greeting, big and in the serif: "Good evening," and on the next line the person's
+ * name in italic, in the links' deeper pink ("Artem."). The screen's title: its one heading of level
+ * 1 (the date and the initial come before it).
  */
-export function Greeting({ style, ...props }: TextProps) {
+export function Greeting({ hello, name }: { hello: string; name: string }) {
   const { type, color } = useTheme();
   return (
-    <View style={styles.greeting}>
-      <NativeText
-        role="heading"
-        aria-level={1}
-        style={[type.greeting, { color: color.text }, style]}
-        {...props}
-      />
-      <View aria-hidden style={[styles.stroke, accentFill(color, false, LEFT_TO_RIGHT)]} />
-    </View>
+    <NativeText role="heading" aria-level={1} style={[type.greeting, { color: color.text }]}>
+      {`${hello},\n`}
+      <NativeText style={[type.greetingName, { color: color.link }]}>{`${name}.`}</NativeText>
+    </NativeText>
   );
 }
 
-/** A big section heading on the main screen ("Your plans"), in Fredoka. */
-export function SectionTitle({ style, ...props }: TextProps) {
+/** The small capitals at the top of the main screen (the date). */
+export function Overline({ style, ...props }: TextProps) {
   const { type, color } = useTheme();
+  return <NativeText style={[type.overline, { color: color.textMuted }, style]} {...props} />;
+}
+
+/**
+ * A big section heading on the main screen ("Your plans"), in the serif, with a dark line under it
+ * across the screen, like a magazine's.
+ */
+export function SectionTitle({ style, ...props }: TextProps) {
+  const { type, color, space } = useTheme();
   return (
-    <NativeText
-      role="heading"
-      aria-level={2}
-      style={[type.sectionTitle, { color: color.text }, style]}
-      {...props}
-    />
+    <View style={[styles.section, { borderColor: color.text, paddingBottom: space.sm }]}>
+      <NativeText
+        role="heading"
+        aria-level={2}
+        style={[type.sectionTitle, { color: color.text }, style]}
+        {...props}
+      />
+    </View>
   );
 }
 
@@ -106,21 +113,7 @@ export function TextLink({ style, ...props }: TextProps) {
   );
 }
 
-// The stroke under the greeting: 6 high, three quarters of the words' width, tucked 4 under them,
-// tilted 2 degrees, its colour running left to right like the main button's. The greeting is meant
-// for a row (with the initial beside it), where it takes its words' width.
-const STROKE = 6;
-const STROKE_WIDTH = '75%';
-const STROKE_TUCK = -4;
-const STROKE_TILT = '-2deg';
-const LEFT_TO_RIGHT = 90;
+// The line under a section's title: as thin as the "or" divider's (OrDivider).
 const styles = StyleSheet.create({
-  greeting: { flexShrink: 1 },
-  stroke: {
-    height: STROKE,
-    width: STROKE_WIDTH,
-    borderRadius: STROKE / 2,
-    marginTop: STROKE_TUCK,
-    transform: [{ rotate: STROKE_TILT }],
-  },
+  section: { borderBottomWidth: StyleSheet.hairlineWidth * 2 },
 });

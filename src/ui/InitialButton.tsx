@@ -1,13 +1,13 @@
-// The round sticker with the first letter of the person's name, beside the main screen's greeting: it
-// opens their account. Light pink, a little tilted, the letter in Fredoka in the links' deeper pink
-// (the owner's pick, "B Stickers", 18 December). Darker while pressed.
+// The round button with the first letter of the person's name, at the top of the main screen: it
+// opens their account. A thin dark ring with the letter in the serif inside, like a monogram (the
+// owner's pick "C Editorial", 18 December); filled with a slightly darker paper while pressed.
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { initialOf } from './initial';
 import { useTheme } from './theme';
 
 type Props = {
-  /** The person's display name: the sticker shows its first letter. */
+  /** The person's display name: the button shows its first letter. */
   name: string;
   /** What a screen reader says, since the letter alone says nothing ("Your account"). */
   accessibilityLabel: string;
@@ -23,30 +23,30 @@ export function InitialButton({ name, accessibilityLabel, onPress }: Props) {
       onPress={onPress}
       hitSlop={HIT_SLOP}
       style={({ pressed }) => [
-        styles.sticker,
-        { backgroundColor: pressed ? color.accentSoftPressed : color.accentSoft },
+        styles.ring,
+        { borderColor: color.text, backgroundColor: pressed ? color.paperPressed : color.paper },
       ]}
     >
-      <Text numberOfLines={1} style={[type.cardTitle, { color: color.link }]}>
+      <Text numberOfLines={1} style={[type.cardTitle, { color: color.text }]}>
         {initialOf(name)}
       </Text>
     </Pressable>
   );
 }
 
-// 52 across (bigger than the 44 every control has at least), leaning 8 degrees left; a tap up to 4
-// outside it still counts.
-const SIZE = 52;
-const HIT_SLOP = 4;
-const TILT = '-8deg';
+// 40 across, its ring 1 thick; a tap up to 2 outside it still counts, so it answers across 44, the
+// smallest a finger reliably hits (controlHeight).
+const SIZE = 40;
+const RING = 1;
+const HIT_SLOP = 2;
 
 const styles = StyleSheet.create({
-  sticker: {
+  ring: {
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
+    borderWidth: RING,
     alignItems: 'center',
     justifyContent: 'center',
-    transform: [{ rotate: TILT }],
   },
 });

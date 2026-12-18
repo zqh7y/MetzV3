@@ -14,5 +14,5 @@ export { Message } from './Message';
 export { OrDivider } from './OrDivider';
 export { RowButton } from './RowButton';
 export { Screen } from './Screen';
-export { Body, Greeting, Heading, SectionTitle, Small, TextLink, Title } from './Text';
+export { Body, Greeting, Heading, Overline, SectionTitle, Small, TextLink, Title } from './Text';
 export { useTheme } from './theme';
