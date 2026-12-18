@@ -1,6 +1,6 @@
 # Plan for the first version
 
-**Status: accepted; phase 1 is done; phase 2 (accounts) is in progress.** Written 2026-12-17 from the
+**Status: accepted; phase 1 is done; phase 2 (accounts) is built; phase 3 (create) is in progress.** Written 2026-12-17 from the
 owner's concept ([overview.md](overview.md)) and decisions ([decisions.md](decisions.md)). Each phase
 starts only when the owner says so.
 
@@ -80,8 +80,8 @@ everyone with the link (the owner's choice). Recorded in the risk assessment for
 | What | Recommended | Why | Also considered |
 |---|---|---|---|
 | The AI | **Claude, from Anthropic**, called only from our server (a Supabase Edge Function), so the key never reaches the phone | Strong in Hebrew and English; can be made to answer in an exact form (structured outputs) | OpenAI (GPT), Google (Gemini). Claude is made by the company that makes me, so weigh my recommendation with that in mind |
-| AI model | To decide in phase 3, by testing real Hebrew and English sentences: **Claude Opus 5.5** (best, about 2-4 US cents a meeting) or **Claude Haiku 5.5** (about 40 times cheaper by list price) | Your cost decision. List prices from Nov 2026, rough guesses before any test | |
-| Address to map point, and the map | To decide in phase 4. Leaning to **Google Maps Platform**: best address data in Israel | The page shows the address and a "Show map" button (owner's choice): the map company hears nothing about a guest until they tap it | Mapbox, providers built on OpenStreetMap |
+| AI model | **Claude Haiku 5.5**, the owner's choice of 18 December | The cheapest Claude ($0.10 and $0.50 per million words in and out, list prices of Nov 2026), enough to fill in a form | Claude Opus 5.5 (about 40 times the price), DeepSeek (cheaper, but data kept in China and blocked by Italy's regulator in 2025) |
+| Address to map point, and the map | **Google Maps Platform** (Geocoding for the point, from our server; the owner's choice of 18 December): best address data in Israel | The page shows the address and a "Show map" button (owner's choice): the map company hears nothing about a guest until they tap it | Mapbox, providers built on OpenStreetMap |
 | Notifications | **Expo push notifications**, which use Google's Firebase on Android | Expo's own service, works with what we have | Firebase directly, OneSignal |
 | Meeting page on the web, and the link | **The same Expo Router screens, exported for the web**, hosted on our own domain. Android App Links open the app when it's installed | One screen for app and web | A separate website |
 | Emails for sign-up | **Supabase Auth's own emails, sent through an email service** chosen with the domain (Brevo recommended: EU company and data) | Supabase's built-in sender is for testing only. Each email carries a code, never a link | Firebase Authentication (checked and declined: see [decisions.md](decisions.md)), Resend, Postmark, Amazon SES |
@@ -252,6 +252,40 @@ leaked, export those logs and pause the clean-up jobs first
 ([incident plan](../legal/security-and-incidents.md)). Never "soft delete" a login (Supabase's option
 that keeps the row): the clean-up jobs would treat the person as still there, and keep their records
 and account.
+
+## Phase 3: create (with the main screen's meetings)
+
+Started 18 December with the owner's decisions ([decisions.md](decisions.md)): Claude Haiku 5.5,
+Google's Geocoding for map points, daily limits of 10 AI uses, 5 new meetings and 20 address look-ups,
+and the main screen's sentence box, next meeting card, Upcoming and Past tabs, and pins.
+
+**Data.** `public.meetings`: the organiser (deleted with the account), title, start (a time and the
+place's time zone), place name, address, description, notes, the AI's summary, a random 24-character
+link id (used from phase 4), and a map point. The organiser reads only their own meetings; nobody else
+reads any (guests come in phase 4). Nothing is written directly: `save_meeting()` (new or changed;
+needs an account on the current terms and a live session; 5 new a day) and `delete_meeting()`. The map
+point is written only by the server, from Google, through a function only the service role may call,
+and only while the address is still the one Google was asked about; a changed address clears it, and
+it is cleared 30 days after it was found (Google's limit on keeping coordinates), then found again.
+Limit counters per account and day, deleted after 7 days. A job every hour deletes meetings 30 days
+after they start.
+
+**Server functions** (Supabase Edge Functions; the keys live only in their secrets):
+- `meeting-ai`: the sentence, and the current details when editing by sentence, go to Claude Haiku 5.5,
+  which must answer in a fixed form; the answer is checked again before it is returned. The database
+  checks the account and counts the use first. The sentence isn't stored or logged. The AI has no tools
+  and sees nothing else, and it leaves the form empty for an obviously illegal request.
+- `locate-meeting`: reads the caller's own meeting, counts the look-up, asks Google for the address's
+  point, and saves it.
+
+**In the app.** New meeting: one sentence, then the filled-in form to check and fix (every field by
+hand, or another sentence), then Post. Typing the details by hand sends nothing to the AI. The summary
+is dropped when a field is changed by hand after the AI, unless the AI writes it again. The main screen:
+a sentence box with idea chips (it opens New meeting with the sentence, kept in memory, never in the
+address), the next meeting, Upcoming and Past, and the meetings' pins on a soft pastel map.
+
+**Not in phase 3:** the link and the meeting page (phase 4), guests and their count, cancelling and
+turning the link off (phase 5).
 
 ## Worldwide: what it adds
 

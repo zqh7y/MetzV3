@@ -52,7 +52,7 @@
       "name": "Anthropic",
       "legalName": "Anthropic, PBC",
       "role": "processor",
-      "does": "Its AI, Claude, turns the organiser's sentence into meeting details, applies edits written as a sentence, and writes the short summary for guests. Only when the organiser chooses to use the AI",
+      "does": "Its AI, Claude (the model Claude Haiku 5.5, the owner's choice of 18 December), turns the organiser's sentence into meeting details, applies edits written as a sentence, and writes the short summary for guests. Only when the organiser chooses to use the AI; called from Metz's server (a Supabase Edge Function), never from the app, and the sentence isn't stored or logged by Metz",
       "region": "United States (to confirm)",
       "agreement": "Anthropic's commercial terms and data processing addendum (to confirm before use)",
       "status": "planned"
@@ -82,7 +82,7 @@
       "name": "Google Maps Platform",
       "legalName": "Google LLC",
       "role": "separate controller: the Google Maps Platform terms (section 4.4(b)) apply Google's Controller-Controller Data Protection Terms, under which each party is an independent controller",
-      "does": "Draws the map at the top of the Android app's main screen (the Maps SDK for Android, through expo-maps); from phase 4, turns a meeting's address into a point on a map and draws the map when a guest taps 'Show map'",
+      "does": "Draws the map at the top of the Android app's main screen (the Maps SDK for Android, through expo-maps), with pins at the organiser's own meetings; turns a meeting's address into a point on a map (the Geocoding API, called from Metz's server, phase 3); from phase 4, draws the map when a guest taps 'Show map'",
       "region": "Google's data centres, in the United States and other countries",
       "agreement": "Google Maps Platform Terms of Service and Google's Controller-Controller Data Protection Terms (version 11, 7 May 2026). The terms of use must say the app includes Google Maps and that its use is subject to the Google Maps End User Additional Terms of Service and the Google Privacy Policy (section 3.2.2(a)(i))",
       "status": "planned"
@@ -322,10 +322,10 @@
       "playDataSafety": {
         "type": "Other user-generated content",
         "collected": true,
-        "shared": false,
+        "shared": true,
         "purposes": ["App functionality"]
       },
-      "note": "Sent to Anthropic only when the organiser uses the AI. Sent to Google Maps Platform to turn the address into a point on the map, and when a guest taps 'Show map'"
+      "note": "Sent to Anthropic only when the organiser uses the AI. When a meeting with an address is saved or opened without a map point, Metz's server sends Google Maps Platform the address alone (the Geocoding API, with a server key the app never holds) to turn it into a point; Google is a separate controller, so this counts as shared. The point is cleared 30 days after Google gave it (Google's limit on keeping coordinates) and asked for again when needed. From phase 4, Google also draws the map when a guest taps 'Show map'"
     },
     {
       "id": "guests.names",
@@ -431,7 +431,7 @@
         "shared": false,
         "purposes": ["Fraud prevention, security, and compliance"]
       },
-      "contents": "Counts per account, or for people without an account, per scrambled copy of their network (IP) address"
+      "contents": "Counts per account and day: uses of the AI (10 a day), new meetings (5 a day) and address look-ups (20 a day). From phase 4, for people without an account, per scrambled copy of their network (IP) address"
     },
     {
       "id": "map.main-screen",
@@ -446,7 +446,7 @@
       "legalBasis": "legitimate interests (showing the map the main screen is built around)",
       "retention": "Metz keeps none of it. Google keeps it as the Google Privacy Policy says",
       "recipients": ["maps"],
-      "contents": "What Google's map component (the Maps SDK for Android) sends Google while it shows, as Google's own disclosure lists it: the phone's network (IP) address, details of the phone (model, Android version) and of the map component, a random identifier the map component makes to count its users, crash reports from its own code, and how the map is moved and zoomed, so the area it shows. It starts on the country the phone's region setting names (read on the phone). Never the phone's own location (GPS or location settings): 'My location' is off and the app has no location permission. Google can still estimate a rough area, such as a city, from the network address, as any internet service can",
+      "contents": "What Google's map component (the Maps SDK for Android) sends Google while it shows, as Google's own disclosure lists it: the phone's network (IP) address, details of the phone (model, Android version) and of the map component, a random identifier the map component makes to count its users, crash reports from its own code, and how the map is moved and zoomed, so the area it shows. It starts on the place of the organiser's next meeting that has a map point, or, when none has, on the country the phone's region setting names (read on the phone); Google learns that area too. Never the phone's own location (GPS or location settings): 'My location' is off and the app has no location permission. Google can still estimate a rough area, such as a city, from the network address, as any internet service can",
       "playDataSafety": {
         "type": "Device or other IDs, App interactions, Crash logs, Diagnostics",
         "collected": true,
@@ -576,7 +576,9 @@
     "GDPR Art. 14 for people whose names or home addresses organisers write into a sentence or a meeting's text",
     "Terms sections 6 and 13 (responsibility for others' behaviour, the service 'as it is') under Israel's Standard Contracts Law and EU consumer law",
     "Whether the random per-name key kept on a guest's device counts as 'Device or other IDs' in the Data safety form",
-    "Sign in with Google: Google's role (a separate controller, as written, or a recipient we must name differently), what the Google API Services User Data Policy and the OAuth consent screen verification require of Metz, and whether organisers aged 16 and 17 with a Google account supervised by a parent (Family Link) can use it in each country"
+    "Sign in with Google: Google's role (a separate controller, as written, or a recipient we must name differently), what the Google API Services User Data Policy and the OAuth consent screen verification require of Metz, and whether organisers aged 16 and 17 with a Google account supervised by a parent (Family Link) can use it in each country",
+    "Google Maps Platform: that Metz may keep a geocoded point for up to 30 days and show it as a pin on Google's own map (the Service Specific Terms for the Geocoding API), and whether the address sent to Google from Metz's server makes 'Meeting place' shared in the Data safety form (written as shared)",
+    "Anthropic: how long it keeps the sentences and details the AI receives under the commercial terms ([[ANTHROPIC_RETENTION]]), whether zero data retention is available to Metz, and the data processing addendum, before the AI is switched on"
   ],
   "backups": {
     "by": "supabase",

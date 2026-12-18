@@ -1,6 +1,7 @@
 export { BandLink } from './Band';
 export { Button } from './Button';
 export { Checkbox } from './Checkbox';
+export { Chip } from './Chip';
 export { CodeField } from './CodeField';
 export { DateField } from './DateField';
 export { EmailField } from './EmailField';

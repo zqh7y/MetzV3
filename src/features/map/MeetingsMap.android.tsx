@@ -1,6 +1,6 @@
 // The main screen's map on Android: Google Maps (the owner's choice of 18 December), through Expo's
-// own map package. It starts on the country of the phone's region setting (start-area.ts) and never
-// shows or asks for where the phone is: location is off here and its permissions are blocked in
+// own map package. It starts on the first meeting's pin, or with none on the country of the phone's
+// region setting (start-area.ts), and never shows or asks for where the phone is: location is off here and its permissions are blocked in
 // app.json. Places, roads and nothing else: shops, sights and transit stops are hidden, and tapping
 // the map opens nothing. Google sees the phone's network address and the area drawn (the privacy
 // policy says so). It needs the Maps key in GOOGLE_MAPS_ANDROID_API_KEY at build time (app.config.ts).
@@ -19,25 +19,58 @@ type Props = {
   topInset: number;
   /** Points at the bottom that the sheet covers: the start area is fitted above them. */
   bottomInset: number;
+  /** The organiser's meetings that have a map point: the places they typed, nothing else. */
+  points?: MapPoint[];
+  onPointPress?: (id: string) => void;
 };
 
-// Google's style rules: no shops, sights or transit, so the map stays as quiet as the rest of Metz.
-const QUIET = JSON.stringify([
+export type MapPoint = { id: string; lat: number; lng: number; title: string };
+
+// Google's style rules: soft pastel colours (the owner's pick of 18 December), and no shops, sights
+// or transit, so the map stays as quiet as the rest of Metz. Parks stay, as a pale green.
+const PASTEL = JSON.stringify([
+  { elementType: 'geometry', stylers: [{ color: '#F6F3FB' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#6B6B78' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#FFFFFF' }] },
   { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+  {
+    featureType: 'poi.park',
+    elementType: 'geometry',
+    stylers: [{ visibility: 'on' }, { color: '#DDF1E1' }],
+  },
   { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#FFFFFF' }] },
+  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#FBE3EA' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#CDE7F5' }] },
+  {
+    featureType: 'administrative',
+    elementType: 'geometry.stroke',
+    stylers: [{ color: '#D9D4E7' }],
+  },
 ]);
 
-export function MeetingsMap({ style, height, topInset, bottomInset }: Props) {
+export function MeetingsMap({
+  style,
+  height,
+  topInset,
+  bottomInset,
+  points = [],
+  onPointPress,
+}: Props) {
   const { width } = useWindowDimensions();
   // Read once: where the map starts. The region code never leaves the phone.
+  // On the first meeting with a point, else on the country.
+  const first = points[0];
   const camera = useMemo(
     () =>
-      cameraForArea(
-        areaForRegion(getLocales()[0]?.regionCode),
-        width,
-        height - topInset - bottomInset,
-      ),
-    [width, height, topInset, bottomInset],
+      first
+        ? { coordinates: { latitude: first.lat, longitude: first.lng }, zoom: 12 }
+        : cameraForArea(
+            areaForRegion(getLocales()[0]?.regionCode),
+            width,
+            height - topInset - bottomInset,
+          ),
+    [first, width, height, topInset, bottomInset],
   );
   return (
     <GoogleMaps.View
@@ -51,8 +84,14 @@ export function MeetingsMap({ style, height, topInset, bottomInset }: Props) {
         isIndoorEnabled: false,
         isBuildingEnabled: false,
         selectionEnabled: false,
-        mapStyleOptions: { json: QUIET },
+        mapStyleOptions: { json: PASTEL },
       }}
+      markers={points.map((p) => ({
+        id: p.id,
+        coordinates: { latitude: p.lat, longitude: p.lng },
+        title: p.title,
+      }))}
+      onMarkerClick={(marker) => marker.id && onPointPress?.(marker.id)}
       uiSettings={{
         myLocationButtonEnabled: false,
         mapToolbarEnabled: false,

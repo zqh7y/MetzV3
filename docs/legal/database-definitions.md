@@ -50,7 +50,7 @@ sees the page; the page closes a day after the meeting and is deleted 30 days af
 | Anthropic, PBC | AI that fills in, changes and summarises meetings | Commercial terms and data processing addendum (to confirm before use) | United States (to confirm) |
 | 650 Industries, Inc. (Expo) | Passes notifications to organisers' phones | To confirm before use | United States (to confirm) |
 | Google LLC (Firebase Cloud Messaging) | Delivers notifications to Android phones | To confirm before use | Google's data centres |
-| Google LLC (Google Maps Platform) | The map on the app's main screen; from phase 4, address to map point, and the map. A separate controller, not a processor (Google's Controller-Controller Data Protection Terms) | Google Maps Platform Terms of Service | Google's data centres, in the United States and other countries |
+| Google LLC (Google Maps Platform) | The map on the app's main screen; address to map point (phase 3); from phase 4, the map on meeting pages. A separate controller, not a processor (Google's Controller-Controller Data Protection Terms) | Google Maps Platform Terms of Service | Google's data centres, in the United States and other countries |
 | [[WEB_HOST]] | Serves the meeting pages and the legal pages | To choose in phase 4 | [[WEB_HOST_REGION]] |
 | [[EMAIL_SERVICE]] | Sign-up and password emails | To choose before phase 2 | [[EMAIL_SERVICE_REGION]] |
 | Google (Gmail) | Receives emails sent to the contact address | None: a consumer account. Move to a business mailbox with an agreement before launch | Google's data centres |

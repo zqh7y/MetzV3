@@ -15,8 +15,12 @@ font, one main colour), reviewed, and committed and pushed with Google sign-in. 
 rebuilt** (18 December) as a map screen like Airbnb's, the owner's pick: Google's map across the top
 (on Android; a grey space on the web preview), a white "Hi, (name)" pill floating on it that opens
 the account, and a white sheet over the map's bottom with "Your meetings" (none yet) and a square
-"Create meeting"; "New meeting" opens its own screen ("A Soft and rounded"), which doesn't make
-meetings yet (phase 3). No users, not on Google Play.
+"Create meeting". **Phase 3 (a meeting from one sentence) is built** (18 December, not committed
+yet): the meetings table, two server functions (Claude Haiku 5.5 fills in the form; Google's Geocoding
+finds the address's map point), New meeting, the meeting screen and its editing, and the main screen's
+sentence box, next meeting, Upcoming and Past, and pins on a pastel map. Tried end to end on the local
+Supabase with stand-ins for Anthropic and Google: **the real AI and the real Google look-up have
+never been called**, and they need the owner's two keys. No users, not on Google Play.
 
 ## Done
 
@@ -100,7 +104,8 @@ meetings yet (phase 3). No users, not on Google Play.
   the address "/"), a map screen like Airbnb's, the owner's pick after a drawing of his and a loud
   version he turned down ([decisions.md](decisions.md)):
   - **The map**, from the very top of the screen, under the status bar: Google Maps on Android
-    (`src/features/map/MeetingsMap.android.tsx`), starting on the country of the phone's region
+    (`src/features/map/MeetingsMap.android.tsx`), starting on the next meeting's pin (since phase
+    3), or with none on the country of the phone's region
     setting, with "My location", the buttons, shops, sights and transit off; on iPhone and the web
     preview a lavender-grey space marked "Map" (`MeetingsMap.tsx`). It needs a Google Maps key in the
     build (`GOOGLE_MAPS_ANDROID_API_KEY`, see "Waiting on the owner"): with none, a development or
@@ -110,15 +115,45 @@ meetings yet (phase 3). No users, not on Google Play.
     it opens the account (lavender grey while pressed; a long name ends in "…").
   - **A white sheet** over the map's bottom, from 48% of the screen's height down, with rounded top
     corners and a soft shadow, the map running on under its corners: "Your meetings" (the screen's
-    title), a white card "No meetings yet" (the list comes with phase 3), and "Create meeting"
-    pinned at its bottom, 44 high with square corners, which opens New meeting. The sheet scrolls by
-    itself on a short phone; it can't be pulled up yet (no handle).
+    title), and "Create meeting" pinned at its bottom, 44 high with square corners, which opens New
+    meeting. The sheet scrolls by itself on a short phone; it can't be pulled up yet (no handle).
+    Phase 3 filled it in (below).
   - With no connection it shows the same "No connection" view as the account screen.
-- **New meeting** (`src/app/(app)/new-meeting.tsx`), unchanged, in "A Soft and rounded": a round white
-  Back on a soft lavender-grey page, "New meeting" big, "Say it in one sentence. We fill in the rest,
-  and you check it before posting.", the sentence in a big white card with an example in it, and a
-  taller "Create meeting", which only says "Coming soon.": nothing typed is saved or sent, and it's
-  forgotten when the screen closes. Phase 3 makes it work.
+- **Phase 3: a meeting from one sentence** (18 December, the owner's decisions in
+  [decisions.md](decisions.md); how it works in [plan-v1.md, Phase 3](plan-v1.md#phase-3-create-with-the-main-screens-meetings)):
+  - **Database** (`supabase/migrations/20261218174528_meetings.sql`): the `meetings` table, read only
+    by its organiser (row level security), written only through `save_meeting()` and
+    `delete_meeting()`, which need a live session, an account and the current terms. Lengths, plain
+    characters (no control or direction-changing characters), a real time zone, a start from an hour
+    ago to two years ahead, and no edits a day after a meeting started, all checked in the database.
+    Daily limits per account: 10 AI uses, 5 new meetings, 20 address look-ups. The map point is
+    written only by the server (the service role), only while the address is still the one looked
+    up; a changed address clears it. A job every hour deletes meetings 30 days after they start,
+    clears points found 30 days ago (Google's limit) and old limit counters, so nothing is kept past
+    its 30 days. 65 database tests, and 30 deliberate breakages of the migration, each caught by them.
+    A refused save is answered without the row, so the database log never gets a meeting's address
+    or link id.
+  - **Server functions** (Supabase Edge Functions, Deno): `meeting-ai` sends the sentence (and the
+    current details, when changing by sentence) to Claude Haiku 5.5, which must answer in a fixed form;
+    the answer is cleaned and checked again; the sentence is never stored or logged. `locate-meeting`
+    asks Google's Geocoding for the address's point and saves it. Both refuse a request with no
+    session (401), no account or old terms (403), or over the limit (429). The shared rules
+    (`supabase/functions/_shared/`) are the same file the app uses, with unit tests that check they
+    match the database's.
+  - **In the app**: New meeting (one sentence, "Fill it in" or "Type the details myself", then the form
+    to check: every field by hand, the date and time, or "Change it with a sentence"; then "Post
+    meeting"). The AI's summary is marked "Summary for guests, written by AI", can only be removed by
+    hand, never typed, and is dropped when another field is changed by hand. The meeting screen
+    (details, Edit while it's upcoming, Delete with a second tap), and Edit meeting. The main screen's
+    sheet: "What's the plan? One sentence" with four idea chips (it opens New meeting with the
+    sentence, passed in memory, never in the address, so a forwarded link can't write a meeting, and
+    forgotten once New meeting shows it), a
+    "Next up" card, Upcoming and Past tabs, and a pin on the map for each meeting with a point, on a
+    soft pastel map style (Android). The map never shows anything but places organisers typed.
+  - **Checked** (local Supabase, local Edge Functions, a stand-in server for Anthropic and Google): the
+    functions' refusals and answers, the limits, the point flow; a browser walkthrough at 390 by 844
+    from the main screen's idea chip to a posted, edited and listed meeting, with no console errors.
+    Unit tests for the shared rules, including Israel's clock change.
 - **Shared pieces** in `src/ui/`: new, `NameButton` (the "Hi, (name)" pill, 48 high or more with a bigger text size); Button's
   `square` (no rounded corners); theme entries for the map's share of the screen, the pill's height and two shadows
   (under what floats on the map, over the map's bottom edge). Removed with the old main screen: the
@@ -211,8 +246,10 @@ meetings yet (phase 3). No users, not on Google Play.
 
 ## In progress
 
-- Nothing. **Next is the owner's call**: phase 3 (a meeting from one sentence) needs his go and an
-  Anthropic key, in Supabase's Edge Function secrets, never in the app.
+- Phase 3 is built, checked and reviewed (an independent security review: nothing critical or high,
+  one medium and eight low findings, fixed or written down under "Known issues"; decisions of 18
+  December). The web preview is updated for the owner to try it, with a stand-in for the AI (simple
+  rules, not Claude). Waiting for his test and his go to commit and push.
 
 ## Waiting on the owner
 
@@ -236,23 +273,29 @@ meetings yet (phase 3). No users, not on Google Play.
    Metz's package and signing keys (SHA-1) and to that one API, set a budget alert, and put it in
    the EAS environments as `GOOGLE_MAPS_ANDROID_API_KEY`. Steps in
    [google-play-launch.md](../google-play-launch.md).
-6. **Decisions for later phases** (the AI model, the address service for meeting pages, the Supabase region, the app's
-   category on Google Play): listed in [decisions.md](decisions.md).
-7. **The domain**, needed for the meeting links (phase 4), after the trademark search.
-8. **The Android package name**, before the first build.
-9. **GitHub security settings**: private vulnerability reporting, Dependabot alerts and security updates
-   (Settings, then Security).
-10. **A lawyer's review** of the legal documents before launch.
-11. **Business steps** in [`docs/legal/business-checklist.md`](../legal/business-checklist.md): trademark
+6. **Two keys for phase 3**, in the hosted Supabase project's Edge Function secrets (Project Settings,
+   Edge Functions, Secrets), never in the app, never in a chat: `ANTHROPIC_API_KEY` (from the Claude
+   Console, with a monthly spending limit set there) and `GOOGLE_GEOCODING_API_KEY` (a second key in
+   the same Google Cloud project, restricted to the Geocoding API only, with a budget alert). Without
+   them the AI answers "not available" and no pins show. Steps in
+   [google-play-launch.md](../google-play-launch.md).
+7. **Decisions for later phases** (the Supabase region, the app's category on Google Play): listed in
+   [decisions.md](decisions.md).
+8. **The domain**, needed for the meeting links (phase 4), after the trademark search.
+9. **The Android package name**, before the first build.
+10. **GitHub security settings**: private vulnerability reporting, Dependabot alerts and security updates
+    (Settings, then Security).
+11. **A lawyer's review** of the legal documents before launch.
+12. **Business steps** in [`docs/legal/business-checklist.md`](../legal/business-checklist.md): trademark
     search for "Metz", accountant, domain and professional email, two-factor sign-in on every account.
+13. **For the lawyer, from phase 3**: Anthropic's terms (what it keeps and for how long, zero data
+    retention, its data processing addendum) and Google's limit on keeping map points, both in the data
+    inventory's `toConfirm`.
 
 ## Next
 
-1. Phase 3 (create a meeting from one sentence), then the rest, phase by phase, as
-   [plan-v1.md](plan-v1.md) lists. Phase 3's server function and the database must refuse a
-   session with no account (no age check, no terms), with tests: the signed-in screens also open
-   for one when the account can't be loaded (the main screen's security review). New meeting must never
-   fill its text from the address, so a forwarded link can't write a meeting.
+1. Phase 4 (the link and the meeting page, in the app and on the web), when the owner says go, then
+   the rest, phase by phase, as [plan-v1.md](plan-v1.md) lists. It needs the domain.
 2. Phase 6 (moderation) decides what "block" means in Metz, where nobody can message anybody.
 
 ## Never verified, so never claim it works
@@ -310,6 +353,13 @@ meetings yet (phase 3). No users, not on Google Play.
 - Sign-up emails through a real email service (only Supabase's local test mailbox so far).
 - The pink-orange gradient on a phone: React Native 0.88 draws `backgroundImage` with the new
   architecture; only the web build has run it. Where it can't draw, the plain pink shows instead.
+- **Phase 3 for real**: the real Anthropic API (Claude Haiku 5.5, its fixed answer form, its
+  refusals, the quality of Hebrew sentences, the cost per sentence) and Google's real Geocoding API
+  were never called, only stand-ins that answer like them. The Edge Functions ran only on the local
+  runtime, never on the hosted project. Before launch, with the keys: fill in ten real sentences in
+  Hebrew and English, check each answer, and look at the Anthropic Console's usage. On a phone: the
+  time zone conversions (Hermes's `Intl` time zones; only Node and the web build ran them), the
+  pins and the pastel map style on Google's map, and the clean-up job on the hosted project.
 - The main screen and New meeting on a phone: only the web build has run. In particular Google's
   map (never drawn in Metz: no Android build has run, and it needs the Maps key), where it starts
   (the country's box, fitted between the pill and the sheet), Google's logo staying visible above
@@ -339,7 +389,30 @@ meetings yet (phase 3). No users, not on Google Play.
 - **The terms changed on 18 December** (Google's notice for the map), and accounts made before
   keep the older version: nothing asks them to accept the new one yet (the notice before a change of
   terms is still planned). Only test accounts exist today. Before launch, delete every test account, or
-  build the step that asks for the new terms, so that no account uses the app on older terms.
+  build the step that asks for the new terms, so that no account uses the app on older terms. Since
+  phase 3 the database refuses to make or change meetings for such an account, and the app says
+  "Our terms changed since you signed up", with no way to accept them yet.
+- **The "written by AI" label rests on the app**: the database can't tell a summary the AI wrote from
+  one typed in, so a modified app could save any summary and it would show with the label. The real
+  app only ever saves the AI's own summary (or none).
+- **Before guests see meetings (phase 4)**, from phase 3's security review: an organiser can word the
+  sentence so the AI's summary says what they want, links and phone numbers included, and it still
+  carries the "written by AI" label (refuse or remove links and phone numbers in what the AI writes,
+  as for guest names); and meeting texts allow any number of accent marks on one letter (Hebrew vowel
+  points need a few; limit them as the display-name rule does).
+- **A refused display name is written into the database log**: the accounts table's check fails with
+  the whole row (the account's id, the name) as its detail, which Postgres logs. Meetings now catch
+  theirs (phase 3); `create_my_account` and renaming need the same, in a migration of their own.
+- **The server functions have no lockfile**: their two packages are pinned to exact versions, but what
+  those packages use is fixed only when the functions are deployed. Add a Deno lockfile before launch.
+- **An AI use counts even when the AI fails**, and an address look-up counts even when Google fails or
+  finds nothing: the use is counted before the call, so nobody can dodge the limit by making calls
+  fail. A bad day at Anthropic could use up someone's 10.
+- **A meeting's time zone is the phone's**, not the place's: a meeting planned for another country
+  is saved in the organiser's own time zone (the time shown is right for the organiser). Phase 4's
+  page for guests will need to show it with its zone.
+- **The phone's language and the AI**: the AI writes in the language of the sentence; the screens are
+  in English only until the Hebrew version.
 - **Shorter codes and passwords, by the owner's choice** (18 December): email codes have 6 digits and
   work for 5 minutes (they were 8 digits for 10 minutes), and passwords need only 6 characters (they
   needed 10). Supabase Auth never locks a code after wrong guesses, only slows each internet address
