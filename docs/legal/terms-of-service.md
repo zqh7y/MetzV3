@@ -5,7 +5,7 @@
 > caps, no foreign court, no changes without notice. The lawyer should check every section, and the rules of
 > the other countries Metz is offered in.
 
-**Last updated:** 2026-12-17 · **In force from:** [[EFFECTIVE_DATE]]
+**Last updated:** 2026-12-18 · **In force from:** [[EFFECTIVE_DATE]]
 
 These terms are an agreement between you and **Artem Scherban** (Israel), who runs Metz ("we").
 Contact: **ytevil68@gmail.com**. By creating an account you agree to these terms, the
@@ -19,6 +19,11 @@ How we handle data is in the [privacy policy](privacy-policy.md).
 Metz turns one sentence into one link with everything about a meeting. An **organiser** describes a
 meeting, Metz's AI can fill in the details, and the organiser shares the meeting's link. **Guests** open the
 link, in the app or in a browser, without an account, and can say they're coming.
+
+Metz includes Google Maps features and content (the map on the app's main screen, and the maps of
+meeting places). Your use of them is subject to the then-current
+[Google Maps End User Additional Terms of Service](https://maps.google.com/help/terms_maps/) and the
+[Google Privacy Policy](https://policies.google.com/privacy).
 
 ## 2. Who can organise meetings
 

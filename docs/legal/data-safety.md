@@ -5,7 +5,7 @@
 > current definitions before submitting: the form changes. Answers must match what the released app
 > really does, including every package in it.
 
-**Last updated:** 2026-12-17
+**Last updated:** 2026-12-18
 
 ## Overview questions
 
@@ -19,11 +19,14 @@
 | Independent security review | No |
 
 **Collected** means the data leaves the phone. **Shared** means it goes to a third party. The companies
-that process data on our behalf (Supabase, Anthropic, Expo, Firebase, the map, web and email services)
+that process data on our behalf (Supabase, Anthropic, Expo, Firebase, the web and email services)
 are not sharing. Signing in with Google is started by the person, so what Google sends Metz then is not
-sharing either. Showing a meeting to the people who have its link is what the user asked for. If the
-map service chosen acts as a separate controller rather than for us, the "Shared" answers for the meeting
-place and technical logs need checking again.
+sharing either. Showing a meeting to the people who have its link is what the user asked for. **Google
+Maps is a separate controller** (Google's Controller-Controller Data Protection Terms), so what Google's
+map component sends Google from the main screen is declared as shared. Google's own disclosure page for
+the Maps SDK for Android lists what it sends and leaves the Play answers to the developer: check it again
+before submitting. The meeting place and the technical logs reach Google only from phase 4, when a guest
+taps "Show map": check their "Shared" answers again then.
 
 ## Data types
 
@@ -43,6 +46,7 @@ place and technical logs need checking again.
 | Reports and moderation decisions | App activity → Other user-generated content (a reporter's optional email address: see Email address below) | Yes | No | Optional | Fraud prevention, security, and compliance |
 | Ban records | Personal info → Email address (a scrambled copy) | Yes | No | Required | Fraud prevention, security, and compliance |
 | Limit counters | App activity → App interactions | Yes | No | Required | Fraud prevention, security, and compliance |
+| Map on the main screen | Device or other IDs, App interactions, Crash logs, Diagnostics (what Google's map component sends Google: a random identifier it makes, how the map is moved and zoomed, crash reports and device details, with the IP address) | Yes | Yes | Required | App functionality, Analytics |
 | Technical logs | App info and performance → Diagnostics | Yes | No | Required | Fraud prevention, security, and compliance |
 
 ## What to enter in Play Console, by data type
@@ -57,9 +61,10 @@ Play Console takes one answer per data type, so categories that share a type are
 | Personal info → Other info | Age check | Yes | No | No (the result is stored) | Required | Fraud prevention, security, and compliance |
 | App activity → Other user-generated content | Sentences you write for the AI, Meeting details, Meeting place, Reports and moderation decisions | Yes | No | No | Optional | App functionality, Fraud prevention, security, and compliance |
 | App activity → Other actions | Terms you accepted | Yes | No | No | Required | Fraud prevention, security, and compliance |
-| App activity → App interactions | Limit counters | Yes | No | No | Required | Fraud prevention, security, and compliance |
-| App info and performance → Diagnostics | Technical logs | Yes | No | No | Required | Fraud prevention, security, and compliance |
-| Device or other IDs → Device or other IDs | Notification address | Yes | No | No | Optional | App functionality |
+| App activity → App interactions | Limit counters, Map on the main screen | Yes | Yes (the map's, to Google) | No | Required | Fraud prevention, security, and compliance, App functionality, Analytics |
+| App info and performance → Crash logs | Map on the main screen | Yes | Yes (to Google) | No | Required | App functionality, Analytics |
+| App info and performance → Diagnostics | Technical logs, Map on the main screen | Yes | Yes (the map's, to Google) | No | Required | Fraud prevention, security, and compliance, App functionality, Analytics |
+| Device or other IDs → Device or other IDs | Notification address, Map on the main screen | Yes | Yes (the map's, to Google) | No | Required (the map's identifier, on Android) | App functionality, Analytics |
 
 ## Not declared, and why
 
@@ -72,8 +77,15 @@ Play Console takes one answer per data type, so categories that share a type are
 
 ## Not collected at all
 
-Location (the app has no location permission: the meeting place is typed by the organiser), photos and
+Location (the app has no location permission, and Google's map in it has "My location" off: the meeting
+place is typed by the organiser, and the map starts on the country of the phone's region setting), photos and
 videos, audio, contacts, calendar, messages, health, financial info, web browsing, installed apps.
+
+One to confirm before submitting: Google Play says approximate location inferred from a network (IP)
+address must be declared. Metz never infers one, and Google's own disclosure for the Maps SDK for Android
+doesn't list location, but Google says it can estimate a rough area from the network address the map sends
+it. Whether "Approximate location" (collected and shared, for Google's map) belongs here is an open question
+for the lawyer (`toConfirm` in the inventory). Until then the answer stays "not collected".
 
 ## Before submitting
 

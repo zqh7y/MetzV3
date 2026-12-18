@@ -125,4 +125,48 @@ describe('build-time key check (app.config.ts)', () => {
       else process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY = saved;
     }
   });
+
+  test('the Google Maps key reaches the Android config only when it is exactly a key', () => {
+    // Built here, not written out, so the secret scan doesn't take it for a real key.
+    const key = 'AIza' + 'Sy0_-abcdefghijklmnopqrstuvwxyz1'.padEnd(35, 'Z');
+    const config = { name: 'Metz', slug: 'metz', android: { package: 'x.y', config: {} } };
+    const names = ['GOOGLE_MAPS_ANDROID_API_KEY', 'EAS_BUILD_PROFILE'] as const;
+    const saved = names.map((name) => process.env[name]);
+    const run = (value: string | undefined, profile?: string) => {
+      for (const [name, v] of [
+        [names[0], value],
+        [names[1], profile],
+      ] as const) {
+        if (v === undefined) delete process.env[name];
+        else process.env[name] = v;
+      }
+      return appConfig({ config } as never);
+    };
+    try {
+      expect(run(key).android?.config?.googleMaps).toEqual({ apiKey: key });
+      expect(run(key).android?.package).toBe('x.y');
+      expect(config.android.config).toEqual({}); // the given config is left as it was
+      expect(run(undefined)).toBe(config);
+      expect(run('')).toBe(config);
+      expect(run(undefined, 'preview')).toBe(config);
+      expect(() => run(undefined, 'production')).toThrow('is not set');
+      expect(run(key, 'production').android?.config?.googleMaps?.apiKey).toBe(key);
+      for (const value of [
+        ` ${key}`,
+        `${key}\n`,
+        `"${key}"`,
+        `${key}x`,
+        key.slice(0, -1),
+        `BIza${key.slice(4)}`,
+        `${key.slice(0, 20)}.${key.slice(21)}`,
+      ]) {
+        expect(() => run(value)).toThrow('must be exactly a Google Maps API key');
+      }
+    } finally {
+      names.forEach((name, i) => {
+        if (saved[i] === undefined) delete process.env[name];
+        else process.env[name] = saved[i];
+      });
+    }
+  });
 });

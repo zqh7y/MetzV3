@@ -25,7 +25,12 @@ closes 1 day after the meeting; everything is deleted 30 days after. The data is
 - The date of birth is checked at sign-up and not stored.
 - The organiser's sentence is used once and not stored by Metz. Nothing goes to the AI company unless the
   organiser uses the AI.
-- The map company hears nothing about a guest until the guest taps "Show map".
+- Google, the map company, hears nothing about a guest until the guest taps "Show map". In the Android
+  app, organisers' main screen shows a Google map, which sends Google their network address, phone
+  details, a random identifier and the area shown, as a separate controller; never their phone's own
+  location ("My location" is off, and `app.json` blocks the location permissions so no package can add
+  them), though Google can estimate a rough area, such as a city, from the network address, as any
+  internet service can.
 - Short retention: a page closes a day after the meeting; everything is deleted 30 days after.
 - No messages, no photos, no profiles, no search.
 

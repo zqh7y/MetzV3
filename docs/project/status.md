@@ -12,12 +12,11 @@ logic and Google sign-in's logic are built and tested on the local Supabase (Goo
 stand-in for Google, never real Google). **The account screens are rebuilt** in the style the owner
 asked for on 18 December (modelled on his screenshots of TikTok's sign-up, smaller and squarer, Inter
 font, one main colour), reviewed, and committed and pushed with Google sign-in. **The main screen is
-built** (18 December), in the look the owner picked last, "A Soft and rounded", after he found "C
-Editorial" "raw" rather than modern: a soft lavender-grey page with white cards, today's date, the
-initial in a round pink-orange button that opens the account, "Good evening," and the name big and
-bold, a white card with a photo, "Plan a meetup in one sentence." and "Start writing →", "Your plans"
-(empty for now); "New meeting" opens its own screen in the same look, which doesn't make meetings yet
-(phase 3). Only these two screens have this look; the others stay as they were. No users, not on Google Play.
+rebuilt** (18 December) as a map screen like Airbnb's, the owner's pick: Google's map across the top
+(on Android; a grey space on the web preview), a white "Hi, (name)" pill floating on it that opens
+the account, and a white sheet over the map's bottom with "Your meetings" (none yet) and a square
+"Create meeting"; "New meeting" opens its own screen ("A Soft and rounded"), which doesn't make
+meetings yet (phase 3). No users, not on Google Play.
 
 ## Done
 
@@ -82,7 +81,7 @@ bold, a white card with a photo, "Plan a meetup in one sentence." and "Start wri
     deeper pink computed by the theme for the focus border and the caret (to show on grey) and for
     links (to read at 4.5 to 1); white words on the pink-orange read at only 2.3 to 3 to 1, his
     choice (it replaced violet `#6D3BF5`); corners of 8; controls 44 high; Inter font (Hebrew in the phone's own font, the owner's choice), and every screen's
-    title big in Bricolage Grotesque (18 December; the main screen and New meeting keep theirs);
+    title big in Bricolage Grotesque (18 December; New meeting keeps its own);
     each screen only its title, fields and actions. Shared pieces in `src/ui/` (Screen, Button,
     RowButton, LinkList, Field, EmailField with domain chips, DateField, CodeField, Checkbox, Message,
     Band, OrDivider, Loading, Text) and every value in `src/ui/theme.ts`; screens never write a colour or
@@ -97,82 +96,46 @@ bold, a white card with a photo, "Plan a meetup in one sentence." and "Start wri
     real phone or emulator**: only the web build has run.
   - **Development-only switches** (a browser on the dev server, never a release build or a phone):
     `?accent=` another candidate colour, `?google=1` shows the Google row the web never has.
-- **The main screen** (18 December, its contents and look chosen by the owner, four times: first in
-  words, then from screenshots after he found the first version "very boring", then "C Editorial"
-  after he found the second, "B Stickers", "like a child app", then "A Soft and rounded" after he
-  found "C Editorial" "doednt look modern it looks raw" (his words)):
-  - **Main screen** (`src/app/(app)/index.tsx`, the signed-in group's first screen, the address
-    "/"), in the owner's pick "A Soft and rounded" (of three: A Soft and rounded, B Dark and bold,
-    C Glass and gradient), on a soft lavender-grey page (`#F4F3F8`): at the top today's date
-    ("Friday, 18 December") and the person's initial in a round pink-orange button with a soft
-    pink glow (opens the account screen, which has a back arrow); "Good morning", "Good afternoon"
-    or "Good evening" by the phone's clock, and the name on the next line, both big and bold in
-    Inter; a white card with a soft shadow holding the photo (friends seen from behind, looking at
-    the sea, rounded corners), "Plan a meetup in one sentence.", a short line, and a taller
-    pink-orange "Start writing →" (opens New meeting); "Your plans", and a white "No meetings yet"
-    card with a pink calendar on a light pink square. Meetings will have no photos (his choice):
-    text and dates only. With no connection it shows the same "No connection" view as the account
-    screen (one shared piece, still white).
-  - **New meeting** (`src/app/(app)/new-meeting.tsx`), in the same look: a round white Back, "New
-    meeting" as big as the greeting, "Say it in one sentence. We fill in the rest, and you check it
-    before posting.", the sentence in a big white card with an example in it ("Dinner with friends at
-    Sokolov 80, Holon, at 19:30. Bring 50 shekels.") and a hint under it, and a taller "Create
-    meeting", which only says "Coming soon.": nothing typed is saved or sent, and it's forgotten when
-    the screen closes. The new line and the example are the mockup's words, kept by the owner ("Keep
-    them"). Phase 3 makes it work.
-  - **Shared pieces** in `src/ui/`: InitialButton (the round initial), ActionCard (the white card
-    with the photo, the title, a line and the main button), EmptyState (a white card with the drawn
-    calendar), Greeting, SectionTitle, `greeting.ts` (what the clock says), Screen's `soft` option
-    (the soft page and a round Back), Button's `size="large"` (52 high) and `arrow`, Field's
-    `card` (a white card) and `example` (an example in the box, the label still read by screen
-    readers), Title's `display` (the big title); theme entries for the soft page, a light pink, the
-    bigger corners (16 and 24), three soft shadows, and four text styles (the big title, the lead
-    line, the sentence, a larger label). The photo in `assets/photos/friends.jpg` (from Unsplash,
-    1200x675, 124 KB). Instrument Serif and its licence, the cream paper, the thin lines and the
-    small capitals are gone with "C Editorial".
-  - **"A Soft and rounded" checked** (18 December): every flow walked again in a browser (390x844)
-    on a fresh sign-up (the main screen, the account and back, New meeting from "Start writing",
-    both opened by their address, no connection on all three, "Try again", log out, New meeting's
-    address signed out), and on a 320-wide screen with the text 1.6 times bigger (the initial stays
-    on screen). Unit tests for the soft page's colours (every text on it at 4.5 to 1, the focus
-    border against it and the calendar on its light pink at 3 to 1), the shadows (their colour
-    written right, and faint) and the date's new form, each seen failing once. A separate checker,
-    first shown to catch a planted difference, compared both screens with the agreed checklist
-    (sixteen lines) and the drawing, in two rounds: all sixteen lines met; fixed after the first,
-    the sentence card's text now 16 in from its edges, the soft page's round Back lined up with
-    the content with room under it, the lead line given its own option the way the big title is,
-    a test that checked nothing new now checking the focus border against the soft page, and two
-    comments; after the second, a long comment line. Left as they are: the
-    empty 44-high bar every screen without Back keeps at the top (the main screen starts lower than
-    New meeting's Back); the sizes only one piece uses (the photo's height, the sentence card's,
-    the calendar's square and its drawing) are kept in that piece's file, as before; with the text
-    very large on a narrow phone, the comma after "afternoon" can drop to a line of its own (the
-    word alone fills the line); on a screen wider than 448 (a tablet, a wide browser, a phone on
-    its side) the round Back stays at the left while the content is centred, so they no longer
-    line up (the white pages' arrow does the same, unseen). **Not checked on a phone or
-    emulator.**
-  - **Account deletion** is two taps from the main screen (the initial, then "Delete my account"),
-    written into [account-deletion.md](../legal/account-deletion.md).
-  - **Checked**: every flow in a browser (Playwright, 390x844) against the local Supabase, on a
-    fresh sign-up (code read from the test mailbox): the main screen, the account and back, New
-    meeting (empty, grown to three lines, "Coming soon."), both opened by their address (Back leads
-    to the main screen), no connection on both (Back only on the account's) and "Try again", log
-    out (back to sign up), New meeting's address signed out (sign up shows). Unit tests for the
-    initial (accents, flags, emoji, scripts without capitals, German ß) and for the fonts (every text
-    style names a loaded font and weight), each seen failing once. The initial's pattern compiles
-    with the Hermes compiler (it rejects patterns it can't run). A separate checker, first shown to
-    catch a planted difference, compared the screens with the agreed checklist: five differences
-    fixed and checked again (no Back on the account's offline view, the card's screen-reader hint,
-    a colour name, "Coming soon." staying after an edit, two drawing sizes), and one kept: the
-    shared offline view is titled "Your account" on the main screen too (the owner's to change).
-    An independent security review of the main screen (nothing above low; separate from the
-    numbered reviews of the account flows below) found two low things, both
-    fixed: New meeting showed its form to a session with no account when the account couldn't be
-    loaded (now the offline view, like the other two screens), and a wrong comment about how "/"
-    reaches sign-up (two screens now share it: Expo Router's own order of the root's route files
-    decides, now written in `src/app/_layout.tsx` with what must never be added). It also checked,
-    on the web preview, that nothing typed in New meeting leaves the screen, and that both fonts
-    are byte for byte the published ones. **Not checked on a phone or emulator.**
+- **The main screen** (18 December; `src/app/(app)/index.tsx`, the signed-in group's first screen,
+  the address "/"), a map screen like Airbnb's, the owner's pick after a drawing of his and a loud
+  version he turned down ([decisions.md](decisions.md)):
+  - **The map**, from the very top of the screen, under the status bar: Google Maps on Android
+    (`src/features/map/MeetingsMap.android.tsx`), starting on the country of the phone's region
+    setting, with "My location", the buttons, shops, sights and transit off; on iPhone and the web
+    preview a lavender-grey space marked "Map" (`MeetingsMap.tsx`). It needs a Google Maps key in the
+    build (`GOOGLE_MAPS_ANDROID_API_KEY`, see "Waiting on the owner"): with none, a development or
+    preview build shows a blank map and a production build stops. Whatever the map will show can
+    only be places organisers type for their meetings: Metz never asks where anyone is.
+  - **"Hi, (name)" on a white pill** floating on the map near the top, centred, with a soft shadow:
+    it opens the account (lavender grey while pressed; a long name ends in "…").
+  - **A white sheet** over the map's bottom, from 48% of the screen's height down, with rounded top
+    corners and a soft shadow, the map running on under its corners: "Your meetings" (the screen's
+    title), a white card "No meetings yet" (the list comes with phase 3), and "Create meeting"
+    pinned at its bottom, 44 high with square corners, which opens New meeting. The sheet scrolls by
+    itself on a short phone; it can't be pulled up yet (no handle).
+  - With no connection it shows the same "No connection" view as the account screen.
+- **New meeting** (`src/app/(app)/new-meeting.tsx`), unchanged, in "A Soft and rounded": a round white
+  Back on a soft lavender-grey page, "New meeting" big, "Say it in one sentence. We fill in the rest,
+  and you check it before posting.", the sentence in a big white card with an example in it, and a
+  taller "Create meeting", which only says "Coming soon.": nothing typed is saved or sent, and it's
+  forgotten when the screen closes. Phase 3 makes it work.
+- **Shared pieces** in `src/ui/`: new, `NameButton` (the "Hi, (name)" pill, 48 high or more with a bigger text size); Button's
+  `square` (no rounded corners); theme entries for the map's share of the screen, the pill's height and two shadows
+  (under what floats on the map, over the map's bottom edge). Removed with the old main screen: the
+  round initial, the photo card, the empty-list card, the greeting by the clock and the date, the
+  section title, the photo (`assets/photos/friends.jpg`), the pink glow, the pale pink, one text
+  style and Button's arrow; and with the loud version that followed, Pacifico (the handwriting
+  font) and every piece of that look.
+- **Checked** (18 December, in a browser at 390 by 844 and 320 by 568, against the local Supabase,
+  logged in as a test account): the map's place from the top of the screen, running 24 under the
+  sheet's corners; the pill centred on it, white, 48 high, Inter; a 34-letter name cut with "…"
+  inside the pill on a 320-wide screen; the sheet's corners (24) and shadow; one title ("Your
+  meetings"); "Create meeting" 44 high with square corners, opening New meeting, and Back
+  returning; the pill opening the account; no console errors. UI unit tests pass (every text
+  style uses a font that is loaded, every text colour reads at 4.5 to 1 but the owner's exception).
+  **Not checked on a phone or emulator**, so Google's map itself has never been seen in Metz.
+- **Account deletion** is two taps from the main screen (the name, then "Delete my account"),
+  written into [account-deletion.md](../legal/account-deletion.md).
 - **Sign in with Google's logic** (asked for by the owner), Android only: Google's own sheet on the
   phone (from the "Continue with Google" row on the sign-up and log-in screens), the token checked by Supabase with a fresh nonce; the
   database keeps only the email, whether it is verified and the Google account's number, and drops the
@@ -268,14 +231,19 @@ bold, a white card with a photo, "Plan a meetup in one sentence." and "Start wri
    of use). A daily job could delete the older ones: 30 days is a common choice, and the privacy policy
    would say so. (`[[SIGN_IN_RECORD_RETENTION]]` is something else: how long Supabase's own logs keep
    them, which depends on the plan.)
-5. **Decisions for later phases** (the AI model, the map service, the Supabase region, the app's
+5. **The Google Maps key**, before the main screen's map can show in a build: in the same Google
+   Cloud project as Google sign-in, enable the Maps SDK for Android, make an API key restricted to
+   Metz's package and signing keys (SHA-1) and to that one API, set a budget alert, and put it in
+   the EAS environments as `GOOGLE_MAPS_ANDROID_API_KEY`. Steps in
+   [google-play-launch.md](../google-play-launch.md).
+6. **Decisions for later phases** (the AI model, the address service for meeting pages, the Supabase region, the app's
    category on Google Play): listed in [decisions.md](decisions.md).
-6. **The domain**, needed for the meeting links (phase 4), after the trademark search.
-7. **The Android package name**, before the first build.
-8. **GitHub security settings**: private vulnerability reporting, Dependabot alerts and security updates
+7. **The domain**, needed for the meeting links (phase 4), after the trademark search.
+8. **The Android package name**, before the first build.
+9. **GitHub security settings**: private vulnerability reporting, Dependabot alerts and security updates
    (Settings, then Security).
-9. **A lawyer's review** of the legal documents before launch.
-10. **Business steps** in [`docs/legal/business-checklist.md`](../legal/business-checklist.md): trademark
+10. **A lawyer's review** of the legal documents before launch.
+11. **Business steps** in [`docs/legal/business-checklist.md`](../legal/business-checklist.md): trademark
     search for "Metz", accountant, domain and professional email, two-factor sign-in on every account.
 
 ## Next
@@ -342,13 +310,14 @@ bold, a white card with a photo, "Plan a meetup in one sentence." and "Start wri
 - Sign-up emails through a real email service (only Supabase's local test mailbox so far).
 - The pink-orange gradient on a phone: React Native 0.88 draws `backgroundImage` with the new
   architecture; only the web build has run it. Where it can't draw, the plain pink shows instead.
-- The main screen and New meeting on a phone: only the web build has run. In particular the soft
-  shadows and the round initial's pink glow (React Native 0.88 draws `boxShadow` with the new
-  architecture; on the web it is CSS), the gradient inside the round initial, the date written by
-  Hermes's own date formatting (`toLocaleDateString`, only run in Node and the browser), the photo's
-  sharpness on the sharpest screens, the sentence card growing past its height by itself with a
-  long sentence (React Native's own behaviour, not seen here), and the initial's pattern running on
-  Hermes (only compiled). On the web, the sentence box grows only where the browser has CSS
+- The main screen and New meeting on a phone: only the web build has run. In particular Google's
+  map (never drawn in Metz: no Android build has run, and it needs the Maps key), where it starts
+  (the country's box, fitted between the pill and the sheet), Google's logo staying visible above
+  the sheet's corners (Google's terms require it; the map's bottom padding should keep it there),
+  the soft shadows of the pill, the sheet and New meeting (React Native
+  0.88 draws `boxShadow` with the new architecture; on the web it is CSS), and the sentence card
+  growing past its height by itself with a long sentence (React Native's own behaviour, not seen
+  here). On the web, the sentence box grows only where the browser has CSS
   `field-sizing` (Chrome, Edge, Safari): in Firefox it stays one row and scrolls.
 - The session encryption on a real phone. Tested in Jest with fakes, and Expo's native code was read,
   but no Android or iOS build has run it.
@@ -356,7 +325,10 @@ bold, a white card with a photo, "Plan a meetup in one sentence." and "Start wri
 - The dev container's Docker-in-Docker feature (couldn't be tested here).
 - The Android manifest merged from every library in a real build. Only the manifest `npx expo prebuild`
   generates was checked; libraries can add permissions at build time. Check the built app's permissions
-  before submitting.
+  before submitting. Known already: Google's map library (Play services maps) adds `ACCESS_NETWORK_STATE`
+  (a normal permission, no prompt; `expo-image` declares it too) and a request to see whether the
+  Google Maps app is installed; the inventory's permissions list and the Data safety page must match
+  what the built app really asks for.
 - The database test template (`.claude/skills/db-change/test-template.sql`) on the real Supabase stack. It
   was run only against a local Postgres, with pgTAP installed after the migrations as on the real stack.
 - The Claude hook in `.claude/settings.json` running live: it was tested by piping input to it, and loads
@@ -364,6 +336,10 @@ bold, a white card with a photo, "Plan a meetup in one sentence." and "Start wri
 
 ## Known issues to fix
 
+- **The terms changed on 18 December** (Google's notice for the map), and accounts made before
+  keep the older version: nothing asks them to accept the new one yet (the notice before a change of
+  terms is still planned). Only test accounts exist today. Before launch, delete every test account, or
+  build the step that asks for the new terms, so that no account uses the app on older terms.
 - **Shorter codes and passwords, by the owner's choice** (18 December): email codes have 6 digits and
   work for 5 minutes (they were 8 digits for 10 minutes), and passwords need only 6 characters (they
   needed 10). Supabase Auth never locks a code after wrong guesses, only slows each internet address
@@ -415,12 +391,7 @@ bold, a white card with a photo, "Plan a meetup in one sentence." and "Start wri
   file-matching libraries used by Jest and Expo's build tools, not bundled into the app. Re-run
   `npm audit` after each Expo or Jest update.
 - The app needs an in-app screen listing open-source licences (MIT, Apache, and the SIL Open Font
-  License of Inter and Bricolage Grotesque require it) before launch. The main screen's photo is under
-  the Unsplash License, which asks for no credit; crediting its photographer there would be polite.
-- The main screen's photo (`assets/photos/friends.jpg`) was taken from Unsplash's free library by
-  its image address (`images.unsplash.com/photo-1529156069898-49953e39b3ac`); its page on Unsplash,
-  and so its photographer and licence, were not opened. Unsplash's paid photos are served from
-  another address, so it should be a free one: open its page and confirm before release.
+  License of Inter and Bricolage Grotesque require it) before launch.
 - Nothing alerts when a clean-up job fails (unfinished sign-ups, sign-in records): a failed run is only
   a row in `cron.job_run_details`. Add an alert before launch (in the incident plan's to-do list).
 - A registered "METZ" trademark for consumer electronics (class 9) appeared in search results, not

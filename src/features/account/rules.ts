@@ -8,7 +8,7 @@
  * "Last updated" line. Must equal private.current_terms_version() in the database
  * (__tests__/features/account/terms-version-test.ts checks the code, the migration and the documents).
  */
-export const TERMS_VERSION = '2026-12-17';
+export const TERMS_VERSION = '2026-12-18';
 
 export const MINIMUM_AGE = 16;
 

@@ -17,7 +17,7 @@ begin
     execute format('grant execute on function %s to anon, authenticated', f);
   end loop;
 end $$;
-select plan(124);
+select plan(125);
 
 -- Act as a signed-in user, with the claims Supabase Auth puts in the access token. Each test user's
 -- session has the user's own id; pass another to act with a session that no longer exists.
@@ -124,7 +124,7 @@ select ok(not exists (select 1 from pg_locks where locktype = 'advisory' and pid
 -- Anon: nothing.
 set local role anon;
 select throws_ok(
-  $$ select public.create_my_account((select sixteen_today from day), '2026-12-17', 'Anon') $$,
+  $$ select public.create_my_account((select sixteen_today from day), '2026-12-18', 'Anon') $$,
   '42501', null, 'anon cannot create an account');
 select throws_ok($$ select * from public.accounts $$, '42501', null, 'anon cannot read accounts');
 select throws_ok($$ select public.delete_my_account() $$, '42501', null, 'anon cannot delete an account');
@@ -133,7 +133,7 @@ reset role;
 -- An unconfirmed email can't make an account.
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
 select throws_ok(
-  $$ select public.create_my_account((select sixteen_today from day), '2026-12-17', 'C') $$,
+  $$ select public.create_my_account((select sixteen_today from day), '2026-12-18', 'C') $$,
   '42501', 'Confirm your email first', 'an unconfirmed email cannot create an account');
 reset role;
 
@@ -142,36 +142,40 @@ reset role;
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', '[]',
                       '00000000-0000-0000-0000-0000000000ff');
 select throws_ok(
-  $$ select public.create_my_account((select sixteen_today from day), '2026-12-17', 'A') $$,
+  $$ select public.create_my_account((select sixteen_today from day), '2026-12-18', 'A') $$,
   '42501', 'Signed out', 'an ended session cannot create an account');
 reset role;
 
 -- The age check.
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 select throws_ok(
-  $$ select public.create_my_account(null, '2026-12-17', 'A') $$,
+  $$ select public.create_my_account(null, '2026-12-18', 'A') $$,
   '23514', null, 'a missing date of birth is refused');
 select throws_ok(
-  $$ select public.create_my_account((select today + 1 from day), '2026-12-17', 'A') $$,
+  $$ select public.create_my_account((select today + 1 from day), '2026-12-18', 'A') $$,
   '23514', 'The date of birth is not possible', 'a date of birth in the future is refused');
 select throws_ok(
-  $$ select public.create_my_account('1899-12-31', '2026-12-17', 'A') $$,
+  $$ select public.create_my_account('1899-12-31', '2026-12-18', 'A') $$,
   '23514', null, 'a date of birth before 1900 is refused');
 select throws_ok(
   $$ select public.create_my_account((select sixteen_today from day), '2020-01-01', 'A') $$,
   '23514', 'Accept the current terms first', 'an old terms version is refused');
 select throws_ok(
+  $$ select public.create_my_account((select sixteen_today from day), '2026-12-17', 'A') $$,
+  '23514', 'Accept the current terms first',
+  'the terms before the Google Maps notice (2026-12-17) are refused');
+select throws_ok(
   $$ select public.create_my_account((select sixteen_today from day), null, 'A') $$,
   '23514', null, 'a missing terms version is refused');
-select is(public.create_my_account((select sixteen_today from day), '2026-12-17', 'Artem'), 'created',
+select is(public.create_my_account((select sixteen_today from day), '2026-12-18', 'Artem'), 'created',
           'someone who turns 16 today can create an account');
 select throws_ok(
-  $$ select public.create_my_account((select sixteen_today from day), '2026-12-17', 'Artem') $$,
+  $$ select public.create_my_account((select sixteen_today from day), '2026-12-18', 'Artem') $$,
   '23505', null, 'an account cannot be created twice');
 -- The duplicate check comes before the age check, so an existing account sending an under-16 date
 -- is refused as a duplicate and never deleted.
 select throws_ok(
-  $$ select public.create_my_account((select sixteen_today + 1 from day), '2026-12-17', 'Artem') $$,
+  $$ select public.create_my_account((select sixteen_today + 1 from day), '2026-12-18', 'Artem') $$,
   '23505', null, 'an existing account sending an under-16 date is refused as a duplicate');
 reset role;
 select is((select count(*)::int from auth.users where id = '00000000-0000-0000-0000-00000000000a'), 1,
@@ -180,7 +184,7 @@ select is((select count(*)::int from auth.users where id = '00000000-0000-0000-0
 -- Under 16: refused, and the sign-up is deleted at once. What the audit log keeps about it goes within
 -- minutes: a job does it, after a minute, not the request.
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000e');
-select is(public.create_my_account((select sixteen_today + 1 from day), '2026-12-17', 'E'), 'too_young',
+select is(public.create_my_account((select sixteen_today + 1 from day), '2026-12-18', 'E'), 'too_young',
           'one day short of 16 is refused');
 reset role;
 select is((select count(*)::int from auth.users where id = '00000000-0000-0000-0000-00000000000e'), 0,
@@ -200,7 +204,7 @@ values ('00000000-0000-0000-0000-00000000000e', 'e2@example.test', now(), now() 
 insert into auth.sessions (id, user_id)
 values ('00000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-00000000000e');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000e');
-select is(public.create_my_account((select sixteen_today + 1 from day), '2026-12-17', 'E'), 'too_young',
+select is(public.create_my_account((select sixteen_today + 1 from day), '2026-12-18', 'E'), 'too_young',
           'the same id refused again before the job runs is refused too');
 reset role;
 select results_eq(
@@ -249,14 +253,14 @@ select is((select count(*)::int from auth.audit_log_entries), 12, 'everyone else
 select results_eq(
   $$ select display_name, terms_version, terms_accepted_at = now(), age_confirmed_at = now()
      from public.accounts where id = '00000000-0000-0000-0000-00000000000a' $$,
-  $$ values ('Artem', '2026-12-17', true, true) $$,
+  $$ values ('Artem', '2026-12-18', true, true) $$,
   'the account keeps the name and terms version, with the database''s own timestamps');
 select hasnt_column('public', 'accounts', 'birth_date', 'the date of birth is not stored');
 
 -- Display names.
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
 -- By the name checks' own message, so a refusal for another reason (the age) can't pass for one.
-select throws_like(format($$ select public.create_my_account(%L, '2026-12-17', %L) $$,
+select throws_like(format($$ select public.create_my_account(%L, '2026-12-18', %L) $$,
                           (select sixteen_today from day), n),
                    '%violates check constraint "accounts_display_name_%',
                    format('the display name %s is refused', d))
@@ -292,10 +296,10 @@ from (values ('', 'empty'),
              (E'\uFE0F', 'that is only an emoji variation selector'),
              (E'a\u0301\u0302\u0303\u0304\u0305', 'with 5 combining marks in a row')) as bad(n, d);
 select throws_ok(
-  $$ select public.create_my_account((select sixteen_today from day), '2026-12-17', null) $$,
+  $$ select public.create_my_account((select sixteen_today from day), '2026-12-18', null) $$,
   '23502', null, 'a missing display name is refused');
 select lives_ok(
-  $$ select public.create_my_account((select sixteen_today - 7000 from day), '2026-12-17', 'ארטיום Шербань') $$,
+  $$ select public.create_my_account((select sixteen_today - 7000 from day), '2026-12-18', 'ארטיום Шербань') $$,
   'a name in Hebrew and Cyrillic is accepted');
 reset role;
 
@@ -440,7 +444,7 @@ select is_empty(
        unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) privilege
      where has_table_privilege(r, 'private.sign_in_record_deletions', privilege) $$,
   'no API role has any right on the queue of refused sign-ups');
-select is(private.current_terms_version(), '2026-12-17', 'the terms version');
+select is(private.current_terms_version(), '2026-12-18', 'the terms version');
 
 -- The rls schema: what row level security policies call. Signed-in requests may use it; nothing else.
 select ok(not has_schema_privilege(r, 'rls', 'USAGE'), format('%s cannot use the rls schema', r))

@@ -12,6 +12,12 @@ const KEY_VARIABLE = 'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY';
 // Its client secret (GOCSPX-...) is not, and Metz doesn't need it at all.
 const GOOGLE_CLIENT_ID_VARIABLE = 'EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID';
 const GOOGLE_CLIENT_ID = /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/;
+// Google Maps on Android (the main screen's map). Google's design puts this key in the app's Android
+// manifest, where anyone with the app can read it: it is safe only when Google Cloud restricts it to
+// Metz's package and signing key (SHA-1) and to the Maps SDK for Android. Not an EXPO_PUBLIC_
+// variable: it goes into the manifest, not the JavaScript.
+const MAPS_KEY_VARIABLE = 'GOOGLE_MAPS_ANDROID_API_KEY';
+const MAPS_KEY = /^AIza[0-9A-Za-z_-]{35}$/;
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const name = findUnsafePublicVariable(process.env);
@@ -27,7 +33,29 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             `they belong in Edge Function secrets.`,
     );
   }
-  return config as ExpoConfig;
+  const mapsKey = process.env[MAPS_KEY_VARIABLE];
+  if (mapsKey && !MAPS_KEY.test(mapsKey)) {
+    throw new Error(
+      `${MAPS_KEY_VARIABLE} must be exactly a Google Maps API key (AIza..., 39 characters), ` +
+        `with nothing around it.`,
+    );
+  }
+  if (!mapsKey) {
+    if (process.env.EAS_BUILD_PROFILE === 'production') {
+      throw new Error(
+        `${MAPS_KEY_VARIABLE} is not set, so the main screen's map would be blank. Set it in the ` +
+          `production EAS environment.`,
+      );
+    }
+    return config as ExpoConfig;
+  }
+  return {
+    ...config,
+    android: {
+      ...config.android,
+      config: { ...config.android?.config, googleMaps: { apiKey: mapsKey } },
+    },
+  } as ExpoConfig;
 };
 
 /**

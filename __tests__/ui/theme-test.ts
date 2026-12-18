@@ -42,7 +42,7 @@ describe.each(Object.entries(accentChoices))('the %s palette (%s)', (name, accen
     ['text on grey', p.text, p.surface],
     ['text on pressed grey', p.text, p.surfacePressed],
     ['muted text on the page', p.textMuted, p.background],
-    ['muted text on grey', p.textMuted, p.surface],
+    ["muted text on grey (the map's place on the web preview and iPhone)", p.textMuted, p.surface],
     ['placeholders in a field', p.placeholder, p.surface],
     ['problems on the page', p.danger, p.background],
     ['problems in their pink box', p.danger, p.dangerSurface],
@@ -50,9 +50,11 @@ describe.each(Object.entries(accentChoices))('the %s palette (%s)', (name, accen
     ['white words on the delete button', p.onAccent, p.danger],
     ['white words on the pressed delete button', p.onAccent, p.dangerPressed],
     ['text on the info box', p.text, p.surface],
-    ['text on the soft page (main screen, New meeting)', p.text, p.canvas],
-    ['muted text on the soft page (the date, the lead)', p.textMuted, p.canvas],
+    ['text on the soft page (New meeting)', p.text, p.canvas],
+    ['muted text on the soft page (the lead)', p.textMuted, p.canvas],
     ['placeholders in a white box (the sentence box)', p.placeholder, p.background],
+    ['the "Hi," pill on the map, and the white cards (text on white)', p.text, p.background],
+    ['the "Hi," pill while pressed', p.text, p.surface],
   ])('%s read at 4.5 to 1', (_what, ink, ground) => {
     expect(contrast(ink, ground)).toBeGreaterThanOrEqual(TEXT);
   });
@@ -63,7 +65,6 @@ describe.each(Object.entries(accentChoices))('the %s palette (%s)', (name, accen
     ['an empty checkbox on the page', p.line, p.background],
     ['a ticked checkbox on the page', p.accent, p.background],
     ["the focus border against the soft page (the sentence card's edge)", p.focus, p.canvas],
-    ["the empty list's calendar on its pale square", p.focus, p.accentTint],
   ])('%s shows at 3 to 1', (_what, mark, ground) => {
     expect(contrast(mark, ground)).toBeGreaterThanOrEqual(LINE);
   });

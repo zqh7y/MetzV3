@@ -57,7 +57,6 @@ Values in `[[double brackets]]` are filled in before launch. `npm run release:ch
 | `[[EU_REPRESENTATIVE]]` | The GDPR representative in the EU (needed: Metz is offered worldwide), and the Digital Services Act legal representative (Art. 13) if the lawyer confirms the act needs one |
 | `[[UK_REPRESENTATIVE]]` | The UK GDPR representative in the UK |
 | `[[ANTHROPIC_RETENTION]]` | How long Anthropic keeps what Metz sends to its AI, from its terms |
-| `[[MAP_SERVICE]]`, `[[MAP_SERVICE_LEGAL_NAME]]`, `[[MAP_SERVICE_REGION]]` | The map and address service, chosen in phase 4 |
 | `[[WEB_HOST]]`, `[[WEB_HOST_LEGAL_NAME]]`, `[[WEB_HOST_REGION]]` | Who hosts the meeting pages and the legal pages, chosen with the domain |
 | `[[EMAIL_SERVICE]]`, `[[EMAIL_SERVICE_LEGAL_NAME]]`, `[[EMAIL_SERVICE_REGION]]` | The service that sends sign-up and password emails, chosen before phase 2 |
 | `[[CONFIRM_2FA_ENABLED]]` | Replace with "on" once two-factor sign-in is on for every account |

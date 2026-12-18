@@ -1,8 +1,8 @@
 // The one place for Metz's colours, sizes and spacing. Screens never write a colour or a size of
 // their own: they take it from here, so a change is made once.
-// Metz is always light: a white page (a soft lavender grey with white cards on the main screen and
-// New meeting), near-black text, lavender greys, and one main colour (the accent): pink, running
-// into orange on the main buttons and the initial; plain pink for the ticked box and the spinner;
+// Metz is always light: a white page (a soft lavender grey with white cards on New meeting),
+// near-black text, lavender greys, and one main colour (the accent): pink, running into orange on
+// the main buttons; plain pink for the ticked box and the spinner;
 // a deeper pink, worked out below, for the focus border, the caret and the links. The owner's
 // choice of 18 December, from a screenshot he sent, replacing violet; the other candidates below
 // stay only to compare in development (preview.ts). Every text colour reads at 4.5 to 1 or more
@@ -53,7 +53,7 @@ export const googleNeutral = {
 export type Palette = {
   background: string;
   /**
-   * The page of the main screen and New meeting: a soft lavender grey under white cards (the owner's
+   * The page of New meeting: a soft lavender grey under white cards (the owner's
    * pick "A Soft and rounded"); other screens are white.
    */
   canvas: string;
@@ -71,11 +71,9 @@ export type Palette = {
   accentEnd: string;
   accentEndPressed: string;
   onAccent: string;
-  /** The main colour, pale: the square behind the empty list's calendar. */
-  accentTint: string;
   /**
-   * The border of the field being typed in, every field's caret, and the empty list's calendar: the
-   * accent, deep enough to see on grey and on the tint.
+   * The border of the field being typed in, and every field's caret: the accent, deep enough to see
+   * on grey.
    */
   focus: string;
   /** The accent for words (links, "Log in"): a darker shade where the accent is too light on grey. */
@@ -101,15 +99,13 @@ const neutral = {
 };
 
 export function makePalette(accent: string, accentEnd: string = accent): Palette {
-  const accentTint = mix(accent, '#FFFFFF', 0.9);
   return {
     ...neutral,
     accent,
     accentPressed: mix(accent, '#000000', 0.15),
     accentEnd,
     accentEndPressed: mix(accentEnd, '#000000', 0.15),
-    accentTint,
-    focus: readableOn(accent, [neutral.surface, accentTint], 3),
+    focus: readableOn(accent, [neutral.surface], 3),
     dangerPressed: mix(neutral.danger, '#000000', 0.15),
     link: readableOn(accent, [
       neutral.background,
@@ -128,7 +124,7 @@ export const accentName: AccentName = isAccentName(preview.accent)
 export const palette: Palette = makePalette(accentChoices[accentName], accentEnds[accentName]);
 
 /**
- * A big surface in the main colour (the main button, the initial): the accent running into
+ * A big surface in the main colour (the main button): the accent running into
  * accentEnd, darker while pressed. The plain accent stays underneath, for anything that can't draw
  * the gradient.
  */
@@ -142,19 +138,21 @@ export function accentFill(color: Palette, pressed: boolean, angle: number): Vie
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 
 /**
- * Corners: sm for the checkbox; md for fields, buttons, rows and chips; on the main screen and New
- * meeting (the owner's pick "A Soft and rounded"), lg for the large buttons, the photo and the
- * calendar's square, xl for the white cards.
+ * Corners: sm for the checkbox; md for fields, buttons, rows and chips; lg for New meeting's large
+ * button and the main screen's white cards; xl for New meeting's white card (the owner's pick "A Soft
+ * and rounded") and the top of the main screen's sheet. The main screen's "Create meeting" has square
+ * corners (the owner's ask of 18 December).
  */
 export const radius = { sm: 4, md: 8, lg: 16, xl: 24 } as const;
 
 /**
- * The soft shadows under the white cards of the main screen and New meeting, in the text's colour,
- * faint: card under the big cards (the photo's, the sentence box), low under the small ones (the
- * empty list, Back); glow, in the main colour, under the initial. Only decoration: a phone that
- * can't draw them shows the cards without.
+ * The soft shadows, in the text's colour, faint: card under New meeting's sentence box and the main
+ * screen's white cards, low under the round Back (the owner's pick "A Soft and rounded"); float
+ * under what floats on the map (the main screen's "Hi," pill), a little darker so it stands out from
+ * the streets; sheet over the map's bottom edge, where the white sheet starts. Only decoration: a
+ * phone that can't draw them shows the cards without.
  */
-export function shadowsFor(color: Pick<Palette, 'text' | 'accent'>) {
+export function shadowsFor(color: Pick<Palette, 'text'>) {
   // #RRGGBB plus its opacity as two more hex digits.
   const ink = (alpha: number) =>
     `${color.text}${Math.round(alpha * 255)
@@ -163,7 +161,8 @@ export function shadowsFor(color: Pick<Palette, 'text' | 'accent'>) {
   return {
     card: { boxShadow: `0 1px 2px ${ink(0.04)}, 0 12px 32px ${ink(0.08)}` },
     low: { boxShadow: `0 1px 2px ${ink(0.04)}, 0 4px 16px ${ink(0.06)}` },
-    glow: { boxShadow: `0 4px 12px ${color.accent}4D` },
+    float: { boxShadow: `0 1px 2px ${ink(0.08)}, 0 4px 14px ${ink(0.16)}` },
+    sheet: { boxShadow: `0 -2px 16px ${ink(0.1)}` },
   } satisfies Record<string, ViewStyle>;
 }
 
@@ -185,15 +184,15 @@ export const fontFamily = 'Inter';
 export const titleFontFamily = 'BricolageGrotesque';
 
 export const type = {
-  /** The big words of the main screen and New meeting: the greeting, "New meeting". */
+  /** New meeting's big title. */
   display: { fontFamily, fontSize: 32, lineHeight: 38, fontWeight: '700', letterSpacing: -0.6 },
   /** New meeting's line under its title. */
   lead: { fontFamily, fontSize: 16, lineHeight: 24, fontWeight: '400' },
   /** What's typed in New meeting's sentence box. */
   entry: { fontFamily, fontSize: 18, lineHeight: 26, fontWeight: '400' },
-  /** The large buttons' words, and the empty list's title. */
+  /** The large button's words (New meeting), and the main screen's "Hi," pill. */
   labelLarge: { fontFamily, fontSize: 16, lineHeight: 22, fontWeight: '600' },
-  /** Every screen's title but the main screen's and New meeting's (display): big, in its own font. */
+  /** Every screen's title but New meeting's (display). */
   screenTitle: {
     fontFamily: titleFontFamily,
     fontSize: 34,
@@ -202,8 +201,6 @@ export const type = {
     fontWeight: '800',
     letterSpacing: -0.8,
   },
-  /** A section's heading ("Your plans"), and the action card's title. */
-  title: { fontFamily, fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3 },
   body: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '400' },
   label: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '600' },
   small: { fontFamily, fontSize: 12, lineHeight: 16, fontWeight: '400' },
@@ -217,8 +214,20 @@ export const contentMaxWidth = 400;
 /** Height of every field, row and button: 44, the smallest a finger reliably hits. */
 export const controlHeight = 44;
 
-/** Height of the large buttons on the main screen and New meeting. */
+/** Height of New meeting's large button. */
 export const controlHeightLarge = 52;
+
+/**
+ * Height of the main screen's "Hi," pill floating on the map, at least: a little more than a
+ * control's, as the floating pill in the owner's pick. It grows with the phone's text size.
+ */
+export const pillHeight = controlHeight + space.xs;
+
+/**
+ * How much of the main screen's height the map takes before the white sheet over its bottom starts
+ * (the owner's pick of 18 December: a map with a sheet under it, as Airbnb's map screen).
+ */
+export const mapShare = 0.48;
 
 export type Theme = {
   color: Palette;

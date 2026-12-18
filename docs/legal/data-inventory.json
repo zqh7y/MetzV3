@@ -1,6 +1,6 @@
 {
   "$comment": "The single source of truth for what Metz collects, why, for how long and who receives it. The privacy policy, the Data safety answers and the database definitions document follow it, and __tests__/docs/legal-test.ts fails when they, app.json or package.json drift from it. Update it first, in the same change as the code. 'planned' means designed but not built: scripts/release-check.mjs refuses a release while anything is planned or a [[placeholder]] is left.",
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "status": {
     "lawyerReviewed": false,
     "published": false
@@ -22,14 +22,17 @@
     "androidPackage": null
   },
   "android": {
-    "$comment": "permissions: what the manifest made by `npx expo prebuild` asks for (normal permissions, no prompt). blockedPermissions: removed from the final manifest. scripts/release-check.mjs compares both with `npx expo config --type introspect`, and __tests__/docs/permissions-test.ts runs that on every push; also check the merged manifest of a real build before submitting. Planned: android.permission.POST_NOTIFICATIONS, added with push notifications in phase 5, never before the package that needs it.",
+    "$comment": "permissions: what the manifest made by `npx expo prebuild` asks for (normal permissions, no prompt). blockedPermissions: removed from the final manifest. scripts/release-check.mjs compares both with `npx expo config --type introspect`, and __tests__/docs/permissions-test.ts runs that on every push; also check the merged manifest of a real build before submitting. Planned: android.permission.POST_NOTIFICATIONS, added with push notifications in phase 5, never before the package that needs it. The location permissions are blocked so that no package (expo-maps adds them if its plugin is ever asked to) can bring them in: Metz never asks where anyone is.",
     "permissions": ["android.permission.INTERNET", "android.permission.VIBRATE"],
     "blockedPermissions": [
       "android.permission.USE_BIOMETRIC",
       "android.permission.USE_FINGERPRINT",
       "android.permission.SYSTEM_ALERT_WINDOW",
       "android.permission.READ_EXTERNAL_STORAGE",
-      "android.permission.WRITE_EXTERNAL_STORAGE"
+      "android.permission.WRITE_EXTERNAL_STORAGE",
+      "android.permission.ACCESS_FINE_LOCATION",
+      "android.permission.ACCESS_COARSE_LOCATION",
+      "android.permission.ACCESS_BACKGROUND_LOCATION"
     ],
     "allowBackup": false
   },
@@ -76,12 +79,12 @@
     },
     {
       "id": "maps",
-      "name": "[[MAP_SERVICE]]",
-      "legalName": "[[MAP_SERVICE_LEGAL_NAME]]",
-      "role": "processor (to confirm: some map services act as a separate controller)",
-      "does": "Turns the meeting's address into a point on a map, and draws the map when a guest taps 'Show map'",
-      "region": "[[MAP_SERVICE_REGION]]",
-      "agreement": "To choose in phase 4 (Google Maps Platform recommended)",
+      "name": "Google Maps Platform",
+      "legalName": "Google LLC",
+      "role": "separate controller: the Google Maps Platform terms (section 4.4(b)) apply Google's Controller-Controller Data Protection Terms, under which each party is an independent controller",
+      "does": "Draws the map at the top of the Android app's main screen (the Maps SDK for Android, through expo-maps); from phase 4, turns a meeting's address into a point on a map and draws the map when a guest taps 'Show map'",
+      "region": "Google's data centres, in the United States and other countries",
+      "agreement": "Google Maps Platform Terms of Service and Google's Controller-Controller Data Protection Terms (version 11, 7 May 2026). The terms of use must say the app includes Google Maps and that its use is subject to the Google Maps End User Additional Terms of Service and the Google Privacy Policy (section 3.2.2(a)(i))",
       "status": "planned"
     },
     {
@@ -322,7 +325,7 @@
         "shared": false,
         "purposes": ["App functionality"]
       },
-      "note": "Sent to Anthropic only when the organiser uses the AI. Sent to the map service to turn the address into a point on the map, and when a guest taps 'Show map'"
+      "note": "Sent to Anthropic only when the organiser uses the AI. Sent to Google Maps Platform to turn the address into a point on the map, and when a guest taps 'Show map'"
     },
     {
       "id": "guests.names",
@@ -431,12 +434,34 @@
       "contents": "Counts per account, or for people without an account, per scrambled copy of their network (IP) address"
     },
     {
+      "id": "map.main-screen",
+      "name": "Map on the main screen",
+      "status": "planned",
+      "leavesDevice": true,
+      "required": true,
+      "visibleTo": "Google, a separate company that decides itself how to use it, under the Google Privacy Policy. Never Metz: none of it reaches our database",
+      "purposes": [
+        "Draw the map at the top of the Android app's main screen, for signed-in organisers"
+      ],
+      "legalBasis": "legitimate interests (showing the map the main screen is built around)",
+      "retention": "Metz keeps none of it. Google keeps it as the Google Privacy Policy says",
+      "recipients": ["maps"],
+      "contents": "What Google's map component (the Maps SDK for Android) sends Google while it shows, as Google's own disclosure lists it: the phone's network (IP) address, details of the phone (model, Android version) and of the map component, a random identifier the map component makes to count its users, crash reports from its own code, and how the map is moved and zoomed, so the area it shows. It starts on the country the phone's region setting names (read on the phone). Never the phone's own location (GPS or location settings): 'My location' is off and the app has no location permission. Google can still estimate a rough area, such as a city, from the network address, as any internet service can",
+      "playDataSafety": {
+        "type": "Device or other IDs, App interactions, Crash logs, Diagnostics",
+        "collected": true,
+        "shared": true,
+        "purposes": ["App functionality", "Analytics"]
+      },
+      "note": "Only in the Android app: the iPhone and web versions show a grey space instead, with nothing sent. Shared, not just collected, because Google uses it for its own purposes (keeping and improving its services, counting the map's users) as a separate controller"
+    },
+    {
       "id": "technical.logs",
       "name": "Technical logs",
       "status": "planned",
       "leavesDevice": true,
       "required": true,
-      "visibleTo": "Only Metz, the companies that host it, and the map service when a guest taps 'Show map'",
+      "visibleTo": "Only Metz, the companies that host it, and Google when a guest taps 'Show map' on a meeting page (Google's map on the app's main screen has its own category)",
       "purposes": ["Keep the service secure", "Stop abuse", "Fix errors"],
       "legalBasis": "legitimate interests (security)",
       "retention": "Request logs: as long as each host keeps them for the plan in use: [[LOG_RETENTION]]. Sign-in records: [[SIGN_IN_RECORD_RETENTION]] in our hosts' own logs, which also keep the name Google sends when you sign in with Google. The copy in our database (what you did, when, with your email): for up to a day after you delete your account (if you're under 16, the records of what you did go within 10 minutes of our refusal). When we change or delete an account with our own tools, the record of it keeps the account's email for up to a day after the account is deleted, then only what was done, when, and the account's random number, kept [[DB_SIGN_IN_RECORD_RETENTION]]. Our database keeps no network address and no type of device: the copy of the sign-in records, and the list of the phones you're logged in on, are saved without them",
@@ -501,6 +526,8 @@
     "expo-glass-effect": "none",
     "expo-image": "none",
     "expo-linking": "none",
+    "expo-localization": "none",
+    "expo-maps": "maps",
     "expo-router": "none",
     "expo-secure-store": "none",
     "expo-splash-screen": "none",
@@ -536,7 +563,10 @@
     "Whether to keep the record of accepted terms after an account is deleted (for example 7 years, Israel's usual limitation period, which may run longer for minors), and with what identifier. For now it is deleted with the account, as the plan says",
     "Transfers abroad: the safeguards for each company (the EU standard contractual clauses, and Israel's 2001 regulations on transferring data abroad, which may need a written undertaking from each recipient), to fill in the transfer safeguards in the privacy policy",
     "Move the contact address from a personal Gmail to a business mailbox with a data processing agreement",
-    "The map service: whether it is a processor or a separate controller (some map platforms' terms make them a controller), which changes the privacy policy and the Data safety 'shared' answer",
+    "Google Maps (the main screen's map, from 18 December): Google's terms make it a separate controller (the Controller-Controller Data Protection Terms list 'Google Maps APIs'; confirm they cover the Maps SDK for Android). Confirm the legal basis (legitimate interests, as written), the Data safety answers for what Google's map collects (marked as shared, with the types and purposes in data-safety.md, from Google's own disclosure page, which leaves the answers to the developer), whether the privacy policy says enough under Maps Platform terms section 4.4(c), and which Google company Metz contracts with for the owner's billing country",
+    "Google's map and approximate location: Google Play says approximate location inferred from an IP address must be declared, and Google says it can estimate a rough area from the network address its map component sends (Maps Platform terms 4.4(a) mention IP addresses and coordinates). Metz never infers a location, and Google's own Maps SDK disclosure doesn't list location. Should the Data safety form declare 'Approximate location' as collected and shared for the map? For now it says not collected, and the privacy policy says Google can estimate a rough area",
+    "Google's map in the EU and UK: its component keeps a random identifier on the phone to count Google's users. Does that need consent under the ePrivacy rules on storing things on a device (Art. 5(3)), as not strictly necessary for Metz? Does Google's EU User Consent Policy apply (Maps Platform terms 4.4(c)(i))? Is legitimate interests the right basis for organisers aged 16 and 17? If consent is needed: a consent step before the map, or the grey placeholder for EU and UK users until they agree",
+    "Maps Platform terms 3.2.2(a): Google asks apps to act against users who break the Google Maps End User Additional Terms. Does the terms' notice (section 1) together with section 9's 'accounts that break these terms' cover it, or should section 9 name breaking Google's Maps terms as a reason to act?",
     "Whether the privacy policy's wording is specific enough for consent under Israeli law (vague words such as 'such as' can weaken consent)",
     "Guests' names with consent as the legal basis when a guest can be below the age of digital consent (13 to 16 in the EU under GDPR Art. 8, 13 in the UK)",
     "Google Play's target audience of 16-17 and 18+ while guests of any age can open meeting pages in the Android app without an account: the Families policy, and the US children's privacy law (COPPA) 'actual knowledge' test",
@@ -643,8 +673,14 @@
     },
     {
       "id": "map-on-tap",
-      "promise": "The map loads only when a guest taps 'Show map'",
+      "promise": "On a meeting's page, the map loads only when a guest taps 'Show map'",
       "where": ["privacy-policy.md", "processors.md"],
+      "status": "planned"
+    },
+    {
+      "id": "map-no-location",
+      "promise": "Google's map in the app never gets the phone's own location (GPS or location settings): 'My location' is off and the app has no location permission. Google can still estimate a rough area from the network address, as any internet service can",
+      "where": ["privacy-policy.md"],
       "status": "planned"
     },
     {

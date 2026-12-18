@@ -2,8 +2,8 @@
 // orange, left to right, as in the owner's screenshot). secondary: grey. quiet: words only, in the
 // links' deeper pink. danger: deletes something. Each darkens while pressed, shows a spinner while its
 // action runs, and can't be pressed twice while busy. Large: taller, rounder and with bigger words,
-// on the main screen and New meeting (the owner's pick "A Soft and rounded"), with an arrow after
-// the words when it leads on to another screen.
+// on New meeting (the owner's pick "A Soft and rounded"). Square: no rounded corners, the main
+// screen's "Create meeting" (the owner's ask of 18 December).
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
 import { accentFill, controlHeight, controlHeightLarge, useTheme } from './theme';
@@ -16,8 +16,8 @@ type Props = {
   disabled?: boolean;
   accessibilityHint?: string;
   size?: 'regular' | 'large';
-  /** An arrow after the words ("Start writing →"), hidden from screen readers. */
-  arrow?: boolean;
+  /** No rounded corners. */
+  square?: boolean;
 };
 
 export function Button({
@@ -28,7 +28,7 @@ export function Button({
   disabled = false,
   accessibilityHint,
   size = 'regular',
-  arrow = false,
+  square = false,
 }: Props) {
   const { color, radius, type, space } = useTheme();
   const inactive = disabled || busy;
@@ -55,7 +55,7 @@ export function Button({
         styles.base,
         {
           minHeight: large ? controlHeightLarge : controlHeight,
-          borderRadius: large ? radius.lg : radius.md,
+          borderRadius: square ? 0 : large ? radius.lg : radius.md,
           paddingHorizontal: space.md,
           backgroundColor: pressed ? look.down : look.rest,
         },
@@ -68,14 +68,7 @@ export function Button({
       {busy ? (
         <ActivityIndicator color={look.ink} accessibilityLabel="Working" />
       ) : (
-        <Text style={words}>
-          {label}
-          {arrow ? (
-            <Text accessibilityElementsHidden aria-hidden>
-              {'  →'}
-            </Text>
-          ) : null}
-        </Text>
+        <Text style={words}>{label}</Text>
       )}
     </Pressable>
   );

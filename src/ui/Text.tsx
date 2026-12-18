@@ -11,8 +11,8 @@ const TITLE_MAX_SCALE = 1.3;
 /**
  * The screen's title: one per screen, read first by screen readers, big and in the titles' own font
  * (screenTitle). It grows with the phone's text size up to 1.3 times (44): bigger, one long word
- * ("community") no longer fits a 320-wide phone and breaks in the middle. Display: the big words of
- * the main screen and New meeting (the owner's pick "A Soft and rounded").
+ * ("community") no longer fits a 320-wide phone and breaks in the middle. Display: New meeting's
+ * big title (the owner's pick "A Soft and rounded").
  */
 export function Title({ style, center, display, ...props }: Props & { display?: boolean }) {
   const { type, color } = useTheme();
@@ -27,27 +27,6 @@ export function Title({ style, center, display, ...props }: Props & { display?: 
         center && { textAlign: 'center' },
         style,
       ]}
-      {...props}
-    />
-  );
-}
-
-/**
- * The main screen's greeting, big and bold: "Good evening," and on the next line the person's name.
- * The screen's title: its one heading of level 1 (the date and the initial come before it).
- */
-export function Greeting({ hello, name }: { hello: string; name: string }) {
-  return <Title display>{`${hello},\n${name}`}</Title>;
-}
-
-/** A section's heading on the main screen ("Your plans"). */
-export function SectionTitle({ style, ...props }: TextProps) {
-  const { type, color } = useTheme();
-  return (
-    <NativeText
-      role="heading"
-      aria-level={2}
-      style={[type.title, { color: color.text }, style]}
       {...props}
     />
   );
