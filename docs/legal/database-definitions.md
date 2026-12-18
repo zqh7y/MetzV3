@@ -55,6 +55,12 @@ sees the page; the page closes a day after the meeting and is deleted 30 days af
 | [[EMAIL_SERVICE]] | Sign-up and password emails | To choose before phase 2 | [[EMAIL_SERVICE_REGION]] |
 | Google (Gmail) | Receives emails sent to the contact address | None: a consumer account. Move to a business mailbox with an agreement before launch | Google's data centres |
 
+Google LLC, for organisers who choose "Sign in with Google", is not a processor: it confirms who they
+are under its own terms, as a separate controller, and sends Metz their email, whether it is verified
+and their Google account's number (the database keeps nothing else it sends; Supabase's own Auth
+logs, outside the database, keep the name Google sends for as long as they keep logs). It is in
+[`processors.md`](processors.md) with the companies that receive data.
+
 Regulation 15 requires a written agreement with every processor that has access to the data, an
 assessment of its risks before using it, and checking on it. The full list is in [`processors.md`](processors.md).
 Whether Israel's regulations on transferring data abroad need anything beyond each company's agreement
@@ -81,6 +87,8 @@ Check the level at every review, and before adding anyone's access.
 - Row level security on every table; nothing is accessible by default; database tests prove it
 - The app holds only the public (publishable) key; secret keys live only in Supabase
 - The login session is encrypted on the phone (AES-256-GCM, key in the Keystore or Keychain)
+- The database keeps no network address or type of device for sign-ins: triggers blank them in the
+  login service's sessions and its copy of the sign-in records
 - Two-factor sign-in on the Supabase and GitHub accounts ([[CONFIRM_2FA_ENABLED]])
 - Incidents are handled and recorded as in [`security-and-incidents.md`](security-and-incidents.md)
 

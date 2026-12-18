@@ -7,9 +7,9 @@ import type { Account, AccountApi } from './api';
 
 /**
  * How the person proved who they are for this session: the methods in the access token's "amr" claim
- * ("password", "otp" for an emailed code). Read without checking the token's signature, which the
- * server checks on every request: this only ever decides to forget a session, never to trust one.
- * A token it can't read has no methods.
+ * ("password", "oauth" for Google, "otp" for an emailed code). Read without checking the token's
+ * signature, which the server checks on every request: this only decides whether the phone counts
+ * the session as signed in, never what the server lets it do. A token it can't read has no methods.
  */
 export function signInMethods(session: Pick<Session, 'access_token'>): string[] {
   try {
@@ -26,12 +26,26 @@ export function signInMethods(session: Pick<Session, 'access_token'>): string[] 
   }
 }
 
-// A session from an emailed code alone doesn't count as signed in: the sign-up and password reset
-// steps replace it with a password session at once (setPassword in api.ts), because whoever held it
-// could change the password without the current one.
-const isPasswordSession = (session: Session) => signInMethods(session).includes('password');
+// Signed in means a session from the password or from Google ("oauth"). A session from an emailed
+// code alone doesn't count: the sign-up and password reset steps replace it with a password session
+// at once (setPassword in api.ts), because whoever held it could change the password without the
+// current one.
+const isSignedInSession = (session: Session) =>
+  signInMethods(session).some((method) => method === 'password' || method === 'oauth');
 
 type Who = { userId: string; email: string };
+
+/**
+ * The ways this account can sign in, from the session's identities: "email" (made with an email and a
+ * password) and "google". Only decides which confirmation the account screen offers before deleting;
+ * the database decides what it accepts.
+ */
+export type SignInWays = { password: boolean; google: boolean };
+
+export function signInWaysOf(user: { identities?: { provider: string }[] }): SignInWays {
+  const providers = (user.identities ?? []).map((identity) => identity.provider);
+  return { password: providers.includes('email'), google: providers.includes('google') };
+}
 
 export type AccountState =
   /** Not known yet: the session is still being read from the phone. */
@@ -39,7 +53,7 @@ export type AccountState =
   | { status: 'signed-out' }
   /** Signed in with a confirmed email, but step 2 of signing up (age, terms, name) isn't done. */
   | ({ status: 'needs-account' } & Who)
-  | ({ status: 'ready'; account: Account } & Who)
+  | ({ status: 'ready'; account: Account; signsInWith: SignInWays } & Who)
   /** Signed in, but the account couldn't be loaded (no connection). The screen offers to retry. */
   | ({ status: 'unavailable' } & Who);
 
@@ -54,7 +68,7 @@ export function watchAccount(
 
   async function load(current: Session | null) {
     const mine = ++latest;
-    if (!current || !isPasswordSession(current)) {
+    if (!current || !isSignedInSession(current)) {
       onChange({ status: 'signed-out' });
       return;
     }
@@ -69,7 +83,12 @@ export function watchAccount(
           : { status: 'unavailable', ...who },
       );
     } else if (result.value) {
-      onChange({ status: 'ready', account: result.value, ...who });
+      onChange({
+        status: 'ready',
+        account: result.value,
+        signsInWith: signInWaysOf(current.user),
+        ...who,
+      });
     } else {
       onChange({ status: 'needs-account', ...who });
     }
@@ -85,7 +104,7 @@ export function watchAccount(
       if (stopped) return;
       // A code session found when the app starts was left by a sign-up or reset that never finished
       // (the app closed in the middle): forget it, on this phone and on the server.
-      if (event === 'INITIAL_SESSION' && next && !isPasswordSession(next)) {
+      if (event === 'INITIAL_SESSION' && next && !isSignedInSession(next)) {
         client.auth.signOut({ scope: 'local' }).catch(() => undefined);
       }
       void load(next);

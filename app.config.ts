@@ -8,6 +8,10 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 const KEY_VARIABLE = 'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY';
+// Google sign-in's web client ID: public by design (it is in every token Google makes for Metz).
+// Its client secret (GOCSPX-...) is not, and Metz doesn't need it at all.
+const GOOGLE_CLIENT_ID_VARIABLE = 'EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID';
+const GOOGLE_CLIENT_ID = /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/;
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const name = findUnsafePublicVariable(process.env);
@@ -16,7 +20,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       name === KEY_VARIABLE
         ? `${KEY_VARIABLE} must be exactly the Supabase publishable key (sb_publishable_..., or the ` +
             `legacy anon key), with nothing around it. Secret keys never go in EXPO_PUBLIC_* variables.`
-        : `${name} holds a secret Supabase key. Secret keys never go in EXPO_PUBLIC_* variables: ` +
+        : name === GOOGLE_CLIENT_ID_VARIABLE
+          ? `${GOOGLE_CLIENT_ID_VARIABLE} must be exactly Google's web client ID ` +
+            `(...apps.googleusercontent.com), with nothing around it.`
+          : `${name} holds a secret key. Secret keys never go in EXPO_PUBLIC_* variables: ` +
             `they belong in Edge Function secrets.`,
     );
   }
@@ -25,13 +32,18 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 
 /**
  * The first EXPO_PUBLIC_* variable that is unsafe to build with, or null: the key variable unless it
- * is exactly a publishable key, any other variable if a secret key appears anywhere in it.
+ * is exactly a publishable key, the Google client ID variable unless it is exactly a client ID, any
+ * other variable if a secret Supabase key or a Google client secret appears anywhere in it.
  */
 export function findUnsafePublicVariable(env: Record<string, string | undefined>): string | null {
   for (const [name, value] of Object.entries(env)) {
     if (!name.startsWith('EXPO_PUBLIC_') || !value) continue;
     const unsafe =
-      name === KEY_VARIABLE ? !isPublishableSupabaseKey(value) : containsSecretSupabaseKey(value);
+      name === KEY_VARIABLE
+        ? !isPublishableSupabaseKey(value)
+        : name === GOOGLE_CLIENT_ID_VARIABLE
+          ? !GOOGLE_CLIENT_ID.test(value)
+          : containsSecretSupabaseKey(value) || /GOCSPX-/i.test(value);
     if (unsafe) return name;
   }
   return null;

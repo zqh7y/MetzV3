@@ -4,6 +4,7 @@ import type { Result } from '../../../src/features/account/api';
 import {
   type AccountState,
   signInMethods,
+  signInWaysOf,
   watchAccount,
 } from '../../../src/features/account/account-watcher';
 
@@ -74,7 +75,13 @@ test('a session with an account: ready; without one: needs-account', async () =>
   await emit('INITIAL_SESSION', sessionOf('a'));
   await emit('SIGNED_IN', sessionOf('b'));
   expect(states).toEqual([
-    { status: 'ready', account, userId: 'a', email: 'a@example.test' },
+    {
+      status: 'ready',
+      account,
+      signsInWith: { password: false, google: false },
+      userId: 'a',
+      email: 'a@example.test',
+    },
     { status: 'needs-account', userId: 'b', email: 'b@example.test' },
   ]);
 });
@@ -157,6 +164,44 @@ test('other events for the same person load again, and so does a token for someo
   expect(loadAccount).toHaveBeenCalledTimes(3);
 });
 
+describe('a session from Google ("oauth")', () => {
+  test('is signed in, and loads the account', async () => {
+    const { states, emit, loadAccount } = setup([{ ok: true, value: null }]);
+    await emit('SIGNED_IN', sessionOf('g', ['oauth']));
+    expect(loadAccount).toHaveBeenCalledWith('g');
+    expect(states).toEqual([{ status: 'needs-account', userId: 'g', email: 'g@example.test' }]);
+  });
+
+  test('only a password or Google sign-in counts: no other way the login service can name', async () => {
+    const others = [
+      'otp',
+      'recovery',
+      'magiclink',
+      'email/signup',
+      'invite',
+      'anonymous',
+      'totp',
+      'sso/saml',
+      'web3',
+      'passkey',
+      'token_refresh',
+      'oauth_provider/authorization_code',
+      '',
+    ];
+    const { states, emit, loadAccount } = setup([]);
+    for (const method of others) await emit('SIGNED_IN', sessionOf('a', [method]));
+    expect(states).toEqual(others.map(() => ({ status: 'signed-out' })));
+    expect(loadAccount).not.toHaveBeenCalled();
+  });
+
+  test('found when the app starts, is kept', async () => {
+    const { states, emit, signOut } = setup([{ ok: true, value: account }]);
+    await emit('INITIAL_SESSION', sessionOf('g', ['oauth']));
+    expect(signOut).not.toHaveBeenCalled();
+    expect(states.map((s) => s.status)).toEqual(['ready']);
+  });
+});
+
 describe('a session from an emailed code alone', () => {
   test('is not signed in, and loads nothing', async () => {
     const { states, emit, loadAccount, signOut } = setup([]);
@@ -220,5 +265,41 @@ describe('signInMethods', () => {
       expect(signInMethods({ access_token })).toEqual([]);
     }
     expect(signInMethods({ access_token: tokenWith({ amr: [{ method: 7 }, null] }) })).toEqual([]);
+  });
+});
+
+describe('the ways an account signs in, for the delete confirmation', () => {
+  const identity = (provider: string) => ({ provider, id: provider, user_id: 'a' });
+
+  test('read from the session’s identities', () => {
+    expect(signInWaysOf({ identities: [identity('email')] })).toEqual({
+      password: true,
+      google: false,
+    });
+    expect(signInWaysOf({ identities: [identity('google')] })).toEqual({
+      password: false,
+      google: true,
+    });
+    expect(signInWaysOf({ identities: [identity('email'), identity('google')] })).toEqual({
+      password: true,
+      google: true,
+    });
+  });
+
+  test('nothing else counts: no identities, a phone, or another provider', () => {
+    for (const identities of [undefined, [], [identity('phone')], [identity('github')]]) {
+      expect(signInWaysOf({ identities } as never)).toEqual({ password: false, google: false });
+    }
+  });
+
+  test('the ready state carries them', async () => {
+    const { states, emit } = setup([{ ok: true, value: account }]);
+    await emit('SIGNED_IN', {
+      ...sessionOf('g', ['oauth']),
+      user: { id: 'g', email: 'g@example.test', identities: [identity('google')] },
+    });
+    expect(states).toEqual([
+      expect.objectContaining({ status: 'ready', signsInWith: { password: false, google: true } }),
+    ]);
   });
 });

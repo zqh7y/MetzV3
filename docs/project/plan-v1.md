@@ -129,8 +129,8 @@ involved, and a push. The owner says go for each.
    id and when they signed up until it runs; the request itself can't read the whole log in time); a
    row of what the service did to them with the secret key loses their email the following night. The
    age is the person's own statement, as in every app: nothing stops someone from signing up again
-   with another date, so the app will remember a refusal on the phone (with the screens, not built
-   yet).
+   with another date, so the app remembers a refusal on the phone, and the first screen then hides
+   the ways to sign up.
 
 A sign-up that never reaches step 2 can do nothing in Metz, and is deleted after a day (a nightly job).
 If the app closes between the steps, signing in again asks for step 2. A session from an emailed code
@@ -143,8 +143,49 @@ the code's session, as at sign-up; setting it ends the account's sessions everyw
 tells the person their password was set. "Log out" ends every session of the account; without a
 connection, it still logs out on the phone.
 
-**Deleting the account**, in the app: the person types their password again. The database deletes only
-within 5 minutes of a password sign-in, and only from a session that still exists. Deleting removes the
+**Signing in with Google** (asked for by the owner; `supabase/migrations/20261217222600_google_sign_in.sql`,
+56 tests), Android only for now (iOS isn't set up): Google's own button and sheet in the app; the ID
+token goes to Supabase with a fresh random nonce. A new Google sign-in then goes through step 2 above, like an email sign-up. Triggers keep only
+the email, whether it is verified and the Google account's number, in the identity and the user's data,
+also when the person writes their own, and the name in the login service's copy of the sign-in
+records (Supabase's own Auth logs, outside the database, keep it). The app refreshes the first session
+at once, so the phone keeps no name or picture either; if that fails, it drops the session and Google's
+copy. An account made with Google can't be given a password, so a stolen Google session can't add a way
+in that outlives it. Supabase Auth adds a Google sign-in to an existing account with the same email,
+silently and for good, when Google says the email is verified, and lets any session add a Google
+account of its choice ("link_identity" on the ID-token sign-in, even with manual linking off). A
+trigger (`check_added_sign_in_method`) allows nothing to be added to an account whose email is
+confirmed but a Google account with that same email, verified, that Google runs (Gmail, or a Google
+Workspace organisation, whose token carries "hd"); it refuses the rest (the app says to log in with
+the password), including the email sign-in an email change would add to an account made with Google.
+While nobody has confirmed the email, Supabase Auth's own rule applies: unconfirmed sign-in methods
+are removed when a confirmed one is added. When a session adds one itself, Supabase Auth emails the
+person (`identity_linked`). At log out and deletion on the phone,
+when a Google sign-in fails, and when an under-16 is refused, the app asks Google to forget Metz's
+access and clears Google's copy on the phone, by the Google account's number. While the phone remembers
+a refusal, the app offers no Google sign-in, and if one still reaches "finish signing up", it sends the
+refusal to the database at once (`refuseSignUp`). Deleting refreshes the session first, so the database
+sees the sign-in that just happened. Two limits are written down: the trigger's list of keys has no
+phone, and a provider turned on later would count as "oauth" for deleting (only Google is on).
+An emailed code for an account made with Google signs nothing in: the app tells the person to use
+Google. None of this is on the web.
+
+**No network addresses in the database** (`20261217231700_no_addresses_in_login_records.sql`, 10
+tests): the login service writes each session's network address and device type into `auth.sessions`
+(updated at every refresh, and kept until the person logs out on that phone, logs out everywhere or
+deletes the account), and the address of some actions into its audit log. It never reads them back.
+Two triggers blank them before each row is saved; Supabase's own Auth logs still record each request's
+address for the incident plan. Tried against the real login server: a sign-in and a refresh work, and
+save neither.
+
+**Deleting the account**, in the app: the person types their password again, or for an account made
+with Google, signs in with the same Google account again. The database deletes only from a session
+that still exists, and only within 5 minutes of signing in the way the account was made: with the
+password for an account made with an email (even one that also signs in with Google), with Google for
+an account made with Google (its only sign-in method). So if the triggers that stop a stolen session
+adding a password or its own Google account ever stopped running (a hosted project that refuses them,
+or a login service that adds sign-in methods another way), what it added still couldn't delete the
+account. Deleting removes the
 login, the account and everything that belongs to it at once. The login service's audit log keeps the
 email: the nightly job (03:47 UTC) deletes the rows of what the person did, and makes the rows of what
 the service did to them with the secret key lose the email, in two passes over the log (doing it in
@@ -177,7 +218,8 @@ doesn't expose.
 | Someone who started a sign-up or a reset with another person's email | Talk them into reading out the code | Every code email says, before the code, never to share it and that Metz never asks for it. Someone who reads it out anyway loses the account |
 | Someone guessing codes | Take over an account with a password-reset code | 8-digit codes, valid 10 minutes. Supabase Auth doesn't lock a code after wrong guesses; it limits each IP address to 30 checks per 5 minutes. Someone with thousands of addresses could still guess, slowly, and the owner would get a reset email for every code. **Those limits were never exercised locally** (the local Auth server doesn't apply them); before launch, check on the hosted project that the 31st check from one client is refused, whatever address it claims: [risk assessment](../legal/risk-assessment.md) |
 | Someone guessing emails | Find out whether an email has an account | The app shows the same thing either way. **Supabase Auth's own answers don't**: their details differ, so someone calling it directly can find out; and anyone with an account can ask the "change email" endpoint about any address, which no captcha or limit covers. Known and accepted: [risk assessment](../legal/risk-assessment.md) |
-| Someone who stole a session | Delete the account, change the password, or the email | The phone only keeps password sessions, and changing the password from one needs the current password (Supabase Auth). Deleting needs the password in the last 5 minutes and a live session (database). A session from an emailed code, which can set a new password without the current one, is replaced right after the code, and a leftover one is forgotten when the app starts. Changing the email (not in the app, but Supabase Auth's API allows it) needs a code from both the old and the new address, at most once a minute, and the old address is told. Every password change is emailed |
+| Someone who stole a session | Delete the account, change the password, or the email | The phone only keeps password or Google sessions, and changing the password from one needs the current password (Supabase Auth); an account made with Google can't be given a password at all, and a session can't add its own Google account (database). Deleting needs the password, or Google, in the last 5 minutes and a live session (database). A session from an emailed code, which can set a new password without the current one, is replaced right after the code, and a leftover one is forgotten when the app starts. Changing the email (not in the app, but Supabase Auth's API allows it) needs a code from both the old and the new address, at most once a minute, and the old address is told; an account made with Google can't change it (database). Every password change is emailed |
+| Someone with a Google token, or a Google account with someone else's email | Sign in to a Metz account that isn't theirs | Supabase checks the token's signature, that it was made for Metz's client ID, and the nonce the app sent; a Google account joins an existing Metz account only when it has the account's own email, Google says it is verified and runs the address (Gmail or Google Workspace), otherwise the database refuses it, even from a signed-in session. Supabase still accepts a token without any nonce, a token copied with its nonce works for about an hour, and a Workspace domain's owner controls its accounts: written in the risk assessment |
 | Someone with an ended session | Rename the account in the hour its access token still works | The rename rule requires a live session (database) |
 | Someone faking | The age record, the terms record, another person's account | Only the database writes those columns and timestamps; row level security limits each organiser to their own row |
 | Someone choosing a deceptive name | A name that looks empty, hides characters, or stacks accents over other text | Hidden, blank-looking, default-ignorable and non-characters refused; no combining mark at the start, at most 4 in a row (database and app, checked character by character against each other). Names that imitate Metz or its staff ("Metz Support", also with look-alike letters): reserved in phase 6 |
@@ -188,9 +230,9 @@ dropped: refusing email changes in the database. Supabase Auth sends its emails 
 change, so the emails still went out, and without its once-a-minute limit.
 
 **For phase 6 (moderation)**: deleting an account deletes the copy of its sign-in records in our
-database (the email, what was done and when; network addresses are only in Supabase's own logs while
-multi-factor sign-in, passkeys and linking stay off, since the login service writes them for those)
-within a day, which could lose evidence the police may ask for; keep them for accounts that were
+database (the email, what was done and when; network addresses are only in Supabase's own logs, since
+`20261217231700_no_addresses_in_login_records.sql` blanks them in the database's copy and in the login
+sessions) within a day, which could lose evidence the police may ask for; keep them for accounts that were
 reported, as the law allows (an exception in the nightly clean-up; the 5-minute one only touches
 refused under-16s, who never had an account). Reserve names that imitate Metz or its staff. Staff
 logins have no account row: the nightly job deletes such logins after a day unless they are made an

@@ -1,0 +1,75 @@
+// Every piece of text in Metz goes through one of these, so sizes and colours come from the theme.
+import { Text as NativeText, type TextProps } from 'react-native';
+
+import { useTheme } from './theme';
+
+type Props = TextProps & { muted?: boolean; center?: boolean };
+
+/** The screen's title: one per screen, read first by screen readers. */
+export function Title({ style, center, ...props }: Props) {
+  const { type, color } = useTheme();
+  return (
+    <NativeText
+      role="heading"
+      aria-level={1}
+      style={[type.title, { color: color.text }, center && { textAlign: 'center' }, style]}
+      {...props}
+    />
+  );
+}
+
+/** A heading inside a screen. */
+export function Heading({ style, ...props }: Props) {
+  const { type, color } = useTheme();
+  return (
+    <NativeText
+      role="heading"
+      aria-level={2}
+      style={[type.label, { color: color.text }, style]}
+      {...props}
+    />
+  );
+}
+
+export function Body({ style, muted, center, ...props }: Props) {
+  const { type, color } = useTheme();
+  return (
+    <NativeText
+      style={[
+        type.body,
+        { color: muted ? color.textMuted : color.text },
+        center && { textAlign: 'center' },
+        style,
+      ]}
+      {...props}
+    />
+  );
+}
+
+export function Small({ style, muted = true, center, ...props }: Props) {
+  const { type, color } = useTheme();
+  return (
+    <NativeText
+      style={[
+        type.small,
+        { color: muted ? color.textMuted : color.text },
+        center && { textAlign: 'center' },
+        style,
+      ]}
+      {...props}
+    />
+  );
+}
+
+/** A link inside a sentence: inside Body or Small, it takes their size. */
+export function TextLink({ style, ...props }: TextProps) {
+  const { color } = useTheme();
+  return (
+    <NativeText
+      role="link"
+      suppressHighlighting={false}
+      style={[{ color: color.link, fontWeight: '600' }, style]}
+      {...props}
+    />
+  );
+}

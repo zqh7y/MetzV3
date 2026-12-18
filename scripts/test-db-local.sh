@@ -26,16 +26,26 @@ do $$ begin
   if not exists (select from pg_roles where rolname = 'anon') then create role anon nologin noinherit; end if;
   if not exists (select from pg_roles where rolname = 'authenticated') then create role authenticated nologin noinherit; end if;
   if not exists (select from pg_roles where rolname = 'service_role') then create role service_role nologin noinherit bypassrls; end if;
+  if not exists (select from pg_roles where rolname = 'supabase_auth_admin') then create role supabase_auth_admin nologin noinherit; end if;
 end $$;
 create schema extensions;
 create schema auth;
 create table auth.users (
-  id uuid primary key, email varchar(255), email_confirmed_at timestamptz,
-  created_at timestamptz default now(), raw_user_meta_data jsonb
+  id uuid primary key, email varchar(255), email_confirmed_at timestamptz, phone_confirmed_at timestamptz,
+  created_at timestamptz default now(), encrypted_password varchar(255),
+  raw_app_meta_data jsonb, raw_user_meta_data jsonb
+);
+-- The sign-in methods of each user (email, google), with what the provider said about them.
+create table auth.identities (
+  id uuid primary key default gen_random_uuid(), provider_id text not null,
+  user_id uuid not null references auth.users (id) on delete cascade, identity_data jsonb not null,
+  provider text not null, last_sign_in_at timestamptz, created_at timestamptz, updated_at timestamptz,
+  email text generated always as (lower(identity_data ->> 'email')) stored,
+  unique (provider_id, provider)
 );
 create table auth.sessions (
   id uuid primary key, user_id uuid not null references auth.users (id) on delete cascade,
-  created_at timestamptz default now()
+  created_at timestamptz default now(), refreshed_at timestamp, user_agent text, ip inet
 );
 -- Like the real one: no foreign key to auth.users, so nothing deletes its rows with a user.
 create table auth.audit_log_entries (
@@ -53,6 +63,9 @@ create function auth.role() returns text language sql stable as
   $f$ select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''),
                       (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role')) $f$;
 grant usage on schema public, auth, extensions to anon, authenticated, service_role;
+-- The login service's own role, which owns and writes the auth tables on the real stack.
+grant usage on schema auth to supabase_auth_admin;
+grant all on all tables in schema auth to supabase_auth_admin;
 grant execute on function auth.uid(), auth.role(), auth.jwt() to anon, authenticated, service_role;
 -- pg_cron needs to be loaded when the server starts, so a plain Postgres rarely has it working. A
 -- stand-in that records scheduled jobs in cron.job, as the real one does; the migrations' `create

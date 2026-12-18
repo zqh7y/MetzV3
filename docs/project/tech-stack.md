@@ -32,6 +32,22 @@ can't fall behind.
 | **expo-secure-store** | Keeps the encryption key in the Keychain (iOS) or Keystore (Android) | The safest place on a phone for a key. Meant for small values, so it holds the key, not the session | Storing the session in plain text (Supabase's simplest example) |
 | **expo-sqlite** | Holds the encrypted session | Expo's own storage, what Expo's Supabase guide uses | AsyncStorage (one more package, same job) |
 
+## On the phone: the screens and signing in
+
+| Tech | What it does | Why this one | Instead of |
+|---|---|---|---|
+| **Inter** (a font, not a package: three files in `assets/fonts/`) | The app's typeface, in three weights | Made for screens and very readable at small sizes; free under the SIL Open Font License 1.1, which allows bundling it in an app (the licence is in `assets/fonts/OFL.txt` and must be shown on the open-source licences screen). **It has no Hebrew letters**: Hebrew text shows in the phone's own Hebrew font, the owner's choice of 18 December | The phone's own font (different on every phone), Google Sans (not licensed for other apps), Heebo, Rubik or Assistant (they have Hebrew too; the owner compared Heebo and kept Inter) |
+| **expo-font** | Loads Inter before the first screen shows, as one family with three weights | Expo's own; SDK 58 loads several weights under one name, so screens just set the weight | Embedding the files with the config plugin only (works on phones but not on the web preview) |
+| **expo-image** | Draws the standard coloured Google "G" from an SVG file | Expo's own, and it draws SVG on Android, iOS and the web, so no SVG package is added | `react-native-svg` (one more package), a PNG (blurry at some sizes) |
+| **React Native Reanimated** (came with the Expo template; unused since the screens were removed on 18 December) | Motion for the screens to come | Runs the motion on the phone's UI thread, so it stays smooth while the app is busy. Expo's default animation library | React Native's built-in `Animated` (less smooth for touch-driven motion), Moti (one more package on top of Reanimated) |
+| **react-native-nitro-google-signin** | "Continue with Google": Google's own sign-in sheet inside the app (Android's Credential Manager). Gives the app a token signed by Google, which Supabase checks | Uses Android's current sign-in system and lets us put a nonce (a one-time random value) in Google's token, which Supabase checks, so a copied token is useless without that value (a token copied together with it works until it expires, about an hour; Supabase also accepts a token made without any nonce). MIT licence, about a million downloads a month, no install scripts. Its native code sees every Google token and it has one maintainer, so it is pinned to exactly 2.3.1: read the changes before each update | `@react-native-google-signin/google-signin` (its free version uses Google's older Android sign-in API, which Google has deprecated), signing in through a browser tab (`expo-auth-session` or Supabase's redirect: leaves the app, more steps) |
+| **react-native-nitro-modules** | The bridge the Google sign-in package is built on | Required by it. MIT licence. Pinned to exactly 0.37.2, with the package above | Nothing: it comes with the package above |
+
+The Google sign-in package's own table of supported versions stops at React Native 0.87, and Metz is
+on 0.88: it is checked in a real Android build before release. Its Expo config plugin is for iOS only
+(it needs an iOS setting Metz doesn't have yet), so it isn't in `app.json`; on Android it adds no
+permission.
+
 ## Building, testing, shipping
 
 | Tech | What it does | Why this one | Instead of |
@@ -85,18 +101,20 @@ nothing uses it yet; before launch, anything still unused is removed.
 | `react-native-screens` | Native screen containers (needed by Expo Router) |
 | `react-native-safe-area-context` | Keeps content away from the notch and edges (needed by Expo Router) |
 | `react-native-gesture-handler` | Swipes and drags. Template |
-| `react-native-reanimated` | Smooth animations. Template |
-| `react-native-worklets` | Runs animation code off the main thread (needed by Reanimated). Template |
+| `react-native-reanimated` | Motion for the screens to come (unused for now) |
+| `react-native-worklets` | Runs animation code off the main thread (needed by Reanimated) |
 | `@supabase/supabase-js` | Talks to Supabase |
 | `expo-crypto` | Encrypts the login session |
 | `expo-secure-store` | Keeps the encryption key in the Keychain or Keystore |
 | `expo-sqlite` | Holds the encrypted session |
+| `react-native-nitro-google-signin` | "Continue with Google" |
+| `react-native-nitro-modules` | Needed by the Google sign-in package |
 | `expo-dev-client` | Development builds with debugging tools |
 | `expo-splash-screen` | The screen shown while the app starts |
 | `expo-status-bar` | Controls the phone's status bar. Template |
 | `expo-system-ui` | Makes light and dark mode work on Android (`userInterfaceStyle` in `app.json`) |
-| `expo-font` | Loads custom fonts. Template |
-| `expo-image` | Fast image display (for profile pictures later). Template |
+| `expo-font` | Loads the Inter font |
+| `expo-image` | Draws the Google "G" (an SVG) |
 | `expo-symbols` | iOS system icons. Template |
 | `expo-glass-effect` | iOS glass-style backgrounds. Template |
 | `@expo/ui` | Native SwiftUI and Jetpack Compose components. Template |

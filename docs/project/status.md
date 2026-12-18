@@ -1,18 +1,22 @@
 # Where Metz stands
 
-**Last updated: 2026-12-17.** Update this page at the end of every piece of work: what changed, what's
+**Last updated: 2026-12-18.** Update this page at the end of every piece of work: what changed, what's
 next, what's still unverified.
 
 ## In one line
 
 The foundation is built and checked, and the V3 concept is in: one sentence in, one link out
 ([overview.md](overview.md)). Phase 1 of the first-version plan ([plan-v1.md](plan-v1.md)) is done: the
-legal drafts describe V3. Phase 2 (accounts) is in progress: the database part and the app's account
-logic are built and tested on the local Supabase; the screens are next. No users, not on Google Play.
+legal drafts describe V3. Phase 2 (accounts) is in progress: the database part, the app's account
+logic and Google sign-in's logic are built and tested on the local Supabase (Google sign-in against a
+stand-in for Google, never real Google). **The account screens are rebuilt** in the style the owner
+asked for on 18 December (modelled on his screenshots of TikTok's sign-up, smaller and squarer, Inter
+font, one violet), reviewed, and committed and pushed with Google sign-in. The next screen the owner
+asked for is **the main screen**. No users, not on Google Play.
 
 ## Done
 
-- **App skeleton**: Expo SDK 58, TypeScript (strict), Expo Router, one placeholder screen.
+- **App skeleton**: Expo SDK 58, TypeScript (strict), Expo Router.
 - **Login session encrypted on the phone**: AES-256-GCM, key in the Keychain or Keystore. 24 unit tests,
   and an independent reviewer model-checked the design (73,854 cases, no wrong value, no lost session).
 - **Database deny by default**: nothing is reachable until a migration grants it with its row level
@@ -41,7 +45,7 @@ logic are built and tested on the local Supabase; the screens are next. No users
   within 5 minutes of a password sign-in; unfinished sign-ups, and the login service's audit log rows
   about deleted people, deleted or cleared of the email nightly by pg_cron. Code-only emails, and
   emails when the password is set or the email changes; every code email says never to share the
-  code. 121 database tests. How it works:
+  code. 122 database tests. How it works:
   [plan-v1.md, Phase 2](plan-v1.md#phase-2-accounts).
 - **The app's account logic** (`src/features/account/`): the sign-up rules (the same as the
   database's, and tests check every Unicode character against both), the calls to Supabase (a code
@@ -50,6 +54,53 @@ logic are built and tested on the local Supabase; the screens are next. No users
   sessions), and a watcher that follows the session and the account (a code session alone never counts
   as signed in). 90 tests. Every flow (sign-up, an existing account signing up again, reset, rename,
   log out everywhere, delete) tried against the local Supabase Auth server.
+- **The account screens, rebuilt** (18 December, after the owner removed the first ones):
+  - **Flow**: sign up is the first screen (email, or "Continue with Google" on Android; "Already have
+    an account? Log in" in a grey band at the bottom), then birthday (under 16 stops here with "Not
+    yet", remembered on the phone, before anything is sent), password, name and the terms checkbox,
+    then the emailed 8-digit code, and the account is made. Log in with "Forgot password?" (email,
+    code, new password). "Finish signing up" for a confirmed email with no account yet (also after
+    Google). The account screen: the email under the title, rename, the legal pages as one grey
+    list, log out, delete (asks for the password, or Google for an account made with Google). What the steps were told (password, name, date of
+    birth, the ticked terms) waits in memory and counts only straight after that sign-up's code:
+    logging in, Google, logging out or leaving the code step forget it; after "Not yet" every step
+    goes back to the start. Routes: `src/app/(auth)/` (signed out), `src/app/finish-sign-up.tsx`,
+    `src/app/(app)/account.tsx`, `src/app/legal/[doc].tsx`; Expo Router's protected groups in
+    `src/app/_layout.tsx` decide which exist at each step.
+  - **Style** (decisions of 18 December): white page, grey `#F2F2F2` fields and rows, one violet
+    `#6D3BF5` (the owner's look A) for the main button, links, the checkbox and focus; corners of 8; controls 44 high; Inter font (Hebrew in the phone's own font, the owner's choice);
+    each screen only its title, fields and actions. Shared pieces in `src/ui/` (Screen, Button,
+    RowButton, LinkList, Field, EmailField with domain chips, DateField, CodeField, Checkbox, Message,
+    Band, OrDivider, Loading, Text) and every value in `src/ui/theme.ts`; screens never write a colour or
+    size of their own.
+  - **Checked**: every flow walked in a browser (Playwright, 390x844) against the local Supabase,
+    codes read from its test mailbox: sign-up to the account screen, a wrong password, reset with a
+    weak password and a wrong code, the under-16 stop. Unit tests for the theme (every text at 4.5 to
+    1 or more, marks at 3 to 1), the colour maths, the email endings, the code digits, the resend
+    countdown (matched to Supabase's one email a minute), the sign-up draft's rules, each seen
+    failing once. A separate checker compared every screen with the agreed checklist (all
+    differences fixed or agreed). **Not checked on a
+    real phone or emulator**: only the web build has run.
+  - **Development-only switches** (a browser on the dev server, never a release build or a phone):
+    `?accent=` another candidate colour, `?google=1` shows the Google row the web never has.
+- **Sign in with Google's logic** (asked for by the owner), Android only: Google's own sheet on the
+  phone (from the "Continue with Google" row on the sign-up and log-in screens), the token checked by Supabase with a fresh nonce; the
+  database keeps only the email, whether it is verified and the Google account's number, and drops the
+  name from its copy of the sign-in records (59 database tests); Google is added to an existing account
+  with the same email only for a Gmail or Google Workspace address, otherwise the sign-in is refused,
+  and nothing else can be added to an account once its email is confirmed, even by a signed-in session
+  (an email tells the person when a session adds one); an account made with Google can't be given a
+  password; deleting it asks for Google again, and the database takes a Google sign-in as proof only
+  for an account made with Google (its one sign-in method), the password only for one made with an
+  email, so a sign-in method someone managed to add still couldn't delete it; log out, deletion, a failed Google sign-in and an
+  under-16 refusal clear Google's copy on the phone and Metz's access at Google. Tried against the real
+  login server with a stand-in for Google (also the refused and allowed links, and a stolen session
+  adding its own Google). Not on the web or iOS. How it works: [plan-v1.md, Phase
+  2](plan-v1.md#phase-2-accounts).
+- **No network addresses in the database**: the login service saved each phone's network address and
+  device type in its sessions (kept until a log out) and some addresses in its sign-in records; two
+  triggers now blank them (10 database tests). A sign-in and a refresh through the real login server
+  work and save neither.
 - **Eight independent reviews of phase 2's first part**: a security review (one serious finding, a
   possible account takeover, and four medium ones), a test review that broke the code 97 ways and
   checked the tests catch it (26 more tests added), a second security review of the fixes (the
@@ -70,6 +121,17 @@ logic are built and tested on the local Supabase; the screens are next. No users
   a login with no account yet, which holds nothing in Metz: written down). All fixed, or
   recorded in the [risk assessment](../legal/risk-assessment.md) or under "Known issues" below; every
   new test was seen failing once.
+- **Four more independent security reviews, of Google sign-in, the address triggers and the
+  screens** (18 December): a ninth (two medium findings, Google's name in the sign-in records and
+  Google silently added to an existing account, and four low ones), a tenth of those fixes (a serious
+  hole: a stolen session could add the thief's own Google account and then delete the account; fixed
+  in the database and tried against the real login server), and an eleventh of everything before
+  this commit, which read the login server's own code and found that hole closed, with four low
+  findings: the sign-up's answers outliving the sign-up, the under-16 stop skipped by opening a later
+  step's address, deletion resting on one trigger, and the Google library's version range plus an
+  unused package. All fixed (decisions of 18 December), each new test seen failing once. A twelfth,
+  of those fixes, found them fixed and nothing above low: five small findings, listed under "Known
+  issues" to fix next, and the account deletion page, corrected.
 - **Release check**: `npm run release:check` lists everything that blocks a release, including every
   protection the legal documents promise (the inventory's `protections`) until it is built.
 - **Android permissions trimmed**: storage and "draw over other apps" blocked; the generated manifest asks
@@ -81,36 +143,42 @@ logic are built and tested on the local Supabase; the screens are next. No users
 
 ## In progress
 
-- Phase 2: the account screens (sign up, the email code, log in, forgotten password, finish signing up,
-  account with log out and delete), in the layout the owner agreed, and Google sign-in, which the owner
-  asked for.
+- **Next, asked for by the owner on 18 December: the main screen**, the first screen after logging
+  in: minimal, only what it needs, in the same style. Its contents are to be agreed with the owner
+  before it is built (the plan's phase 3, writing a meeting in one sentence, needs his go and an
+  Anthropic key; the account screen must stay reachable from it).
 
 ## Waiting on the owner
 
-1. **The email service** (Brevo recommended), set up with the domain before real sign-ups. Then copy
+1. **Google sign-in setup**, before it can work in a build: a Google Cloud project, the OAuth consent
+   screen, a web client ID (put in `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and in the hosted Supabase's
+   Google provider) and Android client IDs with the SHA-1 of the debug and Play signing keys. Steps in
+   [google-play-launch.md](../google-play-launch.md).
+2. **The email service** (Brevo recommended), set up with the domain before real sign-ups. Then copy
    the Auth settings of `supabase/config.jsonc` to the hosted project (see below).
-2. **A captcha** before real sign-ups: hCaptcha or Cloudflare Turnstile, the two Supabase Auth supports.
+3. **A captcha** before real sign-ups: hCaptcha or Cloudflare Turnstile, the two Supabase Auth supports.
    Both are companies that would see sign-up visitors' devices and network addresses, so the privacy
    policy and the Data safety answers change with it.
-3. **How long to keep the copy of sign-in records in our database** (the login service's audit log:
+4. **How long to keep the copy of sign-in records in our database** (the login service's audit log:
    when each person signed up, logged in or changed their password, with their email). Today: until the
    night after the account is deleted, so the log grows as long as people use the app (two rows an hour
    of use). A daily job could delete the older ones: 30 days is a common choice, and the privacy policy
    would say so. (`[[SIGN_IN_RECORD_RETENTION]]` is something else: how long Supabase's own logs keep
    them, which depends on the plan.)
-4. **Decisions for later phases** (the AI model, the map service, the Supabase region, the app's
+5. **Decisions for later phases** (the AI model, the map service, the Supabase region, the app's
    category on Google Play): listed in [decisions.md](decisions.md).
-5. **The domain**, needed for the meeting links (phase 4), after the trademark search.
-6. **The Android package name**, before the first build.
-7. **GitHub security settings**: private vulnerability reporting, Dependabot alerts and security updates
+6. **The domain**, needed for the meeting links (phase 4), after the trademark search.
+7. **The Android package name**, before the first build.
+8. **GitHub security settings**: private vulnerability reporting, Dependabot alerts and security updates
    (Settings, then Security).
-8. **A lawyer's review** of the legal documents before launch.
-9. **Business steps** in [`docs/legal/business-checklist.md`](../legal/business-checklist.md): trademark
+9. **A lawyer's review** of the legal documents before launch.
+10. **Business steps** in [`docs/legal/business-checklist.md`](../legal/business-checklist.md): trademark
     search for "Metz", accountant, domain and professional email, two-factor sign-in on every account.
 
 ## Next
 
-1. Phase 2: the account screens, then the in-app deletion steps in `docs/legal/account-deletion.md`.
+1. The main screen (its contents agreed with the owner first), then the in-app deletion steps in
+   `docs/legal/account-deletion.md` once the main screen shows the way to the account screen.
 2. Phase 3 (create a meeting from one sentence), then the rest, phase by phase, as
    [plan-v1.md](plan-v1.md) lists.
 3. Phase 6 (moderation) decides what "block" means in Metz, where nobody can message anybody.
@@ -134,15 +202,34 @@ logic are built and tested on the local Supabase; the screens are next. No users
     plan-v1.md's safety review against the hosted project before launch, and after Supabase updates
     its login server;
   - anonymous sign-ins off, manual linking off, multi-factor sign-in (app codes, phone, WebAuthn) and
-    passkeys off (the login service writes network addresses into the database's sign-in records for
-    them, and hosted projects turn app codes on by default), the captcha once chosen;
+    passkeys off (the login service writes network addresses into a table of its own for them, which
+    no trigger blanks, and hosted projects turn app codes on by default), the captcha once chosen;
   - the email templates in `supabase/templates/` (sign-up, password reset, sign-in code, email change)
-    and the two notices (password set, email changed);
+    and the three notices (password set, email changed, a sign-in method added);
   - whether the hosted Auth writes its audit log to the database (the deletion code handles both);
   - that the clean-up jobs work there: they delete and change rows in Supabase Auth's own tables,
     which worked locally. After the first deploy, sign up a test account under 16 and one that is
     deleted, then check `cron.job_run_details` and that no row of the audit log keeps their email;
   - the email Supabase sends for "confirm it's you" (reauthentication), which Metz now sets too;
+- **Sign in with Google with real Google**, and on a real phone: the button, Google's sheet, the
+  nonce Google puts in its token, the "hd" a Workspace token carries (the linking rule relies on it),
+  and Google forgetting Metz's access at log out. Only tried against the real login server with a
+  stand-in issuer, and the app logic with fakes. No Android build has run
+  the Google library (its tested versions stop at React Native 0.87; Metz uses 0.88).
+- **The hosted project accepts triggers on its login tables** (`auth.identities`, `auth.users`,
+  `auth.audit_log_entries`, `auth.sessions`), which keep Google's name and picture and network
+  addresses out: they worked on the local stack. After the first deploy, sign in with Google once and
+  check that `identity_data` and `raw_user_meta_data` hold only the kept keys, that no audit log row
+  has `actor_name` or an `ip_address`, and that `auth.sessions` has no `ip` or `user_agent`. Check
+  again after Supabase updates its login server: the triggers rely on how v2.199 writes these tables
+  (also the refusal of a first password, and of a Google link). First of all, check that all seven
+  are there: `select tgrelid::regclass, tgname from pg_trigger where not tgisinternal and tgrelid in
+  ('auth.identities'::regclass, 'auth.users'::regclass, 'auth.audit_log_entries'::regclass,
+  'auth.sessions'::regclass)` (`supabase/tests/database/` names them). Deleting an account doesn't
+  rest on them alone (it takes only the proof matching how the account was made), but the rest does.
+- **Supabase's custom sign-in providers are on by default** in this version of the login server: the
+  local stack has none, and the hosted project must have none either (Authentication, Sign In /
+  Providers).
 - Sign-ups by bots: no captcha yet.
 - Sign-up emails through a real email service (only Supabase's local test mailbox so far).
 - The session encryption on a real phone. Tested in Jest with fakes, and Expo's native code was read,
@@ -159,15 +246,34 @@ logic are built and tested on the local Supabase; the screens are next. No users
 
 ## Known issues to fix
 
+- **The twelfth security review's findings** (18 December, all low), to fix in the next change:
+  1. The sign-up steps keep what an abandoned sign-up typed (email, date of birth, password, name)
+     until someone logs in, and fill it into the next sign-up on the same phone; the password step's
+     "Show" would show the earlier person's password. Fix: never fill in the password, and forget the
+     answers when the first screen shows again.
+  2. On the web, "Finish signing up" could use one person's answers for another who signs in in a
+     second tab while it is open. Fix: use them only if their email matches the session's.
+  3. The confirmed sign-up answers can stay in memory if the session ends without "Log out" (another
+     tab, a failed refresh), or if Back is pressed while the code is being checked. Fix: forget them
+     whenever a session ends, at a password reset, and when the code step has closed.
+  4. An account made with Google that ends up with two Google sign-ins with the same email (a
+     Workspace admin re-creating the person) can't delete itself in the app, only by email.
+  5. The database's backup check for deleting takes any email sign-in as the account's own, also one
+     added later (only possible if the triggers stopped, and the old inbox would still have to confirm
+     the email change). Fix: count only the email sign-in made with the account.
 - The app icon, splash screen and favicon are the Expo template's (Expo's logo). Replace them before any
   build anyone else sees.
 - Some packages came with the Expo template and nothing uses them yet (marked in
-  [tech-stack.md](tech-stack.md)). Remove the ones still unused before launch.
+  [tech-stack.md](tech-stack.md)), and Reanimated is unused since the screens were
+  rebuilt without 3D or motion. Remove the ones still unused before launch.
+- The "Continue with Google" button uses the system font (Inter) where Google's guidelines ask for
+  Google Sans, which other apps may not bundle; check the guidelines again before release.
 - Node 22's support ends in April 2027: move the tools to Node 24 before then.
 - `npm audit` reports 22 moderate issues, none high or critical. All trace back to `glob` and `minimatch`,
   file-matching libraries used by Jest and Expo's build tools, not bundled into the app. Re-run
   `npm audit` after each Expo or Jest update.
-- The app needs an in-app screen listing open-source licences (MIT and Apache require it) before launch.
+- The app needs an in-app screen listing open-source licences (MIT, Apache, and the Inter font's SIL
+  Open Font License require it) before launch.
 - Nothing alerts when a clean-up job fails (unfinished sign-ups, sign-in records): a failed run is only
   a row in `cron.job_run_details`. Add an alert before launch (in the incident plan's to-do list).
 - A registered "METZ" trademark for consumer electronics (class 9) appeared in search results, not

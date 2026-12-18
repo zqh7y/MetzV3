@@ -1,12 +1,16 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { createAccountApi, reasonFor } from '../../../src/features/account/api';
+import { createAccountApi, googleIdIn, reasonFor } from '../../../src/features/account/api';
+import type { Google, GoogleToken } from '../../../src/features/account/google-types';
 import { TERMS_VERSION } from '../../../src/features/account/rules';
 
 // An answer, or an Error the call throws (as the phone's secure storage can).
 type Call = { error: unknown; data?: unknown } | Error;
 
-function fakeClient(answers: Record<string, Call | Call[]> = {}) {
+function fakeClient(
+  answers: Record<string, Call | Call[]> = {},
+  options: Parameters<typeof createAccountApi>[1] = {},
+) {
   const calls: { name: string; args: unknown[] }[] = [];
   const answer = (name: string, ...args: unknown[]) => {
     calls.push({ name, args });
@@ -36,6 +40,9 @@ function fakeClient(answers: Record<string, Call | Call[]> = {}) {
       updateUser: (a: unknown) => answer('updateUser', a),
       signOut: (a?: unknown) => answer('signOut', a),
       getSession: () => answer('getSession'),
+      getUser: () => answer('getUser'),
+      signInWithIdToken: (a: unknown) => answer('signInWithIdToken', a),
+      refreshSession: () => answer('refreshSession'),
     },
     rpc: (...a: unknown[]) => answer('rpc', ...a),
     from: (table: string) => {
@@ -43,7 +50,7 @@ function fakeClient(answers: Record<string, Call | Call[]> = {}) {
       return query;
     },
   };
-  return { api: createAccountApi(client as unknown as SupabaseClient), calls };
+  return { api: createAccountApi(client as unknown as SupabaseClient, options), calls };
 }
 
 const names = (calls: { name: string }[]) => calls.map((c) => c.name);
@@ -346,4 +353,478 @@ test('log out signs out everywhere, once, when the server answers', async () => 
   const { api, calls } = fakeClient();
   expect(await api.signOut()).toEqual({ ok: true, value: undefined });
   expect(calls).toEqual([{ name: 'signOut', args: [undefined] }]);
+});
+
+// ── Google ──────────────────────────────────────────────────────────────────────────────────────
+
+// A Google ID token for a Google account id (its signature is Google's business: Supabase checks it).
+const googleToken = (sub: unknown) =>
+  [{ alg: 'RS256' }, { sub, aud: 'web-client', nonce: 'hashed-nonce' }, 'signature']
+    .map((part) => Buffer.from(JSON.stringify(part)).toString('base64url'))
+    .join('.');
+
+function fakeGoogle(
+  answer: GoogleToken | (() => Promise<GoogleToken>) = { idToken: googleToken('111') },
+) {
+  const google: Google & { sheet: jest.Mock; forget: jest.Mock } = {
+    sheet: jest.fn(typeof answer === 'function' ? answer : () => Promise.resolve(answer)),
+    forget: jest.fn(() => Promise.resolve()),
+  };
+  return google;
+}
+const nonce = () => Promise.resolve({ raw: 'raw-nonce', hashed: 'hashed-nonce' });
+type FakeIdentity = { provider: string; id: string; identity_data?: Record<string, unknown> };
+const googleUser = (
+  id = 'u1',
+  identities: FakeIdentity[] = [{ provider: 'google', id: '111', identity_data: { sub: '111' } }],
+) => ({
+  id,
+  email: 'a@b.co',
+  identities,
+});
+const sessionFor = (user: unknown) => ({ error: null, data: { session: { user } } });
+
+describe('Google sign-in', () => {
+  test('without Google on this phone or build: nothing to tap, nothing sent', async () => {
+    const { api, calls } = fakeClient();
+    expect(api.hasGoogle).toBe(false);
+    expect(await api.signInWithGoogle()).toEqual({ ok: false, error: 'google-unavailable' });
+    expect(calls).toEqual([]);
+  });
+
+  test('the sheet gets the hashed nonce; Supabase gets the token and the raw nonce, then a fresh session', async () => {
+    const google = fakeGoogle();
+    const { api, calls } = fakeClient({}, { google, nonce });
+    expect(api.hasGoogle).toBe(true);
+    expect(await api.signInWithGoogle()).toEqual(done);
+    expect(google.sheet).toHaveBeenCalledWith('hashed-nonce');
+    expect(calls).toEqual([
+      {
+        name: 'signInWithIdToken',
+        args: [{ provider: 'google', token: googleToken('111'), nonce: 'raw-nonce' }],
+      },
+      { name: 'refreshSession', args: [] },
+    ]);
+  });
+
+  test('a new nonce for every sign-in', async () => {
+    let n = 0;
+    const google = fakeGoogle();
+    const { api, calls } = fakeClient(
+      {},
+      { google, nonce: () => Promise.resolve({ raw: `raw-${++n}`, hashed: `hashed-${n}` }) },
+    );
+    await api.signInWithGoogle();
+    await api.signInWithGoogle();
+    expect(google.sheet.mock.calls).toEqual([['hashed-1'], ['hashed-2']]);
+    expect(
+      calls
+        .filter((c) => c.name === 'signInWithIdToken')
+        .map((c) => (c.args[0] as { nonce: string }).nonce),
+    ).toEqual(['raw-1', 'raw-2']);
+  });
+
+  test.each([
+    ['cancelled', 'google-cancelled'],
+    ['unavailable', 'google-unavailable'],
+    ['failed', 'google-failed'],
+  ] as const)('a sheet that ends %s sends nothing to Supabase', async (answer, error) => {
+    const { api, calls } = fakeClient({}, { google: fakeGoogle(answer), nonce });
+    expect(await api.signInWithGoogle()).toEqual({ ok: false, error });
+    expect(calls).toEqual([]);
+  });
+
+  test('a token with no Google account id in it is not sent', async () => {
+    for (const idToken of ['not-a-token', googleToken(''), googleToken(42)]) {
+      const { api, calls } = fakeClient({}, { google: fakeGoogle({ idToken }), nonce });
+      expect(await api.signInWithGoogle()).toEqual({ ok: false, error: 'google-failed' });
+      expect(calls).toEqual([]);
+    }
+  });
+
+  test('no nonce, no sheet', async () => {
+    const google = fakeGoogle();
+    const { api, calls } = fakeClient(
+      {},
+      { google, nonce: () => Promise.reject(new Error('no randomness')) },
+    );
+    expect(await api.signInWithGoogle()).toEqual({ ok: false, error: 'google-failed' });
+    expect(google.sheet).not.toHaveBeenCalled();
+    expect(calls).toEqual([]);
+  });
+
+  test('refused by Supabase: the reason, no refresh, and Google’s copy forgotten', async () => {
+    const google = fakeGoogle();
+    const { api, calls } = fakeClient(
+      { signInWithIdToken: { error: { status: 429 } } },
+      { google, nonce },
+    );
+    expect(await api.signInWithGoogle()).toEqual({ ok: false, error: 'too-many-tries' });
+    expect(names(calls)).toEqual(['signInWithIdToken']);
+    expect(google.forget).toHaveBeenCalledWith('111');
+  });
+
+  test('a Google account the database won’t add to an existing one: told to log in with the email', async () => {
+    const google = fakeGoogle();
+    const { api, calls } = fakeClient(
+      {
+        signInWithIdToken: {
+          error: {
+            name: 'AuthRetryableFetchError',
+            status: 500,
+            message: 'Error creating identity',
+          },
+        },
+      },
+      { google, nonce },
+    );
+    expect(await api.signInWithGoogle()).toEqual({
+      ok: false,
+      error: 'google-email-has-account',
+    });
+    expect(names(calls)).toEqual(['signInWithIdToken']);
+    expect(google.forget).toHaveBeenCalledWith('111');
+    // Any other failure of the server is still just a failure.
+    const other = fakeClient(
+      {
+        signInWithIdToken: {
+          error: { name: 'AuthRetryableFetchError', status: 500, message: 'Internal Server Error' },
+        },
+      },
+      { google: fakeGoogle(), nonce },
+    );
+    expect(await other.api.signInWithGoogle()).toEqual({ ok: false, error: 'offline' });
+  });
+
+  test('without the fresh session, the first one isn’t kept either: forgotten here, with Google’s copy', async () => {
+    const google = fakeGoogle();
+    const { api, calls } = fakeClient(
+      { refreshSession: { error: { name: 'AuthRetryableFetchError' } } },
+      { google, nonce },
+    );
+    expect(await api.signInWithGoogle()).toEqual({ ok: false, error: 'offline' });
+    expect(calls.slice(1)).toEqual([
+      { name: 'refreshSession', args: [] },
+      { name: 'signOut', args: [{ scope: 'local' }] },
+    ]);
+    expect(google.forget).toHaveBeenCalledWith('111');
+  });
+
+  test('reads the Google account id from a token', () => {
+    expect(googleIdIn(googleToken('109876543210'))).toBe('109876543210');
+    for (const token of ['', 'a.b', 'a.%%%.c', googleToken(null), googleToken('')]) {
+      expect(googleIdIn(token)).toBeNull();
+    }
+  });
+});
+
+describe('an emailed code for an account made with Google', () => {
+  const googleOnly = { error: null, data: { user: { identities: [{ provider: 'google' }] } } };
+
+  test('signing up: the code’s session is ended, no password is set, and the person is told to use Google', async () => {
+    const { api, calls } = fakeClient({ verifyOtp: googleOnly });
+    expect(await api.confirmEmail('a@b.co', '12345678', 'Abcdefgh12345')).toEqual({
+      ok: false,
+      error: 'google-account',
+    });
+    expect(calls.slice(1)).toEqual([{ name: 'signOut', args: [{ scope: 'local' }] }]);
+  });
+
+  test('resetting the password: the same', async () => {
+    const { api, calls } = fakeClient({ verifyOtp: googleOnly });
+    expect(await api.confirmPasswordReset('a@b.co', '12345678', 'Abcdefgh12345')).toEqual({
+      ok: false,
+      error: 'google-account',
+    });
+    expect(names(calls)).toEqual(['verifyOtp', 'signOut']);
+  });
+
+  test('only an email sign-in lets a code set a password, as in the database', async () => {
+    const phoneOnly = { error: null, data: { user: { identities: [{ provider: 'phone' }] } } };
+    const { api } = fakeClient({ verifyOtp: phoneOnly });
+    expect(await api.confirmEmail('a@b.co', '12345678', 'Abcdefgh12345')).toEqual({
+      ok: false,
+      error: 'google-account',
+    });
+  });
+
+  test('an account with an email sign-in, linked to Google or not, sets its password', async () => {
+    for (const identities of [
+      [{ provider: 'email' }],
+      [{ provider: 'google' }, { provider: 'email' }],
+    ]) {
+      const { api, calls } = fakeClient({
+        verifyOtp: { error: null, data: { user: { identities } } },
+      });
+      expect(await api.confirmEmail('a@b.co', '12345678', 'Abcdefgh12345')).toEqual(done);
+      expect(calls.slice(1)).toEqual(setsPassword('Abcdefgh12345'));
+    }
+  });
+});
+
+describe('deleteAccountWithGoogle', () => {
+  test('a new sign-in with the same Google account, then the deletion, then forgets the session and Google’s copy', async () => {
+    const google = fakeGoogle();
+    const { api, calls } = fakeClient(
+      {
+        getUser: { error: null, data: { user: googleUser() } },
+        getSession: sessionFor(googleUser()),
+      },
+      { google, nonce },
+    );
+    expect(await api.deleteAccountWithGoogle()).toEqual(done);
+    expect(calls).toEqual([
+      { name: 'getUser', args: [] },
+      {
+        name: 'signInWithIdToken',
+        args: [{ provider: 'google', token: googleToken('111'), nonce: 'raw-nonce' }],
+      },
+      // The database sees only the fresh session, made from what it kept (no name).
+      { name: 'refreshSession', args: [] },
+      { name: 'getSession', args: [] },
+      { name: 'rpc', args: ['delete_my_account'] },
+      { name: 'signOut', args: [{ scope: 'local' }] },
+    ]);
+    expect(google.forget).toHaveBeenCalledWith('111');
+  });
+
+  test('the Google account id is the one Google gave (kept by the database), else the identity’s id', async () => {
+    for (const identity of [
+      { provider: 'google', id: 'provider-id', identity_data: { sub: '111' } },
+      { provider: 'google', id: '111' },
+    ]) {
+      const { api } = fakeClient(
+        {
+          getUser: { error: null, data: { user: googleUser('u1', [identity]) } },
+          getSession: sessionFor(googleUser()),
+        },
+        { google: fakeGoogle(), nonce },
+      );
+      expect(await api.deleteAccountWithGoogle()).toEqual(done);
+    }
+  });
+
+  test('another sign-in method with the same id is not a Google account', async () => {
+    const { api } = fakeClient(
+      {
+        getUser: {
+          error: null,
+          data: {
+            user: googleUser('u1', [
+              { provider: 'phone', id: '111', identity_data: { sub: '111' } },
+            ]),
+          },
+        },
+      },
+      { google: fakeGoogle(), nonce },
+    );
+    expect(await api.deleteAccountWithGoogle()).toEqual({
+      ok: false,
+      error: 'confirm-password-first',
+    });
+  });
+
+  test('another Google account is refused before anything is sent to Supabase', async () => {
+    const google = fakeGoogle({ idToken: googleToken('222') });
+    const { api, calls } = fakeClient(
+      { getUser: { error: null, data: { user: googleUser() } } },
+      { google, nonce },
+    );
+    expect(await api.deleteAccountWithGoogle()).toEqual({
+      ok: false,
+      error: 'different-google-account',
+    });
+    expect(names(calls)).toEqual(['getUser']);
+    // What Google's component kept of that other account goes.
+    expect(google.forget.mock.calls).toEqual([['222']]);
+  });
+
+  test('an account that doesn’t sign in with Google is asked for its password', async () => {
+    const google = fakeGoogle();
+    const { api, calls } = fakeClient(
+      {
+        getUser: {
+          error: null,
+          data: {
+            user: googleUser('u1', [{ provider: 'email', id: 'u1', identity_data: { sub: 'u1' } }]),
+          },
+        },
+      },
+      { google, nonce },
+    );
+    expect(await api.deleteAccountWithGoogle()).toEqual({
+      ok: false,
+      error: 'confirm-password-first',
+    });
+    expect(google.sheet).not.toHaveBeenCalled();
+    expect(names(calls)).toEqual(['getUser']);
+  });
+
+  test('if the new session is someone else’s, it is forgotten and nothing is deleted', async () => {
+    const { api, calls } = fakeClient(
+      {
+        getUser: { error: null, data: { user: googleUser() } },
+        getSession: sessionFor(googleUser('u2')),
+      },
+      { google: fakeGoogle(), nonce },
+    );
+    expect(await api.deleteAccountWithGoogle()).toEqual({ ok: false, error: 'signed-out' });
+    expect(names(calls)).toEqual([
+      'getUser',
+      'signInWithIdToken',
+      'refreshSession',
+      'getSession',
+      'signOut',
+    ]);
+  });
+
+  test('no connection: nothing happens', async () => {
+    const google = fakeGoogle();
+    const { api, calls } = fakeClient(
+      { getUser: { error: { name: 'AuthRetryableFetchError' } } },
+      { google, nonce },
+    );
+    expect(await api.deleteAccountWithGoogle()).toEqual({ ok: false, error: 'offline' });
+    expect(google.sheet).not.toHaveBeenCalled();
+    expect(names(calls)).toEqual(['getUser']);
+  });
+
+  test('signed out: nothing to delete', async () => {
+    const { api } = fakeClient(
+      { getUser: { error: null, data: { user: null } } },
+      { google: fakeGoogle(), nonce },
+    );
+    expect(await api.deleteAccountWithGoogle()).toEqual({ ok: false, error: 'signed-out' });
+  });
+
+  test('refused by the database: the session and Google’s copy are kept', async () => {
+    const google = fakeGoogle();
+    const { api, calls } = fakeClient(
+      {
+        getUser: { error: null, data: { user: googleUser() } },
+        getSession: sessionFor(googleUser()),
+        rpc: { error: { code: '42501', hint: 'reauthenticate' } },
+      },
+      { google, nonce },
+    );
+    expect(await api.deleteAccountWithGoogle()).toEqual({
+      ok: false,
+      error: 'confirm-password-first',
+    });
+    expect(names(calls)).not.toContain('signOut');
+    expect(google.forget).not.toHaveBeenCalled();
+  });
+
+  test('without Google on this phone: unavailable', async () => {
+    const { api } = fakeClient({ getUser: { error: null, data: { user: googleUser() } } });
+    expect(await api.deleteAccountWithGoogle()).toEqual({ ok: false, error: 'google-unavailable' });
+  });
+});
+
+describe('Google’s copy on the phone', () => {
+  test('deleting with the password forgets it for an account that also signs in with Google', async () => {
+    const google = fakeGoogle();
+    const { api } = fakeClient({ getSession: sessionFor(googleUser()) }, { google, nonce });
+    expect(await api.deleteAccount('pw')).toEqual(done);
+    expect(google.forget).toHaveBeenCalledWith('111');
+  });
+
+  test('every Google account the user signs in with, by its id, whatever the email’s capitals', async () => {
+    const google = fakeGoogle();
+    const user = {
+      ...googleUser('u1', [
+        { provider: 'google', id: 'p1', identity_data: { sub: '111' } },
+        { provider: 'email', id: 'u1', identity_data: { sub: 'u1' } },
+        { provider: 'google', id: '333' },
+      ]),
+      email: 'A@B.co',
+    };
+    const { api } = fakeClient({ getSession: sessionFor(user) }, { google, nonce });
+    expect(await api.signOut()).toEqual(done);
+    expect(google.forget.mock.calls).toEqual([['111'], ['333']]);
+  });
+
+  test('and leaves it alone for an account that never signs in with Google', async () => {
+    const google = fakeGoogle();
+    const user = googleUser('u1', [{ provider: 'email', id: 'u1', identity_data: { sub: 'u1' } }]);
+    const { api } = fakeClient({ getSession: sessionFor(user) }, { google, nonce });
+    expect(await api.deleteAccount('pw')).toEqual(done);
+    expect(google.forget).not.toHaveBeenCalled();
+  });
+
+  test('an under-16 refused after signing up with Google: forgotten, the session too', async () => {
+    const google = fakeGoogle();
+    const { api, calls } = fakeClient(
+      {
+        rpc: { error: null, data: 'too_young' },
+        // Once the database has deleted them, the session may no longer say who they were.
+        getSession: [sessionFor(googleUser()), { error: null, data: { session: null } }],
+      },
+      { google, nonce },
+    );
+    expect(await api.createAccount('2015-01-01', 'Gal')).toEqual({
+      ok: false,
+      error: 'too-young',
+    });
+    // Who it was is read before the database is asked.
+    expect(names(calls)).toEqual(['getSession', 'rpc', 'signOut']);
+    expect(google.forget).toHaveBeenCalledWith('111');
+  });
+
+  test('an unfinished sign-up on a phone that remembers a refusal: the database refuses it, nothing can be created', async () => {
+    const google = fakeGoogle();
+    const { api, calls } = fakeClient(
+      { rpc: { error: null, data: 'too_young' }, getSession: sessionFor(googleUser()) },
+      { google, nonce },
+    );
+    expect(await api.refuseSignUp('2012-03-01')).toEqual({ ok: false, error: 'too-young' });
+    expect(calls).toEqual([
+      { name: 'getSession', args: [] },
+      {
+        name: 'rpc',
+        args: [
+          'create_my_account',
+          { birth_date: '2012-03-01', terms_version: TERMS_VERSION, display_name: '' },
+        ],
+      },
+      { name: 'signOut', args: [{ scope: 'local' }] },
+    ]);
+    expect(google.forget).toHaveBeenCalledWith('111');
+  });
+
+  test('logging out forgets it, also when only this phone could log out', async () => {
+    for (const signOut of [
+      { error: null },
+      [{ error: { name: 'AuthRetryableFetchError' } }, { error: null }],
+    ]) {
+      const google = fakeGoogle();
+      const { api } = fakeClient(
+        { getSession: sessionFor(googleUser()), signOut },
+        { google, nonce },
+      );
+      expect(await api.signOut()).toEqual(done);
+      expect(google.forget).toHaveBeenCalledWith('111');
+    }
+  });
+
+  test('a log out that fails keeps it, and a session the phone can’t read is no reason to fail', async () => {
+    const google = fakeGoogle();
+    const { api } = fakeClient(
+      {
+        getSession: sessionFor(googleUser()),
+        signOut: [
+          { error: { name: 'AuthRetryableFetchError' } },
+          new Error('Keystore unavailable'),
+        ],
+      },
+      { google, nonce },
+    );
+    expect(await api.signOut()).toEqual({ ok: false, error: 'unknown' });
+    expect(google.forget).not.toHaveBeenCalled();
+    const unreadable = fakeClient(
+      { getSession: new Error('Keystore unavailable') },
+      { google: fakeGoogle(), nonce },
+    );
+    expect(await unreadable.api.signOut()).toEqual(done);
+  });
 });

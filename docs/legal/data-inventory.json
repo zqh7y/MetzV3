@@ -105,6 +105,16 @@
       "status": "planned"
     },
     {
+      "id": "google-sign-in",
+      "name": "Google (Sign in with Google)",
+      "legalName": "Google LLC",
+      "role": "separate controller: the person's Google account is between them and Google, under Google's own terms and privacy policy",
+      "does": "Only for organisers who choose it: confirms who they are and sends Metz their email address, whether Google has verified it, and the number of their Google account (also their name and the address of their profile picture, which Metz does not keep). Learns that the person uses Metz. When they log out or delete their account on their phone, the app asks Google to forget Metz's access to their Google account. A Google account is added to an existing Metz account with the same email only when Google runs the address (Gmail, or Google Workspace); otherwise the sign-in is refused. No other Google account can be added to a Metz account",
+      "region": "Google's data centres",
+      "agreement": "Google's terms for Sign in with Google and the Google API Services User Data Policy (to confirm before launch, with the OAuth consent screen)",
+      "status": "planned"
+    },
+    {
       "id": "gmail",
       "name": "Google (Gmail)",
       "legalName": "Google LLC",
@@ -146,7 +156,9 @@
       "leavesDevice": true,
       "required": true,
       "visibleTo": "Nobody: stored only as a one-way hash",
-      "purposes": ["Sign in"],
+      "purposes": [
+        "Sign in, for organisers who sign up with email (an account made with Google has no password)"
+      ],
       "legalBasis": "contract",
       "retention": "Until you delete your account. If you start signing up and don't finish, within 2 days; at once if you're under 16",
       "recipients": ["supabase"],
@@ -169,6 +181,28 @@
         "shared": false,
         "purposes": ["App functionality", "Account management"]
       }
+    },
+    {
+      "id": "account.google_id",
+      "name": "Google account ID",
+      "status": "planned",
+      "leavesDevice": true,
+      "required": false,
+      "visibleTo": "Only Metz",
+      "purposes": [
+        "Sign in with Google, for organisers who choose it",
+        "Check it's you before deleting an account made with Google"
+      ],
+      "legalBasis": "contract",
+      "retention": "Until you delete your account. If you start signing up and don't finish, within 3 days; if you're under 16, within 10 minutes",
+      "recipients": ["supabase", "google-sign-in"],
+      "playDataSafety": {
+        "type": "User IDs",
+        "collected": true,
+        "shared": false,
+        "purposes": ["Account management", "App functionality"]
+      },
+      "contents": "The number Google gives your Google account, whether Google says your email is verified, and which Google service issued it. Google also sends your name and the address of your profile picture: the database drops them before saving anything, and the app's first session holds them only until it is refreshed, straight after signing in (if that refresh fails, the app drops the session). Supabase's own Auth logs, outside the database, keep the name as Google sent it, for as long as they keep logs"
     },
     {
       "id": "account.age_check",
@@ -405,7 +439,7 @@
       "visibleTo": "Only Metz, the companies that host it, and the map service when a guest taps 'Show map'",
       "purposes": ["Keep the service secure", "Stop abuse", "Fix errors"],
       "legalBasis": "legitimate interests (security)",
-      "retention": "Request logs: as long as each host keeps them for the plan in use: [[LOG_RETENTION]]. Sign-in records: [[SIGN_IN_RECORD_RETENTION]] in our hosts' own logs. The copy in our database (what you did, when, with your email): for up to a day after you delete your account (if you're under 16, the records of what you did go within 10 minutes of our refusal). When we change or delete an account with our own tools, the record of it keeps the account's email for up to a day after the account is deleted, then only what was done, when, and the account's random number, kept [[DB_SIGN_IN_RECORD_RETENTION]]",
+      "retention": "Request logs: as long as each host keeps them for the plan in use: [[LOG_RETENTION]]. Sign-in records: [[SIGN_IN_RECORD_RETENTION]] in our hosts' own logs, which also keep the name Google sends when you sign in with Google. The copy in our database (what you did, when, with your email): for up to a day after you delete your account (if you're under 16, the records of what you did go within 10 minutes of our refusal). When we change or delete an account with our own tools, the record of it keeps the account's email for up to a day after the account is deleted, then only what was done, when, and the account's random number, kept [[DB_SIGN_IN_RECORD_RETENTION]]. Our database keeps no network address and no type of device: the copy of the sign-in records, and the list of the phones you're logged in on, are saved without them",
       "recipients": ["supabase", "webhost", "maps"],
       "playDataSafety": {
         "type": "Diagnostics",
@@ -440,6 +474,19 @@
       "retention": "Until you sign out or remove the app",
       "recipients": [],
       "playDataSafety": null
+    },
+    {
+      "id": "device.google_sign_in",
+      "name": "Google sign-in data on your phone",
+      "status": "planned",
+      "leavesDevice": false,
+      "required": false,
+      "visibleTo": "Nobody: kept by Google's sign-in component inside the app, encrypted on your phone",
+      "purposes": ["Sign in with Google, for organisers who choose it"],
+      "legalBasis": "contract",
+      "retention": "The sign-in token: deleted straight after each sign-in. Your email, Google account number, name and picture address: until you log out of Metz or delete your account on that phone, a Google sign-in there fails or is refused, or you remove the app. If you're logged out another way (for example 'Log out everywhere' on another phone), it stays until you next log out of Metz on that phone, or remove the app",
+      "recipients": [],
+      "playDataSafety": null
     }
   ],
   "packages": {
@@ -466,6 +513,8 @@
     "react-dom": "none",
     "react-native": "none",
     "react-native-gesture-handler": "none",
+    "react-native-nitro-google-signin": "google-sign-in",
+    "react-native-nitro-modules": "none",
     "react-native-reanimated": "none",
     "react-native-safe-area-context": "none",
     "react-native-screens": "none",
@@ -484,7 +533,6 @@
     "Whether a free app run by an individual is 'by way of business' under Israel's Consumer Protection Law",
     "Whether the Data Security Regulations' individual level still applies once the app has users",
     "How to keep and hand over evidence of child sexual abuse material without breaking Israel's Penal Law s.214 (possession), and the reporting process to the Israel Police and NCMEC",
-    "What Supabase Auth keeps about sign-ins (IP address, device) in the project's own tables, and for how long",
     "Whether to keep the record of accepted terms after an account is deleted (for example 7 years, Israel's usual limitation period, which may run longer for minors), and with what identifier. For now it is deleted with the account, as the plan says",
     "Transfers abroad: the safeguards for each company (the EU standard contractual clauses, and Israel's 2001 regulations on transferring data abroad, which may need a written undertaking from each recipient), to fill in the transfer safeguards in the privacy policy",
     "Move the contact address from a personal Gmail to a business mailbox with a data processing agreement",
@@ -497,7 +545,8 @@
     "Parents' requests to close a 16-17-year-old's account are confirmed through the account's own email: whether a parent can cancel the agreement under the Capacity Law anyway",
     "GDPR Art. 14 for people whose names or home addresses organisers write into a sentence or a meeting's text",
     "Terms sections 6 and 13 (responsibility for others' behaviour, the service 'as it is') under Israel's Standard Contracts Law and EU consumer law",
-    "Whether the random per-name key kept on a guest's device counts as 'Device or other IDs' in the Data safety form"
+    "Whether the random per-name key kept on a guest's device counts as 'Device or other IDs' in the Data safety form",
+    "Sign in with Google: Google's role (a separate controller, as written, or a recipient we must name differently), what the Google API Services User Data Policy and the OAuth consent screen verification require of Metz, and whether organisers aged 16 and 17 with a Google account supervised by a parent (Family Link) can use it in each country"
   ],
   "backups": {
     "by": "supabase",
@@ -709,6 +758,24 @@
     {
       "id": "admin-access",
       "promise": "Only Artem Scherban has administrative access to the data, with two-factor sign-in",
+      "where": ["privacy-policy.md"],
+      "status": "planned"
+    },
+    {
+      "id": "google-minimum",
+      "promise": "Signing in with Google keeps only the email, whether it is verified and the Google account's number: the database drops the name and picture before saving (also from its copy of the sign-in records), and the app forgets Google's copy on the phone when the person logs out or deletes the account there, and when a Google sign-in fails or is refused",
+      "where": ["privacy-policy.md", "account-deletion.md"],
+      "status": "planned"
+    },
+    {
+      "id": "google-link-vouched",
+      "promise": "A Google account is added to an existing Metz account with the same email only when Google runs the address (Gmail, or Google Workspace); otherwise the sign-in is refused. No other Google account, and no other way to sign in, can be added to an account once its email is confirmed",
+      "where": ["privacy-policy.md"],
+      "status": "planned"
+    },
+    {
+      "id": "no-addresses-in-db",
+      "promise": "Our database keeps no network address and no type of device for sign-ins: its copy of the sign-in records and the list of the phones a person is logged in on are saved without them",
       "where": ["privacy-policy.md"],
       "status": "planned"
     }

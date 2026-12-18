@@ -84,6 +84,32 @@ describe('build-time key check (app.config.ts)', () => {
     }
   });
 
+  test('the Google web client ID must be exactly one; a Google client secret stops the build anywhere', () => {
+    const id = '123456789012-abc123def456ghi789jkl012mno345pq.apps.googleusercontent.com';
+    expect(findUnsafePublicVariable({ EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: id })).toBeNull();
+    for (const value of [
+      // Spaces would reach Google as part of the ID, which then refuses every sign-in.
+      ` ${id}\n`,
+      `${id} `,
+      'GOCSPX-abcdefghijklmnopqrstuvwxyz12',
+      `${id} GOCSPX-abc`,
+      `https://${id}`,
+      'abc.apps.googleusercontent.com',
+      '123-ABC.apps.googleusercontent.com',
+      `${id}.evil.example`,
+    ]) {
+      expect([
+        value,
+        findUnsafePublicVariable({ EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: value }),
+      ]).toEqual([value, 'EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID']);
+    }
+    for (const value of ['GOCSPX-abcdefghijklmnopqrstuvwxyz12', 'x gocspx-abc']) {
+      expect(findUnsafePublicVariable({ EXPO_PUBLIC_ANYTHING: value })).toBe(
+        'EXPO_PUBLIC_ANYTHING',
+      );
+    }
+  });
+
   test('the config throws on an unsafe key and passes the config through otherwise', () => {
     const config = { name: 'Metz', slug: 'metz' };
     const saved = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;

@@ -1,0 +1,242 @@
+// Signing up, the last step: the database makes the account after checking the age, the terms and
+// the name again. Straight after the email code, it uses what the sign-up steps were told (kept in
+// memory only) and asks nothing. After a Google sign-in, or if the app closed in between, it asks for
+// them here.
+import { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
+
+import { birthDateRefusedUntil } from '@/features/account/age-refusal';
+import type { AccountError } from '@/features/account/api';
+import { useAccount } from '@/features/account/AccountProvider';
+import {
+  accountErrorText,
+  birthDateText,
+  displayNameText,
+  termsText,
+} from '@/features/account/messages';
+import {
+  type CalendarDate,
+  checkBirthDate,
+  checkDisplayName,
+  formatDate,
+} from '@/features/account/rules';
+import {
+  birthDateOf,
+  type DateParts,
+  dateInWords,
+  useRefusal,
+} from '@/features/account/use-refusal';
+import { openLegalPage } from '@/features/legal/open';
+import {
+  Body,
+  Button,
+  Checkbox,
+  DateField,
+  Field,
+  Heading,
+  Loading,
+  Message,
+  Screen,
+  Small,
+  TextLink,
+  Title,
+  useTheme,
+} from '@/ui';
+
+type Problems = Partial<Record<'name' | 'birth' | 'terms', string>>;
+
+export default function FinishSignUp() {
+  const { api, draft, refresh, state } = useAccount();
+  const { space } = useTheme();
+  const refusal = useRefusal();
+  const email = state.status === 'needs-account' ? state.email : '';
+  // The draft counts only straight after this sign-up's code confirmed the email it was typed for.
+  const [typed] = useState(() => draft.confirmedFor(email));
+  const [name, setName] = useState('');
+  const [birth, setBirth] = useState<DateParts>({ day: '', month: '', year: '' });
+  const [accepted, setAccepted] = useState(false);
+  const [problems, setProblems] = useState<Problems>({});
+  const [failure, setFailure] = useState<AccountError | null>(null);
+  const [busy, setBusy] = useState(false);
+  const started = useRef(false);
+
+  const create = async (birthDate: CalendarDate, displayName: string) => {
+    setFailure(null);
+    setBusy(true);
+    const result = await api.createAccount(formatDate(birthDate), displayName);
+    if (result.ok) {
+      draft.clear();
+      // Moves on to the account by itself once the account is loaded.
+      await refresh();
+      return;
+    }
+    if (result.error === 'too-young') {
+      // The database deleted the sign-up and the app forgot the session: the screens go back to
+      // the start, which shows the refusal this phone now remembers.
+      draft.clear();
+      await refusal.refuse(birthDate);
+      return;
+    }
+    setBusy(false);
+    setFailure(result.error);
+  };
+
+  // This phone remembers that someone under 16 was refused, and someone has an unfinished sign-up
+  // here (after a Google sign-in, say): the database refuses it with the remembered date of birth,
+  // deleting it and its records at once, and the screens go back to the start. Once.
+  const refused = useRef(false);
+  const unfinished = state.status === 'needs-account';
+  useEffect(() => {
+    if (!refusal.until || !unfinished || refused.current) return;
+    refused.current = true;
+    void api.refuseSignUp(formatDate(birthDateRefusedUntil(refusal.until)));
+  }, [api, refusal.until, unfinished]);
+
+  // Straight after the code: make the account with what was typed, once.
+  useEffect(() => {
+    if (!typed || started.current || !refusal.checked || refusal.until) return;
+    started.current = true;
+    void create(typed.birthDate, typed.displayName);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, when the refusal is known
+  }, [typed, refusal.checked, refusal.until]);
+
+  const logOut = async () => {
+    setBusy(true);
+    draft.clear();
+    const result = await api.signOut();
+    if (!result.ok) {
+      setBusy(false);
+      setFailure(result.error);
+    }
+  };
+
+  if (!refusal.checked) return <Loading />;
+
+  // This phone remembers that someone under 16 was refused: no account, whatever email is used.
+  if (refusal.until) {
+    return (
+      <Screen centered>
+        <View style={{ gap: space.md }}>
+          <Title center>Not yet</Title>
+          <Body muted center>
+            You can make a Metz account from {dateInWords(refusal.until)}. Meetings shared with you
+            open without one.
+          </Body>
+        </View>
+        <Button label="Log out" variant="secondary" busy={busy} onPress={() => void logOut()} />
+      </Screen>
+    );
+  }
+
+  if (typed && (busy || !failure)) return <Loading words="Setting up your account…" />;
+
+  const dateEmpty = birth.day === '' || birth.month === '' || birth.year === '';
+
+  const submit = async () => {
+    const checkedName = checkDisplayName(name);
+    const checkedBirth = checkBirthDate(birth);
+    // The age is for the database to decide here: the email is confirmed, so the login exists, and
+    // the database deletes it and its records at once when it refuses (the phone's own clock could
+    // also be wrong). The other problems are shown first.
+    const tooYoung = !checkedBirth.ok && checkedBirth.problem === 'too-young';
+    setProblems({
+      name: checkedName.ok ? undefined : displayNameText[checkedName.problem],
+      birth: checkedBirth.ok || tooYoung ? undefined : birthDateText[checkedBirth.problem],
+      terms: accepted ? undefined : termsText,
+    });
+    if (!checkedName.ok || !(checkedBirth.ok || tooYoung) || !accepted) return;
+    await create(birthDateOf(birth), checkedName.name);
+  };
+
+  // After the code, the account couldn't be made with what was typed: only "Try again".
+  if (typed) {
+    return (
+      <Screen
+        footer={
+          <Button
+            label="Try again"
+            busy={busy}
+            onPress={() => void create(typed.birthDate, typed.displayName)}
+          />
+        }
+      >
+        <View style={{ gap: space.sm }}>
+          <Title>Almost there</Title>
+          <Body muted>{email} is confirmed, but we couldn’t make your account yet.</Body>
+        </View>
+        {failure ? <Message>{accountErrorText[failure]}</Message> : null}
+        <Button label="Log out" variant="quiet" onPress={() => void logOut()} />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen
+      footer={
+        <Button
+          label="Finish"
+          busy={busy}
+          disabled={name.trim() === '' || dateEmpty}
+          onPress={() => void submit()}
+        />
+      }
+    >
+      <View style={{ gap: space.sm }}>
+        <Title>Finish signing up</Title>
+        <Body muted>{email}</Body>
+      </View>
+      <View style={{ gap: space.md }}>
+        <Heading>When’s your birthday?</Heading>
+        <Small>Used only to check your age. Never stored or shown.</Small>
+        <DateField
+          value={birth}
+          onChange={(value) => {
+            setBirth(value);
+            if (problems.birth) setProblems((now) => ({ ...now, birth: undefined }));
+          }}
+          error={problems.birth}
+        />
+      </View>
+      <View style={{ gap: space.md }}>
+        <Heading>What’s your name?</Heading>
+        <Small>Shown to anyone with your meeting’s link.</Small>
+        <Field
+          label="Your name"
+          value={name}
+          onChangeText={(text) => {
+            setName(text);
+            if (problems.name) setProblems((now) => ({ ...now, name: undefined }));
+          }}
+          error={problems.name}
+          autoComplete="name"
+          textContentType="name"
+          autoCapitalize="words"
+          returnKeyType="done"
+          onSubmitEditing={() => void submit()}
+        />
+      </View>
+      <View style={{ gap: space.md }}>
+        <Checkbox
+          checked={accepted}
+          onChange={(value) => {
+            setAccepted(value);
+            if (value) setProblems((now) => ({ ...now, terms: undefined }));
+          }}
+          accessibilityLabel="I agree to the Terms of Use and the Community Guidelines"
+          error={problems.terms}
+        >
+          <Body>
+            I agree to the <TextLink onPress={() => openLegalPage('terms')}>Terms of Use</TextLink>{' '}
+            and the{' '}
+            <TextLink onPress={() => openLegalPage('guidelines')}>Community Guidelines</TextLink>.
+          </Body>
+        </Checkbox>
+        <Small>
+          Read our <TextLink onPress={() => openLegalPage('privacy')}>Privacy Policy</TextLink>.
+        </Small>
+      </View>
+      {failure ? <Message>{accountErrorText[failure]}</Message> : null}
+      <Button label="Log out" variant="quiet" onPress={() => void logOut()} />
+    </Screen>
+  );
+}

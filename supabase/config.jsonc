@@ -314,7 +314,8 @@
         }
       },
 
-      // Tells the person when their password changes, so a takeover doesn't go unnoticed.
+      // Tells the person when their password or email changes, or a sign-in method is added, so a
+      // takeover doesn't go unnoticed.
       "notification": {
         "password_changed": {
           "enabled": true,
@@ -325,6 +326,12 @@
           "enabled": true,
           "subject": "Your Metz email was changed",
           "content_path": "./supabase/templates/email_changed_notification.html"
+        },
+        // Only when a session adds one itself, not when Supabase Auth adds Google at a sign-in.
+        "identity_linked": {
+          "enabled": true,
+          "subject": "A new way to sign in to Metz",
+          "content_path": "./supabase/templates/identity_linked_notification.html"
         }
       },
     },
@@ -425,6 +432,24 @@
         // If enabled, the nonce check will be skipped. Required for local sign in with Google auth.
         "skip_nonce_check": false,
         // If enabled, it will allow the user to successfully authenticate when the provider does not return an email address.
+        "email_optional": false
+      },
+      // "Sign in with Google": the app opens Google's own sheet on the phone and sends Supabase the
+      // ID token Google gives it (signInWithIdToken), never a browser redirect. Off here: the local
+      // stack has no Google project. On the hosted project (Authentication, Sign In / Providers,
+      // Google): enabled; "Client IDs" = the web client ID from Google Cloud (the same as
+      // EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID), the audience of the tokens Google gives the app; the client
+      // secret is not needed for ID tokens; "Skip nonce checks" OFF: the app sends a fresh nonce
+      // (api.ts, makeNonce) so a token taken from somewhere else can't be replayed. Supabase still
+      // accepts a token that has no nonce at all (docs/legal/risk-assessment.md).
+      "google": {
+        "enabled": false,
+        "client_id": "",
+        // Never commit a Google client secret: only an environment variable, and only if ever needed.
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
+        "redirect_uri": "",
+        "url": "",
+        "skip_nonce_check": false,
         "email_optional": false
       }
     },

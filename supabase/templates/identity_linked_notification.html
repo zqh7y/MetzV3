@@ -1,0 +1,15 @@
+<!-- Sent when a session adds a sign-in method to the account ("link_identity"), so a takeover
+     doesn't go unnoticed. The database already refuses any but a Google account with the account's
+     own email. Not sent when Supabase Auth adds Google by itself at a Google sign-in with the same
+     email. No links and no images. -->
+<h2>A new way to sign in to Metz</h2>
+<p>
+  {{ if eq .Provider "google" }}A Google account{{ else }}A {{ .Provider }} sign-in{{ end }} was
+  just added to the Metz account for {{ .Email }}.
+</p>
+<p>If you just did this, there's nothing to do.</p>
+<p>
+  If this wasn't you, someone may have your Google account: secure it with Google, log out of Metz
+  (Account, then Log out, which ends every session) and write to the contact address in the privacy
+  policy, so we can remove that Google account from yours.
+</p>

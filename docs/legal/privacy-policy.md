@@ -49,8 +49,9 @@ The "legal basis" column is the reason the GDPR allows each use, for people in t
 | Data | Why we need it | Legal basis | Who can see it | How long we keep it |
 |---|---|---|---|---|
 | **Email address** (organisers) | To sign you in, confirm your account, reset your password, tell you when your password is set or changes, and contact you about safety or your account | Our agreement with you (contract) | Only you and Metz | Until you delete your account, and for up to a day after that in our copy of the sign-in records (see technical logs). If you start signing up and don't finish, within 3 days; if you're under 16, from our database within 10 minutes, except a record of something we did to your sign-up with our own tools, which keeps it for up to a day (our service providers' logs keep a copy as long as they keep logs: see technical logs) |
-| **Password** (organisers) | To sign you in. Stored only as a one-way hash: nobody, including us, can read it | Contract | Nobody | Until you delete your account. If you start signing up and don't finish, within 2 days; at once if you're under 16 |
+| **Password** (organisers who sign up with email) | To sign you in. Stored only as a one-way hash: nobody, including us, can read it. An account made with Google has no password | Contract | Nobody | Until you delete your account. If you start signing up and don't finish, within 2 days; at once if you're under 16 |
 | **Account ID** (organisers) | A random number that links your account to the meetings you organise | Contract | Only Metz | Until you delete your account. If you're under 16, within 10 minutes (our sign-in records keep it longer: see technical logs) |
+| **Google account ID** (organisers who sign in with Google) | To sign you in with Google, and to check it's you before you delete an account made with Google. We keep the number Google gives your Google account, whether Google says your email is verified, and which Google service issued it. Google also sends your name and the address of your profile picture: we don't keep them (our database drops them before saving anything, and the app's first session holds them only until it is refreshed, straight after you sign in; if that refresh fails, the app drops the session and you sign in again). Supabase's own logs of sign-ins keep the name as Google sent it, for as long as they keep logs (see technical logs) | Contract | Only Metz | Until you delete your account. If you start signing up and don't finish, within 3 days; if you're under 16, within 10 minutes |
 | **Age check** (organisers) | To check that you are at least 16. We ask your date of birth when you sign up, check it, and don't store it: we keep only that you passed the check, and when | Our legitimate interest in enforcing the minimum age | Nobody | The record that you passed: until you delete your account |
 | **Terms you accepted** (organisers) | To record which version of the terms and guidelines you accepted, and when | Our legitimate interest in being able to show what was agreed, and contract | Only Metz | Until you delete your account |
 | **Display name** (organisers) | To show guests who invited them | Contract | Anyone with the link to a meeting you organise, until that page closes | Until you delete your account |
@@ -62,9 +63,10 @@ The "legal basis" column is the reason the GDPR allows each use, for people in t
 | **Reports and moderation decisions** | To keep people safe, enforce our rules, and handle legal claims and police requests. A report includes the reason, what the reporter wrote, and a copy of the reported meeting (which can include guests' names), so deleting the meeting doesn't delete the evidence. A reporter can add an email address to hear what we decided; it's optional | Our legitimate interest in safety, and legal obligation where the law requires us to keep or hand over data | Only Artem Scherban, who moderates Metz. We don't tell the organiser who reported a meeting, unless the law requires it | 1 year after the case is closed, or longer only while a legal claim or a police request needs it. We keep this after a meeting or account is deleted, for this reason only |
 | **Ban records** | To stop someone whose account we closed for breaking the rules from signing up again. We keep a scrambled copy of the account's email address, and when and why it was closed | Our legitimate interest in safety | Only Artem Scherban | [[BAN_RETENTION]]. We keep this after the account is deleted, for this reason only |
 | **Limit counters** | To stop spam and abuse, with daily limits on AI use, new meetings, guest names and reports. Counted per account, or for someone without an account, per scrambled copy of their network (IP) address | Our legitimate interest in security | Nobody | 7 days |
-| **Technical logs** (your network (IP) address, your type of device or browser, and the time of each request or sign-in) | To keep the service secure, stop abuse and fix errors | Our legitimate interest in security | Only Metz, the companies that host it (Supabase and [[WEB_HOST]]), and [[MAP_SERVICE]] if you tap "Show map" | Request logs: as long as each host keeps them, [[LOG_RETENTION]]. Sign-in records: [[SIGN_IN_RECORD_RETENTION]] in our hosts' own logs. The copy in our database (what you did, when, with your email): for up to a day after you delete your account (if you're under 16, the records of what you did go within 10 minutes of our refusal). When we change or delete an account with our own tools, the record of it keeps the account's email for up to a day after the account is deleted, then only what was done, when, and the account's random number, kept [[DB_SIGN_IN_RECORD_RETENTION]] |
+| **Technical logs** (your network (IP) address, your type of device or browser, and the time of each request or sign-in) | To keep the service secure, stop abuse and fix errors | Our legitimate interest in security | Only Metz, the companies that host it (Supabase and [[WEB_HOST]]), and [[MAP_SERVICE]] if you tap "Show map" | Request logs: as long as each host keeps them, [[LOG_RETENTION]]. Sign-in records: [[SIGN_IN_RECORD_RETENTION]] in our hosts' own logs, which also keep the name Google sends when you sign in with Google. The copy in our database (what you did, when, with your email): for up to a day after you delete your account (if you're under 16, the records of what you did go within 10 minutes of our refusal). When we change or delete an account with our own tools, the record of it keeps the account's email for up to a day after the account is deleted, then only what was done, when, and the account's random number, kept [[DB_SIGN_IN_RECORD_RETENTION]]. Our database keeps no network address and no type of device: the copy of the sign-in records, and the list of the phones you're logged in on, are saved without them |
 | **Emails you send us** | To answer your questions, requests and reports | Our legitimate interest in answering you, and legal obligation for privacy requests | Only Metz | 2 years after the conversation ends |
 | **Login session on your phone** (organisers) | To keep you signed in. It stays on your phone, encrypted with a key kept in your phone's secure storage | Contract | Nobody | Until you sign out or remove the app |
+| **Google sign-in data on your phone** (organisers who sign in with Google) | To sign you in with Google. Google's sign-in component in the app keeps, encrypted on your phone, your email, your Google account's number, your name and the address of your picture | Contract | Nobody | The sign-in token: deleted straight after each sign-in. The rest: until you log out of Metz or delete your account on that phone, a Google sign-in there fails or is refused, or you remove the app. If you're logged out another way (for example "Log out everywhere" on another phone), it stays until you next log out of Metz on that phone, or remove the app |
 
 **Backups.** Supabase keeps encrypted backups of our database so data can be recovered after a failure.
 Data you delete stays in them until they are replaced, within [[BACKUP_RETENTION]]. If we ever have to
@@ -82,7 +84,8 @@ replace it at any time. Guests can use a nickname.
 There is no law that requires you to give us any of it. But Metz can't work without some of it:
 
 - **To be an organiser:** an email address, a password, your date of birth (checked, not stored), a
-  display name, and accepting the terms. Without them you can't sign up.
+  display name, and accepting the terms. Without them you can't sign up. If you choose to sign in with
+  Google instead of a password, Google sends us your email address and your Google account's number.
 - **Collected automatically** from everyone who uses the app or opens a meeting page, guests included:
   technical logs and limit counters. Metz can't run safely without them.
 - **Optional:** everything else. Guests don't have to add a name; organisers don't have to use the AI
@@ -108,6 +111,16 @@ There is no law that requires you to give us any of it. But Metz can't work with
 - **Our email provider, Google (Gmail)**, receives the emails you send to our contact address. For now
   this is a personal Gmail account under Google's own terms, without a data processing agreement. We plan
   to move to a business mailbox that has one.
+- **Google (Sign in with Google)**, only if you choose to sign in with Google. Your Google account is
+  between you and Google, under Google's own terms and privacy policy: Google confirms who you are and
+  sends us your email address, whether it has verified it, and your Google account's number (also your
+  name and the address of your profile picture, which we don't keep). Google learns that you use Metz.
+  If your email already has a Metz account, signing in with Google adds Google to that account only
+  when Google runs the address (a Gmail address, or one of an organisation that uses Google
+  Workspace); otherwise we refuse, and you log in with your password. No other Google account, and
+  no other way to sign in, can be added to your account. When you log out of Metz on your
+  phone or delete your account there, the app asks Google to forget Metz's access to your Google
+  account. You can also remove it yourself in your Google account's settings.
 - **Google Maps or Waze**, only if you tap the button to open the place there. From then on their own
   privacy policies apply.
 - **The police or a court**, when the law requires it, or when someone's life or safety is in danger.
@@ -117,8 +130,9 @@ We don't sell, rent or trade your data, and we don't share it with advertisers o
 ## Children and teens
 
 - **Organisers must be at least 16.** We check the date of birth when you sign up, in the app and
-  again on our server. If you're younger, we refuse, and delete your email and password from our
-  database within 10 minutes, except a record of something we did to your sign-up with our own tools,
+  again on our server, also when you sign in with Google (Google then gives us your email and your
+  Google account's number before we ask your date of birth). If you're younger, we refuse, and delete your
+  email and password (or Google account ID) from our database within 10 minutes, except a record of something we did to your sign-up with our own tools,
   which keeps the email for up to a day (our service providers' logs keep a copy of the email for as
   long as they keep logs). We also delete accounts that belong to someone younger.
 - **Guests need no account**, so we don't know their age. A guest can be a child. That's why we keep

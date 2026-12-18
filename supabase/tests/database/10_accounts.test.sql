@@ -17,7 +17,7 @@ begin
     execute format('grant execute on function %s to anon, authenticated', f);
   end loop;
 end $$;
-select plan(121);
+select plan(122);
 
 -- Act as a signed-in user, with the claims Supabase Auth puts in the access token. Each test user's
 -- session has the user's own id; pass another to act with a session that no longer exists.
@@ -59,6 +59,12 @@ insert into auth.users (id, email, email_confirmed_at, created_at) values
   ('00000000-0000-0000-0000-00000000000e', 'e@example.test', now(), now() - interval '10 minutes'),
   ('00000000-0000-0000-0000-0000000000d1', 'old@example.test', now(), now() - interval '25 hours'),
   ('00000000-0000-0000-0000-0000000000d2', 'new@example.test', now(), now() - interval '23 hours');
+-- A signed up with the emailed code, which gives the account an email identity: its password is what
+-- confirms deleting it.
+insert into auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at)
+values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a',
+        '{"sub": "00000000-0000-0000-0000-00000000000a", "email": "a@example.test",
+          "email_verified": true}', 'email', now(), now());
 insert into auth.sessions (id, user_id)
 select id, id from auth.users where email in ('a@example.test', 'b@example.test', 'c@example.test',
                                               'e@example.test');
@@ -344,8 +350,8 @@ select is((select display_name from public.accounts where id = '00000000-0000-00
 
 -- Deleting an account: only soon after signing in with the password, from a session that still exists.
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
-select throws_ok($$ select public.delete_my_account() $$, '42501', 'Confirm your password first',
-                 'deleting needs a password sign-in');
+select throws_ok($$ select public.delete_my_account() $$, '42501', 'Sign in again first',
+                 'deleting needs a recent sign-in');
 reset role;
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', pg_temp.signed_in('otp', 10));
 select throws_ok($$ select public.delete_my_account() $$, '42501', null,
@@ -359,6 +365,11 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', pg_temp.signed_in(
                       '00000000-0000-0000-0000-0000000000ff');
 select throws_ok($$ select public.delete_my_account() $$, '42501', 'Signed out',
                  'an ended session cannot delete, even after a recent password sign-in');
+reset role;
+-- B has no email identity (an account made with Google has none): a password is not its proof.
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b', pg_temp.signed_in('password', 60));
+select throws_ok($$ select public.delete_my_account() $$, '42501', 'Sign in again first',
+                 'a password sign-in does not delete an account without an email identity');
 reset role;
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', pg_temp.signed_in('password', 60));
 select lives_ok($$ select public.delete_my_account() $$, 'a recent password sign-in deletes the account');

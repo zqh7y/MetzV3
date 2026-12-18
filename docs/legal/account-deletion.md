@@ -3,7 +3,7 @@
 > **Draft, not in force.** Not reviewed by a lawyer, and not legal advice. Google Play requires this page on the web, at a link
 > given in Play Console ([[ACCOUNT_DELETION_URL]]), and account deletion inside the app as well.
 
-**Last updated:** 2026-12-17 · **In force from:** [[EFFECTIVE_DATE]]
+**Last updated:** 2026-12-18 · **In force from:** [[EFFECTIVE_DATE]]
 
 **App:** Metz · **Developer:** Artem Scherban (Israel)
 
@@ -12,8 +12,12 @@ delete your account, we delete it and its data, except the few things listed und
 
 ## In the app
 
-[[IN_APP_DELETION_STEPS]]. You confirm your password first, so someone who picks up your unlocked phone can't delete your account without your password, or your email (where a code to reset the password is sent).
-Your account is deleted at once.
+[[IN_APP_DELETION_STEPS]]. You confirm it's you first, so someone who picks up your unlocked phone can't
+delete your account without your password, or your email (where a code to reset the password is sent).
+An account made with Google has no password: it confirms by choosing that Google account again in
+Google's sign-in. On a phone where that Google account is already signed in, that is a tap, so it
+protects less than a password does. An account made with an email confirms with its password, even if
+Google sign-in was added to it later. Your account is deleted at once.
 
 ## Without the app
 
@@ -29,6 +33,8 @@ first, unless a child's safety means we act at once.
 
 - Your email address, password, account ID, display name, the record that you passed the age check, and
   the record of which terms you accepted
+- If you signed in with Google: your Google account ID, and Google's sign-in data on the phone you
+  delete from. The app also asks Google to forget Metz's access to your Google account
 - The meetings you organised, with their details, places and guests' names. Their links stop working
 - The address your notifications were sent to
 - The login session on your phone (removing the app also removes it)
