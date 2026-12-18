@@ -11,8 +11,10 @@ legal drafts describe V3. Phase 2 (accounts) is in progress: the database part, 
 logic and Google sign-in's logic are built and tested on the local Supabase (Google sign-in against a
 stand-in for Google, never real Google). **The account screens are rebuilt** in the style the owner
 asked for on 18 December (modelled on his screenshots of TikTok's sign-up, smaller and squarer, Inter
-font, one violet), reviewed, and committed and pushed with Google sign-in. The next screen the owner
-asked for is **the main screen**. No users, not on Google Play.
+font, one violet), reviewed, and committed and pushed with Google sign-in. **The main screen is
+built** (18 December): "Hi, (name)" in handwriting, a big violet "New meeting" card, "Your meetings"
+(empty for now), the initial at the top right that opens the account; "New meeting" opens its own
+screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
 
 ## Done
 
@@ -83,6 +85,42 @@ asked for is **the main screen**. No users, not on Google Play.
     real phone or emulator**: only the web build has run.
   - **Development-only switches** (a browser on the dev server, never a release build or a phone):
     `?accent=` another candidate colour, `?google=1` shows the Google row the web never has.
+- **The main screen** (18 December, its contents and look chosen by the owner, twice: first in
+  words, then from screenshots after he found the first version "very boring"):
+  - **Main screen** (`src/app/(app)/index.tsx`, the signed-in group's first screen, the address
+    "/"): the person's initial in a grey square at the top right (opens the account screen, which
+    now has a back arrow), "Hi, (name)" in Pacifico (handwriting), a big violet card "New meeting"
+    with a white plus, its title in Fredoka and "One sentence in, one link out", and "Your meetings"
+    with an empty-state card (a small drawn calendar, "No meetings yet"). With no connection it
+    shows the same "No connection" view as the account screen (one shared piece).
+  - **New meeting** (`src/app/(app)/new-meeting.tsx`): a back arrow, "New meeting", the sentence
+    box (grows as the text does), and "Create meeting", which only says "Coming soon.": nothing typed
+    is saved or sent, and it's forgotten when the screen closes. Phase 3 makes it work.
+  - **Shared pieces** in `src/ui/`: InitialButton, ActionCard, EmptyState, CalendarMark, Greeting,
+    Screen's place at the right of its top bar, Field's several-lines option; theme entries for the
+    greeting and the card's title; Fredoka and Pacifico bundled in `assets/fonts/` with their
+    licences (SIL Open Font License).
+  - **Account deletion** is two taps from the main screen (the initial, then "Delete my account"),
+    written into [account-deletion.md](../legal/account-deletion.md).
+  - **Checked**: every flow in a browser (Playwright, 390x844) against the local Supabase, on a
+    fresh sign-up (code read from the test mailbox): the main screen, the account and back, New
+    meeting (empty, grown to three lines, "Coming soon."), both opened by their address (Back leads
+    to the main screen), no connection on both (Back only on the account's) and "Try again", log
+    out (back to sign up), New meeting's address signed out (sign up shows). Unit tests for the
+    initial (accents, flags, emoji, scripts without capitals, German ß) and for the fonts (every text
+    style names a loaded font and weight), each seen failing once. The initial's pattern compiles
+    with the Hermes compiler (it rejects patterns it can't run). A separate checker, first shown to
+    catch a planted difference, compared the screens with the agreed checklist: five differences
+    fixed and checked again (no Back on the account's offline view, the card's screen-reader hint,
+    a colour name, "Coming soon." staying after an edit, two drawing sizes), and one kept: the
+    shared offline view is titled "Your account" on the main screen too (the owner's to change).
+    A thirteenth independent security review (nothing above low) found two low things, both
+    fixed: New meeting showed its form to a session with no account when the account couldn't be
+    loaded (now the offline view, like the other two screens), and a wrong comment about how "/"
+    reaches sign-up (two screens now share it: Expo Router's own order of the root's route files
+    decides, now written in `src/app/_layout.tsx` with what must never be added). It also checked,
+    on the web preview, that nothing typed in New meeting leaves the screen, and that both fonts
+    are byte for byte the published ones. **Not checked on a phone or emulator.**
 - **Sign in with Google's logic** (asked for by the owner), Android only: Google's own sheet on the
   phone (from the "Continue with Google" row on the sign-up and log-in screens), the token checked by Supabase with a fresh nonce; the
   database keeps only the email, whether it is verified and the Google account's number, and drops the
@@ -143,10 +181,9 @@ asked for is **the main screen**. No users, not on Google Play.
 
 ## In progress
 
-- **Next, asked for by the owner on 18 December: the main screen**, the first screen after logging
-  in: minimal, only what it needs, in the same style. Its contents are to be agreed with the owner
-  before it is built (the plan's phase 3, writing a meeting in one sentence, needs his go and an
-  Anthropic key; the account screen must stay reachable from it).
+- Nothing. **Next is the owner's call**: phase 3 (a meeting from one sentence) needs his go and an
+  Anthropic key, in Supabase's Edge Function secrets, never in the app. Also his to decide: whether
+  the other screens' titles move to Fredoka too (today only the card's title is in it).
 
 ## Waiting on the owner
 
@@ -177,10 +214,13 @@ asked for is **the main screen**. No users, not on Google Play.
 
 ## Next
 
-1. The main screen (its contents agreed with the owner first), then the in-app deletion steps in
-   `docs/legal/account-deletion.md` once the main screen shows the way to the account screen.
+1. The twelfth security review's five low findings (under "Known issues"), unless another session
+   has fixed them.
 2. Phase 3 (create a meeting from one sentence), then the rest, phase by phase, as
-   [plan-v1.md](plan-v1.md) lists.
+   [plan-v1.md](plan-v1.md) lists. Phase 3's server function and the database must refuse a
+   session with no account (no age check, no terms), with tests: the signed-in screens also open
+   for one when the account can't be loaded (thirteenth security review). New meeting must never
+   fill its text from the address, so a forwarded link can't write a meeting.
 3. Phase 6 (moderation) decides what "block" means in Metz, where nobody can message anybody.
 
 ## Never verified, so never claim it works
@@ -232,6 +272,11 @@ asked for is **the main screen**. No users, not on Google Play.
   Providers).
 - Sign-ups by bots: no captcha yet.
 - Sign-up emails through a real email service (only Supabase's local test mailbox so far).
+- The main screen and New meeting on a phone: only the web build has run. In particular Pacifico with
+  a Hebrew name (Android should draw the Hebrew letters in its own font), the sentence box growing by
+  itself (React Native's own behaviour, not seen here), and the initial's pattern running on Hermes
+  (only compiled). On the web, the sentence box grows only where the browser has CSS
+  `field-sizing` (Chrome, Edge, Safari): in Firefox it stays one row and scrolls.
 - The session encryption on a real phone. Tested in Jest with fakes, and Expo's native code was read,
   but no Android or iOS build has run it.
 - No EAS build has been made yet.
@@ -272,8 +317,8 @@ asked for is **the main screen**. No users, not on Google Play.
 - `npm audit` reports 22 moderate issues, none high or critical. All trace back to `glob` and `minimatch`,
   file-matching libraries used by Jest and Expo's build tools, not bundled into the app. Re-run
   `npm audit` after each Expo or Jest update.
-- The app needs an in-app screen listing open-source licences (MIT, Apache, and the Inter font's SIL
-  Open Font License require it) before launch.
+- The app needs an in-app screen listing open-source licences (MIT, Apache, and the SIL Open Font
+  License of Inter, Fredoka and Pacifico require it) before launch.
 - Nothing alerts when a clean-up job fails (unfinished sign-ups, sign-in records): a failed run is only
   a row in `cron.job_run_details`. Add an alert before launch (in the incident plan's to-do list).
 - A registered "METZ" trademark for consumer electronics (class 9) appeared in search results, not

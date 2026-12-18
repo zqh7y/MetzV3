@@ -52,6 +52,13 @@ function Navigator() {
           contentStyle: { backgroundColor: color.background },
         }}
       >
+        {/* Exactly one of these three exists at a time. An address the person can't use (also "/"
+            signed out: it is the main screen's) opens the first of the root's route files whose
+            guard passes, in Expo Router's own order of the files, not this list's: groups and index
+            first, then shorter names, ones with [brackets] last. Today that is always the one of
+            these three that exists. So never add, without a guard, a root group, a root index, or a
+            root screen with a name shorter than finish-sign-up; if one is needed, give these guards
+            redirectTo. */}
         <Stack.Protected guard={state.status === 'signed-out'}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>

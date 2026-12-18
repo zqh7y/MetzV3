@@ -1,11 +1,13 @@
-// The account: the name (editable), the email, the legal pages, logging out, and deleting the
-// account for good, which asks the person to prove it's them again: the password, or Google for an
-// account made with Google (the database deletes only within 5 minutes of either sign-in).
+// The account, opened from the square with the person's initial on the main screen: the name
+// (editable), the email, the legal pages, logging out, and deleting the account for good, which asks
+// the person to prove it's them again: the password, or Google for an account made with Google (the
+// database deletes only within 5 minutes of either sign-in).
 import { useState } from 'react';
 import { View } from 'react-native';
 
 import type { AccountError } from '@/features/account/api';
 import { useAccount } from '@/features/account/AccountProvider';
+import { AccountUnavailable } from '@/features/account/AccountUnavailable';
 import { accountErrorText, displayNameText } from '@/features/account/messages';
 import { checkDisplayName } from '@/features/account/rules';
 import { openLegalPage } from '@/features/legal/open';
@@ -37,9 +39,9 @@ export default function Account() {
   const [password, setPassword] = useState('');
   const [deleteFailure, setDeleteFailure] = useState<AccountError | 'no-password' | null>(null);
   const [busyDeleting, setBusyDeleting] = useState(false);
-  const [retrying, setRetrying] = useState(false);
 
-  if (state.status !== 'ready' && state.status !== 'unavailable') return <Screen>{null}</Screen>;
+  if (state.status === 'unavailable') return <AccountUnavailable back />;
+  if (state.status !== 'ready') return <Screen back>{null}</Screen>;
 
   const logOut = async () => {
     setFailure(null);
@@ -51,26 +53,6 @@ export default function Account() {
       setFailure(result.error);
     }
   };
-
-  if (state.status === 'unavailable') {
-    return (
-      <Screen centered>
-        <Title center>Your account</Title>
-        <Message>{accountErrorText.offline}</Message>
-        <Button
-          label="Try again"
-          busy={retrying}
-          onPress={async () => {
-            setRetrying(true);
-            await refresh();
-            setRetrying(false);
-          }}
-        />
-        <Button label="Log out" variant="secondary" busy={loggingOut} onPress={logOut} />
-        {failure ? <Message>{accountErrorText[failure]}</Message> : null}
-      </Screen>
-    );
-  }
 
   const current = state.account.displayName;
   const changed = name.trim() !== current;
@@ -117,7 +99,7 @@ export default function Account() {
   };
 
   return (
-    <Screen>
+    <Screen back>
       <View style={{ gap: space.sm }}>
         <Title>Your account</Title>
         <Body muted>{state.email}</Body>

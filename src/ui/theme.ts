@@ -90,13 +90,24 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 }
 export const radius = { sm: 4, md: 8 } as const;
 
 /**
- * Inter (assets/fonts, SIL Open Font License, its licence in assets/fonts/OFL.txt), loaded by
- * useAppFonts in fonts.ts in three weights: 400, 600 and 700. Until it loads, or if it can't, the
- * phone's own font is used.
+ * Inter (assets/fonts, SIL Open Font License, its licence in assets/fonts/OFL.txt), the font of every
+ * text but two, loaded by useAppFonts in fonts.ts in three weights: 400, 600 and 700. Until it
+ * loads, or if it can't, the phone's own font is used.
  */
 export const fontFamily = 'Inter';
 
+/**
+ * Two fonts for one place each, the owner's picks of 18 December (SIL Open Font License, licences in
+ * assets/fonts/OFL-*.txt), loaded by useAppFonts in fonts.ts: Pacifico, handwriting, for the main
+ * screen's greeting, and Fredoka, rounded, for the title of the big violet card. Pacifico has no
+ * Hebrew letters: a Hebrew name shows in the phone's own font. Fredoka has them.
+ */
+export const greetingFontFamily = 'Pacifico';
+export const cardFontFamily = 'Fredoka';
+
 export const type = {
+  greeting: { fontFamily: greetingFontFamily, fontSize: 36, lineHeight: 52, fontWeight: '400' },
+  cardTitle: { fontFamily: cardFontFamily, fontSize: 22, lineHeight: 28, fontWeight: '600' },
   title: { fontFamily, fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3 },
   body: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '400' },
   label: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '600' },

@@ -1,14 +1,18 @@
 // A grey box to type in. Its name is the placeholder for the eye and the label for screen readers;
 // on a step screen the title above says what to type. A border in the main colour shows focus, a red
-// one a problem, which is written under the box and read out. Password fields get "Show".
+// one a problem, which is written under the box and read out. Password fields get "Show". A field of
+// several lines (multiline) starts one line high and grows as the text does: on a phone by itself; on
+// the web, where it is a box of a fixed number of rows, one row that the browser sizes to its text.
 import { type Ref, useState } from 'react';
 import {
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
   type TextInputInstance,
   type TextInputProps,
+  type TextStyle,
   View,
 } from 'react-native';
 
@@ -70,7 +74,20 @@ export function Field({
             setFocused(false);
             onBlur?.(event);
           }}
-          style={[type.body, styles.input, { color: color.text, paddingHorizontal: space.md }]}
+          style={[
+            type.body,
+            styles.input,
+            { color: color.text, paddingHorizontal: space.md },
+            // Several lines: sm above and below, centred while it is one line, so the box stays 44
+            // high and the first line sits where a one-line field's text does; then it grows.
+            input.multiline && {
+              paddingVertical: space.sm,
+              alignSelf: 'center',
+              textAlignVertical: 'top',
+            },
+            input.multiline && Platform.OS === 'web' && growsOnWeb,
+          ]}
+          rows={input.multiline && Platform.OS === 'web' ? 1 : undefined}
           {...input}
         />
         {password ? (
@@ -95,6 +112,10 @@ export function Field({
     </View>
   );
 }
+
+// CSS field-sizing: the browser sizes the box to its text (Chrome, Edge and Safari; elsewhere it stays
+// one row and scrolls). Not in React Native's style types, so written as a cast.
+const growsOnWeb = { fieldSizing: 'content' } as TextStyle;
 
 const styles = StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5 },

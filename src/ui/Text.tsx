@@ -18,6 +18,19 @@ export function Title({ style, center, ...props }: Props) {
   );
 }
 
+/** The main screen's greeting ("Hi, Artem"), in handwriting: its title, read first by screen readers. */
+export function Greeting({ style, ...props }: TextProps) {
+  const { type, color } = useTheme();
+  return (
+    <NativeText
+      role="heading"
+      aria-level={1}
+      style={[type.greeting, { color: color.text }, style]}
+      {...props}
+    />
+  );
+}
+
 /** A heading inside a screen. */
 export function Heading({ style, ...props }: Props) {
   const { type, color } = useTheme();

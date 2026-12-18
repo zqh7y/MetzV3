@@ -54,7 +54,6 @@ Values in `[[double brackets]]` are filled in before launch. `npm run release:ch
 | `[[LOG_RETENTION]]` | How long Supabase keeps request logs on the plan in use |
 | `[[BACKUP_RETENTION]]` | How long Supabase keeps backups on the plan in use |
 | `[[ACCOUNT_DELETION_URL]]` | The public web address of the account deletion page |
-| `[[IN_APP_DELETION_STEPS]]` | Where account deletion is in the app, once built |
 | `[[EU_REPRESENTATIVE]]` | The GDPR representative in the EU (needed: Metz is offered worldwide), and the Digital Services Act legal representative (Art. 13) if the lawyer confirms the act needs one |
 | `[[UK_REPRESENTATIVE]]` | The UK GDPR representative in the UK |
 | `[[ANTHROPIC_RETENTION]]` | How long Anthropic keeps what Metz sends to its AI, from its terms |

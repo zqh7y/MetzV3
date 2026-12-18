@@ -12,7 +12,8 @@ delete your account, we delete it and its data, except the few things listed und
 
 ## In the app
 
-[[IN_APP_DELETION_STEPS]]. You confirm it's you first, so someone who picks up your unlocked phone can't
+On the main screen, tap the square with your initial at the top right to open your account, then
+tap **Delete my account**. You confirm it's you first, so someone who picks up your unlocked phone can't
 delete your account without your password, or your email (where a code to reset the password is sent).
 An account made with Google has no password: it confirms by choosing that Google account again in
 Google's sign-in. On a phone where that Google account is already signed in, that is a tap, so it

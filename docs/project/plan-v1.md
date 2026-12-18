@@ -55,8 +55,9 @@ Following the `feature-safety` skill. What could go wrong, and what stops it:
 | Someone faking things | Change another person's meeting, the guest count, or the meeting's status | Only the organiser can change a meeting, enforced by row level security; counts and status are written only by database functions |
 | Someone tricking the AI | Hide instructions in the sentence | The AI has no tools and sees no other data; its answer must fit a fixed form, checked again before saving; the organiser reviews it; guests' words never go to the AI |
 
-**Rules every part must keep:** a report button wherever a meeting appears (app and web); terms
-accepted before posting; minimum data; private meetings private by the database (an unguessable link and
+**Rules every part must keep:** a report button wherever a meeting appears (app and web); an
+account (16+, the current terms accepted) before posting or using the AI, checked by the server: a
+signed-in session alone can be someone who never finished signing up; minimum data; private meetings private by the database (an unguessable link and
 row level security, never just hidden); nothing the app sends trusted for counts, status, roles or
 moderation; no personal data in logs or notification text ("Someone new is coming to your meeting").
 
