@@ -15,8 +15,7 @@ font, one main colour), reviewed, and committed and pushed with Google sign-in. 
 rebuilt** (18 December) as a map screen like Airbnb's, the owner's pick: Google's map across the top
 (on Android; a grey space on the web preview), a white "Hi, (name)" pill floating on it that opens
 the account, and a white sheet over the map's bottom with "Your meetings" (none yet) and a square
-"Create meeting". **Phase 3 (a meeting from one sentence) is built** (18 December, not committed
-yet): the meetings table, two server functions (Claude Haiku 5.5 fills in the form; Google's Geocoding
+"Create meeting". **Phase 3 (a meeting from one sentence) is built** (18 December, pushed): the meetings table, two server functions (Claude Haiku 5.5 fills in the form; Google's Geocoding
 finds the address's map point), New meeting, the meeting screen and its editing, and the main screen's
 sentence box, next meeting, Upcoming and Past, and pins on a pastel map. Tried end to end on the local
 Supabase with stand-ins for Anthropic and Google: **the real AI and the real Google look-up have
@@ -246,10 +245,9 @@ never been called**, and they need the owner's two keys. No users, not on Google
 
 ## In progress
 
-- Phase 3 is built, checked and reviewed (an independent security review: nothing critical or high,
-  one medium and eight low findings, fixed or written down under "Known issues"; decisions of 18
-  December). The web preview is updated for the owner to try it, with a stand-in for the AI (simple
-  rules, not Claude). Waiting for his test and his go to commit and push.
+- Phase 3 is pushed (18 December), after the owner tried it in the web preview (a stand-in for the
+  AI there, simple rules, not Claude). Next, by his ask: making the app look and feel better and
+  bring people back, the plan to be agreed with him first.
 
 ## Waiting on the owner
 
