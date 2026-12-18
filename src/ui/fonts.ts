@@ -1,10 +1,10 @@
 // Loads Metz's fonts, each as a family with its weights (SDK 58's family definitions), so screens
 // write a fontFamily and a fontWeight (theme.ts): Inter for everything, Bricolage Grotesque for the
-// screens' titles. The root layout keeps the splash screen up until this is done; if a file fails to
+// screens' titles, Playfair Display's italic for "Hi," on the main screen. The root layout keeps the splash screen up until this is done; if a file fails to
 // load, the phone's own font is used instead.
 import { type FontFamilyDefinition, useFonts } from 'expo-font';
 
-import { fontFamily, titleFontFamily } from './theme';
+import { fontFamily, greetingFontFamily, titleFontFamily } from './theme';
 
 export const fontFamilies: FontFamilyDefinition[] = [
   {
@@ -22,6 +22,16 @@ export const fontFamilies: FontFamilyDefinition[] = [
         path: require('../../assets/fonts/BricolageGrotesque-ExtraBold.ttf'),
         weight: 800,
         style: 'normal',
+      },
+    ],
+  },
+  {
+    fontFamily: greetingFontFamily,
+    fontDefinitions: [
+      {
+        path: require('../../assets/fonts/PlayfairDisplay-MediumItalic.ttf'),
+        weight: 500,
+        style: 'italic',
       },
     ],
   },

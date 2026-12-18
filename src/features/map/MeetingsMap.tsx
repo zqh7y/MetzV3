@@ -10,13 +10,15 @@ type Props = {
   style?: StyleProp<ViewStyle>;
   /** The map's height. */
   height: number;
-  /** Points at the top that the "Hi," pill covers. */
+  /** Points at the top that something covers (the status bar). */
   topInset: number;
-  /** Points at the bottom that the sheet covers: the start area is fitted above them. */
+  /** Points at the bottom that something covers: the start area is fitted above them. */
   bottomInset: number;
   /** The organiser's meetings that have a map point: the places they typed, nothing else. */
   points?: MapPoint[];
   onPointPress?: (id: string) => void;
+  /** Only decoration (the main screen's strip): it can't be dragged, zoomed or turned. */
+  still?: boolean;
 };
 
 export type MapPoint = { id: string; lat: number; lng: number; title: string };

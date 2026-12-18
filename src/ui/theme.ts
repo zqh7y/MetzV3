@@ -70,6 +70,8 @@ export type Palette = {
   /** Where the accent runs to on the big surfaces (accentFill); the accent itself where it doesn't. */
   accentEnd: string;
   accentEndPressed: string;
+  /** A soft tint of the accent, under the mark on the main screen's "Next up" (no words on it). */
+  accentSoft: string;
   onAccent: string;
   /**
    * The border of the field being typed in, and every field's caret: the accent, deep enough to see
@@ -105,6 +107,7 @@ export function makePalette(accent: string, accentEnd: string = accent): Palette
     accentPressed: mix(accent, '#000000', 0.15),
     accentEnd,
     accentEndPressed: mix(accentEnd, '#000000', 0.15),
+    accentSoft: mix(accent, '#FFFFFF', 0.88),
     focus: readableOn(accent, [neutral.surface], 3),
     dangerPressed: mix(neutral.danger, '#000000', 0.15),
     link: readableOn(accent, [
@@ -124,6 +127,14 @@ export const accentName: AccentName = isAccentName(preview.accent)
 export const palette: Palette = makePalette(accentChoices[accentName], accentEnds[accentName]);
 
 /**
+ * A strip that fades into a colour from top to bottom: the bottom of the main screen's map strip,
+ * into the page. The colour is #RRGGBB, as every colour of the palette is.
+ */
+export function fadeInto(colour: string): ViewStyle {
+  return { backgroundImage: `linear-gradient(180deg, ${colour}00, ${colour})` };
+}
+
+/**
  * A big surface in the main colour (the main button): the accent running into
  * accentEnd, darker while pressed. The plain accent stays underneath, for anything that can't draw
  * the gradient.
@@ -139,18 +150,34 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 }
 
 /**
  * Corners: sm for the checkbox; md for fields, buttons, rows and chips; lg for New meeting's large
- * button and the main screen's white cards; xl for New meeting's white card (the owner's pick "A Soft
- * and rounded") and the top of the main screen's sheet. The main screen's "Create meeting" has square
- * corners (the owner's ask of 18 December).
+ * button and the main screen's cards and its box for Metz AI; xl for New meeting's white card (the
+ * owner's pick "A Soft and rounded"). The main screen's "Create meeting" has md too (the owner's
+ * "round but not too much", 18 December; it had square corners before).
  */
 export const radius = { sm: 4, md: 8, lg: 16, xl: 24 } as const;
 
 /**
- * The soft shadows, in the text's colour, faint: card under New meeting's sentence box and the main
- * screen's white cards, low under the round Back (the owner's pick "A Soft and rounded"); float
- * under what floats on the map (the main screen's "Hi," pill), a little darker so it stands out from
- * the streets; sheet over the map's bottom edge, where the white sheet starts. Only decoration: a
- * phone that can't draw them shows the cards without.
+ * The colours of the ring around the main screen's box for Metz AI (PromptBox), turning slowly:
+ * Metz's pink and orange, then yellow, mint, blue and violet, and back to pink, so the ring has no
+ * seam. The owner's ask of 18 December: "like in Google's AI", a moving rainbow that says it's a
+ * prompt, not a search. Only decoration: the yellow and the mint are pale on white, and what marks
+ * the box is its soft glow and the words in it ("Metz AI", the example, the send button).
+ */
+export const rainbow = [
+  '#FD5A81',
+  '#FF8C3D',
+  '#FFC94D',
+  '#4DD4A8',
+  '#4D8DFF',
+  '#9B6CFF',
+  '#FD5A81',
+] as const;
+
+/**
+ * The soft shadows, faint: card under New meeting's sentence box and low under the round Back (the
+ * owner's pick "A Soft and rounded"), both in the text's colour; glow around the main screen's box
+ * for Metz AI, pink on its left and violet on its right like its ring, stronger while it is typed in
+ * (glowFocus). Only decoration: a phone that can't draw them shows the boxes without.
  */
 export function shadowsFor(color: Pick<Palette, 'text'>) {
   // #RRGGBB plus its opacity as two more hex digits.
@@ -161,8 +188,8 @@ export function shadowsFor(color: Pick<Palette, 'text'>) {
   return {
     card: { boxShadow: `0 1px 2px ${ink(0.04)}, 0 12px 32px ${ink(0.08)}` },
     low: { boxShadow: `0 1px 2px ${ink(0.04)}, 0 4px 16px ${ink(0.06)}` },
-    float: { boxShadow: `0 1px 2px ${ink(0.08)}, 0 4px 14px ${ink(0.16)}` },
-    sheet: { boxShadow: `0 -2px 16px ${ink(0.1)}` },
+    glow: { boxShadow: `-8px 6px 24px ${rainbow[0]}29, 8px 6px 24px ${rainbow[5]}29` },
+    glowFocus: { boxShadow: `-8px 6px 28px ${rainbow[0]}4D, 8px 6px 28px ${rainbow[5]}4D` },
   } satisfies Record<string, ViewStyle>;
 }
 
@@ -183,6 +210,15 @@ export const fontFamily = 'Inter';
  */
 export const titleFontFamily = 'BricolageGrotesque';
 
+/**
+ * Playfair Display (assets/fonts, SIL Open Font License, its licence in
+ * assets/fonts/OFL-PlayfairDisplay.txt), only for "Hi," on the main screen, in one face: Medium
+ * (500), italic. The owner's ask of 18 December: "Hi," in a curved, elegant font, calmer than a
+ * script, and the name in another font that goes with it (the titles' font). It has no Hebrew
+ * letters: a Hebrew greeting would show in the phone's font.
+ */
+export const greetingFontFamily = 'PlayfairDisplay';
+
 export const type = {
   /** New meeting's big title. */
   display: { fontFamily, fontSize: 32, lineHeight: 38, fontWeight: '700', letterSpacing: -0.6 },
@@ -190,7 +226,7 @@ export const type = {
   lead: { fontFamily, fontSize: 16, lineHeight: 24, fontWeight: '400' },
   /** What's typed in New meeting's sentence box. */
   entry: { fontFamily, fontSize: 18, lineHeight: 26, fontWeight: '400' },
-  /** The large button's words (New meeting), and the main screen's "Hi," pill. */
+  /** The large button's words (New meeting). */
   labelLarge: { fontFamily, fontSize: 16, lineHeight: 22, fontWeight: '600' },
   /** Every screen's title but New meeting's (display). */
   screenTitle: {
@@ -204,6 +240,35 @@ export const type = {
   body: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '400' },
   label: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '600' },
   small: { fontFamily, fontSize: 12, lineHeight: 16, fontWeight: '400' },
+  /** The words on a small pill in the main colour: the main screen's countdown ("in 2 days"). */
+  badge: { fontFamily, fontSize: 12, lineHeight: 16, fontWeight: '600' },
+  /** "Hi," on the main screen, in an elegant italic; the font's own line is 32 high at 24. */
+  greeting: {
+    fontFamily: greetingFontFamily,
+    fontSize: 24,
+    lineHeight: 32,
+    fontWeight: '500',
+    fontStyle: 'italic',
+  },
+  /** The name after "Hi," on the main screen, in the titles' font, as "metz" beside it is. */
+  greetingName: {
+    fontFamily: titleFontFamily,
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '800',
+    letterSpacing: -0.3,
+  },
+  /**
+   * "metz" beside the Folded Pin mark (Logo), in the titles' font: a little smaller than the name
+   * beside it, far smaller than the title (the owner found it too big at 22, 18 December).
+   */
+  logo: {
+    fontFamily: titleFontFamily,
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: '800',
+    letterSpacing: -0.3,
+  },
   button: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '600' },
   code: { fontFamily, fontSize: 18, lineHeight: 24, fontWeight: '600' },
 } as const;
@@ -218,16 +283,10 @@ export const controlHeight = 44;
 export const controlHeightLarge = 52;
 
 /**
- * Height of the main screen's "Hi," pill floating on the map, at least: a little more than a
- * control's, as the floating pill in the owner's pick. It grows with the phone's text size.
+ * The height of the main screen's map strip, under the status bar (the owner's ask of 18 December: a
+ * little map as decoration, 100 high and the full width, after the map screen like Airbnb's).
  */
-export const pillHeight = controlHeight + space.xs;
-
-/**
- * How much of the main screen's height the map takes before the white sheet over its bottom starts
- * (the owner's pick of 18 December: a map with a sheet under it, as Airbnb's map screen).
- */
-export const mapShare = 0.48;
+export const mapStripHeight = 100;
 
 export type Theme = {
   color: Palette;

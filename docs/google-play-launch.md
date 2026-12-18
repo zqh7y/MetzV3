@@ -55,7 +55,7 @@ The answers are drafted from what the app really does; **you** submit them.
 | ⬜ | Child safety standards | Standards URL, and the named contact (Artem Scherban). Self-certify the in-app reporting |
 | ✅ | Location permission declaration | Not needed: the app asks for no location. (Apps requesting precise location must declare it from 27 January 2027.) `app.json` blocks the three location permissions, so no package (expo-maps adds them if its plugin is ever asked to) can bring them in, and the permissions test checks it |
 | ⬜ | App access | Reviewers need a working test account, because the app needs sign-in |
-| ⬜ | Store listing | Name, icon, screenshots, descriptions, in Hebrew and English. The category (Social, Events…) decides whether the child safety standards form is required |
+| ⬜ | Store listing | Name, icon (512 by 512: `assets/images/icon.png` made smaller; the Folded Pin, 18 December), screenshots, descriptions, in Hebrew and English. The category (Social, Events…) decides whether the child safety standards form is required |
 
 ## 4. Only you can do these
 
@@ -71,7 +71,7 @@ The answers are drafted from what the app really does; **you** submit them.
 | ⬜ | Geocoding key | In the same Google Cloud project: enable the **Geocoding API**, create a second API key restricted to that one API (no app or address restriction fits an Edge Function), set a daily quota cap and a budget alert, and save it only in the hosted Supabase project's Edge Function secrets as `GOOGLE_GEOCODING_API_KEY` (`npx supabase secrets set`), never in the app or the repository | Owner |
 | ⬜ | Anthropic key | An Anthropic API key for Metz's organisation, with a monthly spend limit, saved only in the Edge Function secrets as `ANTHROPIC_API_KEY`; before that, the data processing addendum and how long Anthropic keeps requests (the inventory's `toConfirm`). Then try real Hebrew and English sentences with Claude Haiku 5.5 | Owner |
 | ⬜ | Someone to work the moderation queue and the child safety contact address | Google expects reports to be acted on in a timely way |
-| ⬜ | Business steps: trademark search for "Metz", accountant, domain and professional email, two-factor sign-in everywhere | [`legal/business-checklist.md`](legal/business-checklist.md) |
+| ⬜ | Business steps: trademark search for "Metz" and its logo (the Folded Pin), accountant, domain and professional email, two-factor sign-in everywhere | [`legal/business-checklist.md`](legal/business-checklist.md) |
 
 ## 5. The law (for the lawyer to confirm)
 

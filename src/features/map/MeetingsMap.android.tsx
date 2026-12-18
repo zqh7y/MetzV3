@@ -1,4 +1,4 @@
-// The main screen's map on Android: Google Maps (the owner's choice of 18 December), through Expo's
+// The main screen's map on Android (since 18 December a still strip 100 high at the top): Google Maps (the owner's choice of 18 December), through Expo's
 // own map package. It starts on the first meeting's pin, or with none on the country of the phone's
 // region setting (start-area.ts), and never shows or asks for where the phone is: location is off here and its permissions are blocked in
 // app.json. Places, roads and nothing else: shops, sights and transit stops are hidden, and tapping
@@ -15,13 +15,15 @@ type Props = {
   style?: StyleProp<ViewStyle>;
   /** The map's height. */
   height: number;
-  /** Points at the top that the "Hi," pill covers: the start area is fitted below them. */
+  /** Points at the top that something covers (the status bar): the start area is fitted below them. */
   topInset: number;
-  /** Points at the bottom that the sheet covers: the start area is fitted above them. */
+  /** Points at the bottom that something covers: the start area is fitted above them. */
   bottomInset: number;
   /** The organiser's meetings that have a map point: the places they typed, nothing else. */
   points?: MapPoint[];
   onPointPress?: (id: string) => void;
+  /** Only decoration (the main screen's strip): it can't be dragged, zoomed or turned. */
+  still?: boolean;
 };
 
 export type MapPoint = { id: string; lat: number; lng: number; title: string };
@@ -56,6 +58,7 @@ export function MeetingsMap({
   bottomInset,
   points = [],
   onPointPress,
+  still = false,
 }: Props) {
   const { width } = useWindowDimensions();
   // Read once: where the map starts. The region code never leaves the phone.
@@ -100,6 +103,11 @@ export function MeetingsMap({
         indoorLevelPickerEnabled: false,
         tiltGesturesEnabled: false,
         togglePitchEnabled: false,
+        ...(still && {
+          scrollGesturesEnabled: false,
+          zoomGesturesEnabled: false,
+          rotationGesturesEnabled: false,
+        }),
       }}
     />
   );

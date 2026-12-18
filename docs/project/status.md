@@ -99,7 +99,7 @@ never been called**, and they need the owner's two keys. No users, not on Google
     real phone or emulator**: only the web build has run.
   - **Development-only switches** (a browser on the dev server, never a release build or a phone):
     `?accent=` another candidate colour, `?google=1` shows the Google row the web never has.
-- **The main screen** (18 December; `src/app/(app)/index.tsx`, the signed-in group's first screen,
+- **The main screen** (18 December; since the look's step 1 only a strip of map, see "In progress"; `src/app/(app)/index.tsx`, the signed-in group's first screen,
   the address "/"), a map screen like Airbnb's, the owner's pick after a drawing of his and a loud
   version he turned down ([decisions.md](decisions.md)):
   - **The map**, from the very top of the screen, under the status bar: Google Maps on Android
@@ -110,7 +110,7 @@ never been called**, and they need the owner's two keys. No users, not on Google
     build (`GOOGLE_MAPS_ANDROID_API_KEY`, see "Waiting on the owner"): with none, a development or
     preview build shows a blank map and a production build stops. Whatever the map will show can
     only be places organisers type for their meetings: Metz never asks where anyone is.
-  - **"Hi, (name)" on a white pill** floating on the map near the top, centred, with a soft shadow:
+  - **"Hi, (name)" on a white pill** floating on the map near the top (centred; at the top left since the look's step 1, and only words with no pill since 18 December, see "In progress"), with a soft shadow:
     it opens the account (lavender grey while pressed; a long name ends in "…").
   - **A white sheet** over the map's bottom, from 48% of the screen's height down, with rounded top
     corners and a soft shadow, the map running on under its corners: "Your meetings" (the screen's
@@ -153,9 +153,9 @@ never been called**, and they need the owner's two keys. No users, not on Google
     functions' refusals and answers, the limits, the point flow; a browser walkthrough at 390 by 844
     from the main screen's idea chip to a posted, edited and listed meeting, with no console errors.
     Unit tests for the shared rules, including Israel's clock change.
-- **Shared pieces** in `src/ui/`: new, `NameButton` (the "Hi, (name)" pill, 48 high or more with a bigger text size); Button's
-  `square` (no rounded corners); theme entries for the map's share of the screen, the pill's height and two shadows
-  (under what floats on the map, over the map's bottom edge). Removed with the old main screen: the
+- **Shared pieces** in `src/ui/`: new, `NameButton` (the "Hi, (name)" pill, 48 high or more with a bigger text size; only words since 18 December); Button's
+  `square` (no rounded corners; removed again the same day, when "Create meeting" got corners of 8); theme entries for the map's share of the screen, the pill's height and two shadows
+  (under what floats on the map, over the map's bottom edge; all three gone since, with the pill and the sheet). Removed with the old main screen: the
   round initial, the photo card, the empty-list card, the greeting by the clock and the date, the
   section title, the photo (`assets/photos/friends.jpg`), the pink glow, the pale pink, one text
   style and Button's arrow; and with the loud version that followed, Pacifico (the handwriting
@@ -246,8 +246,47 @@ never been called**, and they need the owner's two keys. No users, not on Google
 ## In progress
 
 - Phase 3 is pushed (18 December), after the owner tried it in the web preview (a stand-in for the
-  AI there, simple rules, not Claude). Next, by his ask: making the app look and feel better and
-  bring people back, the plan to be agreed with him first.
+  AI there, simple rules, not Claude).
+- **The look, step 1** (18 December, pushed): by his ask, making the app look and feel
+  better and bring people back, from Gemini's drawings he liked, in three steps. Step 1, built:
+  - **The Folded Pin logo** (his pick of Gemini's six) as the app icon, Android's adaptive and themed
+    icons, the splash screen (white on pink), the browser tab, and beside "metz" in the app
+    (`src/ui/Logo.tsx`). Expo's logo is gone, the iOS one too.
+  - **The main screen restyled** to Gemini's drawing ([decisions.md](decisions.md) lists what was taken
+    and what was left out, and why): the pill at the map's top left, the logo by the title, a send
+    arrow in the sentence box (since replaced by the box for Metz AI, below), ideas with an emoji, "Next up" on a soft
+    card with a pink-orange countdown pill and the mark on a soft pink tile, tabs with a line under
+    the chosen one, and how soon each upcoming meeting starts. The countdown
+    (`countdown` in `src/features/meetings/when.ts`) counts days on the calendar of the meeting's time
+    zone; 7 unit tests, each rule seen failing once (4 breakages).
+  - Checked: typecheck, lint, the unit tests, and the web preview at 390 and 320 wide (with meetings,
+    with none, the Past tab, the send arrow opening New meeting), no console errors. On a 320-wide
+    phone "Your meetings" takes two lines beside the logo. **Not checked on a phone**: the icons, the
+    splash and the screen were only seen in a browser and as drawings of the icon files.
+  - **The big map is off the main screen** (the owner's ask, 18 December, after step 1): a white page
+    in the shared screen frame, with **a still map strip 100 high and the full width at the very top**
+    as decoration (Google's map with the meetings' pins on Android, the drawing on the web preview),
+    then the pill and the logo, then the rest as above. The strip on a phone, and Google's logo on it,
+    were never seen (no Android build has run).
+  - **"Hi, (name)" without its pill, a smaller logo, and the box for Metz AI** (the owner's asks,
+    18 December): the greeting is only words, a wave and an arrow, with no background even while
+    pressed, "Hi," in an elegant italic (Playfair Display, a new font file) and the name in the
+    titles' font; the logo is smaller; the map strip fades into the page. The sentence box is now the box
+    for Metz AI (`src/ui/PromptBox.tsx`): a ring of Metz's colours turning slowly around it, a soft
+    glow, "Metz AI" with a sparkle, and a send arrow on a square with round corners that can't be
+    pressed while the box is empty. "Create meeting" sits on a soft grey dock with a dashed line
+    along its top (`Screen`'s `dock`, only on the main screen). Checked in the web preview at 390 and 320 wide: the ring turns, stands still when the
+    browser asks for less motion, the arrow is off while empty and on after an idea, and opens New
+    meeting; no console errors. **Not seen on a phone**: the turning ring (React Native's own
+    animation on the phone's screen thread, the gradient drawn by the new architecture), the glow,
+    and the fade over Google's map.
+  - **The wave by the name is a picture**: Microsoft's flat waving hand from Fluent Emoji (MIT
+    licence, `assets/images/LICENSE-fluent-emoji.txt`), the owner's pick after Gemini's hands
+    looked bad, in place of the phone's 👋. **"Create meeting" has corners of 8**, a little round (the
+    owner's ask), like the app's other buttons.
+  - Next: step 2 (New meeting and "Check your meeting" in Gemini's look), then step 3 (a pin and an
+    emoji for each kind of meeting, which needs a database column, and vibration, which needs a new
+    package, asked first).
 
 ## Waiting on the owner
 
@@ -450,8 +489,9 @@ never been called**, and they need the owner's two keys. No users, not on Google
   browser walkthroughs run by hand (Playwright against the local Supabase); the unit tests cover the
   rules those screens call, not the screens. Render tests need a testing library (React Native
   Testing Library is the usual one): to add before the screens grow.
-- The app icon, splash screen and favicon are the Expo template's (Expo's logo). Replace them before any
-  build anyone else sees.
+- The Folded Pin logo (the app icon, 18 December) hasn't been searched as a trademark: add it to the
+  trademark search for "Metz" before launch. It was drawn from Gemini's picture; Google's and Gemini's terms on who owns what Gemini draws are for the lawyer to
+  confirm.
 - Some packages came with the Expo template and nothing uses them yet (marked in
   [tech-stack.md](tech-stack.md)), and Reanimated is unused since the screens were
   rebuilt without 3D or motion. Remove the ones still unused before launch.
@@ -461,8 +501,9 @@ never been called**, and they need the owner's two keys. No users, not on Google
 - `npm audit` reports 22 moderate issues, none high or critical. All trace back to `glob` and `minimatch`,
   file-matching libraries used by Jest and Expo's build tools, not bundled into the app. Re-run
   `npm audit` after each Expo or Jest update.
-- The app needs an in-app screen listing open-source licences (MIT, Apache, and the SIL Open Font
-  License of Inter and Bricolage Grotesque require it) before launch.
+- The app needs an in-app screen listing open-source licences (MIT, Apache, the SIL Open Font
+  License of Inter, Bricolage Grotesque and Playfair Display, and the MIT notice of Microsoft's
+  Fluent Emoji for the waving hand, require it) before launch.
 - Nothing alerts when a clean-up job fails (unfinished sign-ups, sign-in records): a failed run is only
   a row in `cron.job_run_details`. Add an alert before launch (in the incident plan's to-do list).
 - A registered "METZ" trademark for consumer electronics (class 9) appeared in search results, not

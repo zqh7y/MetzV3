@@ -16,8 +16,6 @@ type Props = {
   disabled?: boolean;
   accessibilityHint?: string;
   size?: 'regular' | 'large';
-  /** No rounded corners. */
-  square?: boolean;
 };
 
 export function Button({
@@ -28,7 +26,6 @@ export function Button({
   disabled = false,
   accessibilityHint,
   size = 'regular',
-  square = false,
 }: Props) {
   const { color, radius, type, space } = useTheme();
   const inactive = disabled || busy;
@@ -55,7 +52,7 @@ export function Button({
         styles.base,
         {
           minHeight: large ? controlHeightLarge : controlHeight,
-          borderRadius: square ? 0 : large ? radius.lg : radius.md,
+          borderRadius: large ? radius.lg : radius.md,
           paddingHorizontal: space.md,
           backgroundColor: pressed ? look.down : look.rest,
         },
