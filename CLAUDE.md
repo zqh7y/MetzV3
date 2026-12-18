@@ -100,7 +100,8 @@ Never claim "no bugs" or "fully secure". Say what was checked and what was not.
   (`src/lib/supabase-key.ts`). Both use the same rules; `__tests__/app-config-test.ts` fails if they differ.
 
 **Auth and sessions**
-- Email confirmation on. Strong minimum password rules. Rate limits on.
+- Email confirmation on. Passwords of 6 characters or more, with a letter and a digit (the owner's choice of
+  18 December, shorter than most guidance's 8: see `docs/project/decisions.md`). Rate limits on.
 - The session is stored encrypted on the device: `src/lib/auth-storage.ts` (AES-256-GCM, key in the
   Keychain/Keystore). Never read or write the session any other way.
 - Re-authenticate before sensitive actions (change email or password, delete account).

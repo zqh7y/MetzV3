@@ -43,7 +43,7 @@ bold, a white card with a photo, "Plan a meetup in one sentence." and "Start wri
   when the documents, `app.json` or `package.json` drift from it. The services not chosen yet (map, web
   host, email) are placeholders. Not reviewed by a lawyer.
 - **Accounts in the database** (phase 2, part 1): the `accounts` table with row level security; sign-up
-  in two steps (the email confirmed by an 8-digit code, then the password; then `create_my_account`
+  in two steps (the email confirmed by a 6-digit code, then the password; then `create_my_account`
   checks 16+, the terms version and the display name, and never stores the date of birth; an
   under-16's sign-up is deleted at once, and the copy of what they did in the sign-in records within
   10 minutes); renaming, creating and deleting only from a session that still exists; deleting only
@@ -63,7 +63,7 @@ bold, a white card with a photo, "Plan a meetup in one sentence." and "Start wri
   - **Flow**: sign up is the first screen (email, or "Continue with Google" on Android; "Already have
     an account? Log in" in a grey band at the bottom), then birthday (under 16 stops here with "Not
     yet", remembered on the phone, before anything is sent), password, name and the terms checkbox,
-    then the emailed 8-digit code, and the account is made. Log in with "Forgot password?" (email,
+    then the emailed 6-digit code, and the account is made. Log in with "Forgot password?" (email,
     code, new password). "Finish signing up" for a confirmed email with no account yet (also after
     Google). The account screen: the email under the title, rename, the legal pages as one grey
     list, log out, delete (asks for the password, or Google for an account made with Google). What the steps were told (password, name, date of
@@ -81,7 +81,8 @@ bold, a white card with a photo, "Plan a meetup in one sentence." and "Start wri
     main button and the big card (React Native's own gradient), plain pink for the ticked box, a
     deeper pink computed by the theme for the focus border and the caret (to show on grey) and for
     links (to read at 4.5 to 1); white words on the pink-orange read at only 2.3 to 3 to 1, his
-    choice (it replaced violet `#6D3BF5`); corners of 8; controls 44 high; Inter font (Hebrew in the phone's own font, the owner's choice);
+    choice (it replaced violet `#6D3BF5`); corners of 8; controls 44 high; Inter font (Hebrew in the phone's own font, the owner's choice), and every screen's
+    title big in Bricolage Grotesque (18 December; the main screen and New meeting keep theirs);
     each screen only its title, fields and actions. Shared pieces in `src/ui/` (Screen, Button,
     RowButton, LinkList, Field, EmailField with domain chips, DateField, CodeField, Checkbox, Message,
     Band, OrDivider, Loading, Text) and every value in `src/ui/theme.ts`; screens never write a colour or
@@ -292,14 +293,18 @@ bold, a white card with a photo, "Plan a meetup in one sentence." and "Start wri
   stack; the hosted project needs the same set by hand (Authentication settings), and the safety review
   in plan-v1.md relies on every one:
   - confirm email on, and **confirm phone on** (without it, sign-up answers "User already registered");
-  - 10-character passwords with letters and digits; secure password change and require the current
+  - passwords of 6 characters or more, with letters and digits (the owner's choice of 18 December);
+    secure password change and require the current
     password on; secure email change (both addresses confirm) on;
-  - 8-digit email codes valid 10 minutes (600 seconds); one email per address per minute;
+  - 6-digit email codes valid 5 minutes (300 seconds; the owner's choice of 18 December); one email
+    per address per minute;
   - rate limits per IP address: 30 sign-ups and sign-ins, and 30 code checks, per 5 minutes; the email
     limit raised from 2 an hour once the email service is connected, with an alert on emails sent.
     **The local Auth server doesn't apply the per-address limits, so they were never seen working**:
     on the hosted project, send 31 code checks from one computer, each claiming a different address
-    (`X-Forwarded-For`), and the 31st must be refused;
+    (`X-Forwarded-For`), and the 31st must be refused; then, if the hosted project accepts IPv6, 31
+    checks from different IPv6 addresses of one /64 range, and the 31st must be refused too (if it
+    isn't, codes can be guessed in minutes: see "Known issues");
   - that someone who signs up another person's email first never gets in: the protection relies on
     how this version of the login server (GoTrue v2.199) handles a code sign-in. Try the same orders as
     plan-v1.md's safety review against the hosted project before launch, and after Supabase updates
@@ -359,6 +364,23 @@ bold, a white card with a photo, "Plan a meetup in one sentence." and "Start wri
 
 ## Known issues to fix
 
+- **Shorter codes and passwords, by the owner's choice** (18 December): email codes have 6 digits and
+  work for 5 minutes (they were 8 digits for 10 minutes), and passwords need only 6 characters (they
+  needed 10). Supabase Auth never locks a code after wrong guesses, only slows each internet address
+  (30 checks per 5 minutes), so a password-reset code is about 100 times easier to guess than before:
+  someone with about a thousand internet addresses could expect to guess one for a chosen account in a
+  few hours (with 8 digits, about two weeks), while the person gets a reset email for every new code.
+  That assumes the attacker is short of addresses: Supabase Auth counts every IPv6 address on its own,
+  so if the hosted project lets IPv6 through, one rented server (which usually has a whole /64 range)
+  could guess as fast as it can send: about 15 to 20 minutes at 1,000 checks a second (28 hours with 8
+  digits). A guessed sign-up code also allows a takeover in advance: someone signs up a Gmail address
+  with no Metz account yet, guesses its code and sets a password; when the real owner later taps
+  "Continue with Google", Google is joined to that account and the first person keeps the password.
+  **Left open by the owner's choice** (18 December); refusing to join Google to an account that has a
+  password would close it.
+  Short common passwords ("abc123") are now allowed, and they are the first ones attackers try. Ways
+  to win it back if needed: 8 digits again, a check against leaked passwords (a paid Supabase
+  feature), or a limit per account (Supabase Auth has none).
 - **White words on the main colour are hard to read**: the owner's pink-orange (18 December) gives
   white words 2.3 to 3 to 1, below the 4.5 to 1 the rest of the app keeps (WCAG AA). People with low
   vision, or in bright sun, may struggle with the main buttons. His choice, made knowing it; the
@@ -393,7 +415,7 @@ bold, a white card with a photo, "Plan a meetup in one sentence." and "Start wri
   file-matching libraries used by Jest and Expo's build tools, not bundled into the app. Re-run
   `npm audit` after each Expo or Jest update.
 - The app needs an in-app screen listing open-source licences (MIT, Apache, and the SIL Open Font
-  License of Inter require it) before launch. The main screen's photo is under
+  License of Inter and Bricolage Grotesque require it) before launch. The main screen's photo is under
   the Unsplash License, which asks for no credit; crediting its photographer there would be polite.
 - The main screen's photo (`assets/photos/friends.jpg`) was taken from Unsplash's free library by
   its image address (`images.unsplash.com/photo-1529156069898-49953e39b3ac`); its page on Unsplash,

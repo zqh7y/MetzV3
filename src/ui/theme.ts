@@ -171,10 +171,18 @@ export const shadow = shadowsFor(palette);
 
 /**
  * Inter (assets/fonts, SIL Open Font License, its licence in assets/fonts/OFL.txt), the font of every
- * text, loaded by useAppFonts in fonts.ts in three weights: 400, 600 and 700. Until it loads, or if it
- * can't, the phone's own font is used.
+ * text but the screens' titles (titleFontFamily below), loaded by useAppFonts in fonts.ts in three
+ * weights: 400, 600 and 700. Until it loads, or if it can't, the phone's own font is used.
  */
 export const fontFamily = 'Inter';
+
+/**
+ * Bricolage Grotesque (assets/fonts, SIL Open Font License, its licence in
+ * assets/fonts/OFL-BricolageGrotesque.txt), only for the screens' titles ("Sign up for Metz", "Log
+ * in to Metz", each step's question), in one weight: 800. The owner's ask of 18 December: titles in
+ * another font, big and styled. It has no Hebrew letters: a Hebrew title shows in the phone's font.
+ */
+export const titleFontFamily = 'BricolageGrotesque';
 
 export const type = {
   /** The big words of the main screen and New meeting: the greeting, "New meeting". */
@@ -185,6 +193,16 @@ export const type = {
   entry: { fontFamily, fontSize: 18, lineHeight: 26, fontWeight: '400' },
   /** The large buttons' words, and the empty list's title. */
   labelLarge: { fontFamily, fontSize: 16, lineHeight: 22, fontWeight: '600' },
+  /** Every screen's title but the main screen's and New meeting's (display): big, in its own font. */
+  screenTitle: {
+    fontFamily: titleFontFamily,
+    fontSize: 34,
+    // The font's own line is 40.8 high at 34: 40 keeps accents and descenders inside it on Android.
+    lineHeight: 40,
+    fontWeight: '800',
+    letterSpacing: -0.8,
+  },
+  /** A section's heading ("Your plans"), and the action card's title. */
   title: { fontFamily, fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3 },
   body: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '400' },
   label: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '600' },

@@ -1,4 +1,4 @@
-// Signing up, step 5: the emailed code. Typing all 8 digits sends it: the code confirms the email,
+// Signing up, step 5: the emailed code. Typing all the digits sends it: the code confirms the email,
 // then the app sets the password chosen earlier and signs in with it (api.confirmEmail). The screens
 // then move on by themselves to "Finish signing up", which makes the account.
 import { Redirect, router } from 'expo-router';

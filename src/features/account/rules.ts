@@ -86,13 +86,13 @@ export function checkDisplayName(
   return { ok: true, name };
 }
 
-export const PASSWORD_MIN = 10;
+export const PASSWORD_MIN = 6;
 // Supabase Auth refuses passwords longer than 72 bytes (what bcrypt reads).
 const PASSWORD_MAX_BYTES = 72;
 
 export type PasswordProblem = 'too-short' | 'too-long' | 'needs-letter-and-digit';
 
-/** Supabase Auth's rules for Metz (supabase/config.jsonc): 10 or more, with a letter and a digit. */
+/** Supabase Auth's rules for Metz (supabase/config.jsonc): 6 or more, with a letter and a digit. */
 export function checkPassword(
   password: string,
 ): { ok: true } | { ok: false; problem: PasswordProblem } {
@@ -114,7 +114,7 @@ export function checkEmail(input: string): { ok: true; email: string } | { ok: f
 }
 
 /** How many digits the emailed codes have: otp_length in supabase/config.jsonc (a test compares). */
-export const CODE_LENGTH = 8;
+export const CODE_LENGTH = 6;
 
 /** The code from the email, with any spaces the person typed or pasted removed. */
 export function checkCode(input: string): { ok: true; code: string } | { ok: false } {

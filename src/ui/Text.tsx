@@ -5,9 +5,14 @@ import { useTheme } from './theme';
 
 type Props = TextProps & { muted?: boolean; center?: boolean };
 
+/** How far the phone's text size setting may grow a screen's title (see Title). */
+const TITLE_MAX_SCALE = 1.3;
+
 /**
- * The screen's title: one per screen, read first by screen readers. Display: the big words of the
- * main screen and New meeting (the owner's pick "A Soft and rounded").
+ * The screen's title: one per screen, read first by screen readers, big and in the titles' own font
+ * (screenTitle). It grows with the phone's text size up to 1.3 times (44): bigger, one long word
+ * ("community") no longer fits a 320-wide phone and breaks in the middle. Display: the big words of
+ * the main screen and New meeting (the owner's pick "A Soft and rounded").
  */
 export function Title({ style, center, display, ...props }: Props & { display?: boolean }) {
   const { type, color } = useTheme();
@@ -15,8 +20,9 @@ export function Title({ style, center, display, ...props }: Props & { display?: 
     <NativeText
       role="heading"
       aria-level={1}
+      maxFontSizeMultiplier={display ? undefined : TITLE_MAX_SCALE}
       style={[
-        display ? type.display : type.title,
+        display ? type.display : type.screenTitle,
         { color: color.text },
         center && { textAlign: 'center' },
         style,

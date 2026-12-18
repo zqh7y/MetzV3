@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
@@ -9,6 +9,7 @@ import {
   checkEmail,
   checkPassword,
   formatDate,
+  PASSWORD_MIN,
   today,
 } from '../../../src/features/account/rules';
 
@@ -99,12 +100,12 @@ describe('checkDisplayName', () => {
 });
 
 describe('checkPassword', () => {
-  test('10 or more, with a letter and a digit', () => {
-    expect(checkPassword('abcdefgh12')).toEqual({ ok: true });
-    expect(checkPassword('abcdefg12')).toEqual({ ok: false, problem: 'too-short' });
-    expect(checkPassword('abcdefghij')).toEqual({ ok: false, problem: 'needs-letter-and-digit' });
-    expect(checkPassword('1234567890')).toEqual({ ok: false, problem: 'needs-letter-and-digit' });
-    expect(checkPassword('אבגדהוזחטי12')).toEqual({ ok: false, problem: 'needs-letter-and-digit' });
+  test('6 or more, with a letter and a digit', () => {
+    expect(checkPassword('abcd12')).toEqual({ ok: true });
+    expect(checkPassword('abc12')).toEqual({ ok: false, problem: 'too-short' });
+    expect(checkPassword('abcdef')).toEqual({ ok: false, problem: 'needs-letter-and-digit' });
+    expect(checkPassword('123456')).toEqual({ ok: false, problem: 'needs-letter-and-digit' });
+    expect(checkPassword('אבגדה12')).toEqual({ ok: false, problem: 'needs-letter-and-digit' });
   });
 
   test('at most 72 bytes', () => {
@@ -121,16 +122,41 @@ test('checkEmail trims and checks the shape', () => {
   expect(checkEmail(`${'a'.repeat(250)}@b.co`)).toEqual({ ok: false });
 });
 
-test('checkCode takes 8 digits, spaces removed', () => {
-  expect(checkCode(' 1234 5678 ')).toEqual({ ok: true, code: '12345678' });
+test('checkCode takes 6 digits, spaces removed', () => {
+  expect(checkCode(' 123 456 ')).toEqual({ ok: true, code: '123456' });
+  expect(checkCode('12345')).toEqual({ ok: false });
   expect(checkCode('1234567')).toEqual({ ok: false });
-  expect(checkCode('123456789')).toEqual({ ok: false });
-  expect(checkCode('1234567a')).toEqual({ ok: false });
+  expect(checkCode('12345a')).toEqual({ ok: false });
 });
 
+const authConfig = readFileSync(join(__dirname, '../../../supabase/config.jsonc'), 'utf8');
+// The email settings alone (from "email" after "auth" up to "sms"), so the phone codes' own
+// otp_length further down can never stand in for the email's.
+const authStart = authConfig.indexOf('"auth": {');
+const emailStart = authConfig.indexOf('"email": {', authStart);
+const emailConfig = authConfig.slice(emailStart, authConfig.indexOf('"sms": {', emailStart));
+const emailSetting = (key: string) =>
+  Number(emailConfig.match(new RegExp(`"${key}":\\s*(\\d+)`))?.[1]);
+
 test('the code length is the one Supabase Auth sends', () => {
-  const config = readFileSync(join(__dirname, '../../../supabase/config.jsonc'), 'utf8');
-  expect(Number(config.match(/"otp_length":\s*(\d+)/)![1])).toBe(CODE_LENGTH);
+  expect(authStart).toBeGreaterThan(-1);
+  expect(emailStart).toBeGreaterThan(authStart);
+  expect(emailSetting('otp_length')).toBe(CODE_LENGTH);
+});
+
+test('the shortest password is the one Supabase Auth accepts', () => {
+  expect(Number(authConfig.match(/"minimum_password_length":\s*(\d+)/)![1])).toBe(PASSWORD_MIN);
+});
+
+test('every email with a code says how long it works, as long as Supabase Auth keeps it', () => {
+  const minutes = emailSetting('otp_expiry') / 60;
+  const dir = join(__dirname, '../../../supabase/templates');
+  const said = readdirSync(dir)
+    .map((file) => readFileSync(join(dir, file), 'utf8'))
+    .filter((html) => /\{\{-?\s*\.Token\s*-?\}\}/.test(html))
+    .map((html) => html.match(/It works for (\d+) minutes?\./)?.[1]);
+  expect(said.length).toBeGreaterThan(0);
+  expect(said).toEqual(said.map(() => String(minutes)));
 });
 
 // The database's display name checks, read from the migration, so the two can't drift apart.

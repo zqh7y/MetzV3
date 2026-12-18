@@ -209,7 +209,9 @@
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-    "minimum_password_length": 10,
+    // 6: the owner's choice of 18 December, made knowing it is weaker (PASSWORD_MIN in
+    // src/features/account/rules.ts must match: a test compares them).
+    "minimum_password_length": 6,
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
     "password_requirements": "letters_digits",
@@ -267,12 +269,16 @@
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
       "max_frequency": "60s",
       // Number of characters used in the email OTP.
-      // 8 digits, valid 10 minutes: Supabase Auth doesn't lock a code after wrong guesses (it only
-      // limits each IP address, token_verifications above), so the length is what keeps guessing out.
+      // 6 digits (the shortest Supabase Auth allows), valid 5 minutes: the owner's choice of 18
+      // December (it was 8 digits for 10 minutes), made knowing a code is about 100 times easier to
+      // guess. Supabase Auth doesn't lock a code after wrong guesses (it only limits each IP address,
+      // token_verifications above), so the length is what keeps guessing out. The 5 minutes only
+      // limit how long one code can be tried: a new code can be asked for every minute.
       // CODE_LENGTH in src/features/account/rules.ts must match (a test compares them).
-      "otp_length": 8,
-      // Number of seconds before the email OTP expires (defaults to 1 hour). The emails say 10 minutes.
-      "otp_expiry": 600,
+      "otp_length": 6,
+      // Number of seconds before the email OTP expires (defaults to 1 hour). The emails say 5 minutes
+      // (a test compares them).
+      "otp_expiry": 300,
 
       // Use a production-ready SMTP server
       // "smtp": {
