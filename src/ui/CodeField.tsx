@@ -1,4 +1,4 @@
-// The emailed code: one grey box per digit, over a single real text field, so pasting, the phone's
+// The emailed code: one white box per digit, over a single real text field, so pasting, the phone's
 // "fill in the code" suggestion and screen readers all work as with any field.
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, type TextInputInstance, View } from 'react-native';
@@ -16,7 +16,7 @@ type Props = {
 };
 
 export function CodeField({ length, value, onChange, label, error, autoFocus }: Props) {
-  const { color, radius, space, type } = useTheme();
+  const { color, radius, shadow, space, type } = useTheme();
   const input = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
   const active = Math.min(value.length, length - 1);
@@ -39,9 +39,10 @@ export function CodeField({ length, value, onChange, label, error, autoFocus }: 
                 styles.cell,
                 {
                   borderRadius: radius.md,
-                  backgroundColor: color.surface,
-                  borderColor: error ? color.danger : isActive ? color.focus : color.surface,
+                  backgroundColor: color.field,
+                  borderColor: error ? color.danger : isActive ? color.focus : color.fieldEdge,
                 },
+                shadow.field,
               ]}
             >
               {value[i] ? (

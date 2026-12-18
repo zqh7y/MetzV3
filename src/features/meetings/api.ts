@@ -6,8 +6,11 @@ import { getCalendars } from 'expo-localization';
 import { supabase } from '@/lib/supabase';
 
 import {
+  type Kind,
   type MeetingForm,
+  type Point,
   cleanForm,
+  isPoint,
   isTimeZone,
   localToInstant,
   tidy,
@@ -18,16 +21,21 @@ export type Meeting = {
   title: string;
   starts_at: string;
   time_zone: string;
+  kind: Kind;
   place_name: string | null;
   address: string | null;
-  description: string | null;
-  notes: string | null;
   summary: string | null;
+  /** Whether the summary is still the AI's own words, untouched: "Written by AI" shows only then. */
+  summary_by_ai: boolean;
   lat: number | null;
   lng: number | null;
 };
 
-const COLUMNS = 'id,title,starts_at,time_zone,place_name,address,description,notes,summary,lat,lng';
+const COLUMNS =
+  'id,title,starts_at,time_zone,kind,place_name,address,summary,summary_by_ai,lat,lng';
+
+/** What New meeting and Edit meeting save: the form, whether its summary is the AI's, the point. */
+export type Draft = { form: MeetingForm; summaryByAi: boolean; point: Point | null };
 
 /** Why something didn't work, as the screens word it. */
 export type Problem =
@@ -39,6 +47,7 @@ export type Problem =
   | 'past'
   | 'details'
   | 'ai'
+  | 'map'
   | 'network';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; problem: Problem };
@@ -77,25 +86,34 @@ export async function loadMeeting(id: string): Promise<Result<Meeting>> {
   return data ? { ok: true, value: data as Meeting } : { ok: false, problem: 'not_found' };
 }
 
-/** Saves a new meeting (id null) or changes one. The form must have a real date and time. */
+/**
+ * Saves a new meeting (id null) or changes one. The form must have a real date and time. keepPoint
+ * (keepsPoint in form-of.ts) leaves the stored point as it is, with the time it was set, in place of
+ * sending it again.
+ */
 export async function saveMeeting(
   id: string | null,
-  form: MeetingForm,
+  { form, summaryByAi, point }: Draft,
   timeZone: string,
+  keepPoint = false,
 ): Promise<Result<string>> {
   const startsAt = localToInstant(form.date, form.time, timeZone);
   if (!startsAt) return { ok: false, problem: 'details' };
   const text = (value: string) => tidy(value) || null;
+  const summary = text(form.summary);
   const { data, error } = await supabase.rpc('save_meeting', {
     meeting_id: id,
     title: tidy(form.title),
     starts_at: startsAt.toISOString(),
     time_zone: timeZone,
+    kind: form.kind,
     place_name: text(form.place_name),
     address: text(form.address),
-    description: text(form.description),
-    notes: text(form.notes),
-    summary: text(form.summary),
+    summary,
+    summary_by_ai: summaryByAi && summary !== null,
+    lat: keepPoint ? null : (point?.lat ?? null),
+    lng: keepPoint ? null : (point?.lng ?? null),
+    keep_point: keepPoint,
   });
   return error ? { ok: false, problem: problemOf(error) } : { ok: true, value: data as string };
 }
@@ -113,7 +131,8 @@ async function functionProblem(error: unknown): Promise<Problem> {
   const reason = typeof body?.error === 'string' ? body.error : '';
   if (['signed_out', 'no_account', 'terms', 'daily_limit', 'not_found'].includes(reason))
     return reason as Problem;
-  return reason === 'sentence' || reason === 'time_zone' || reason === 'input' ? 'details' : 'ai';
+  if (reason === 'sentence' || reason === 'time_zone' || reason === 'input') return 'details';
+  return reason === 'geocoding' ? 'map' : 'ai';
 }
 
 export type AiAnswer = {
@@ -138,25 +157,28 @@ export async function fillByAi(
   return { ok: true, value: { outcome, form: outcome === 'filled' ? cleanForm(data.form) : null } };
 }
 
-/** Asks the server to find the meeting's map point from its address. Whether it found one. */
-export async function locateMeeting(id: string): Promise<boolean> {
-  const { data, error } = await supabase.functions.invoke('locate-meeting', {
-    body: { meeting_id: id },
+/** What Google found: the point, with the address when it was asked for a point's address. */
+export type Place = Point & { address?: string };
+
+/**
+ * Asks the server to find a place on the map: the point of an address, or the address of a point the
+ * organiser tapped. Null when Google found nothing. Each look-up counts against the day's 20.
+ */
+export async function findPlace(
+  lookUp: { address: string } | { point: Point },
+): Promise<Result<Place | null>> {
+  const { data, error } = await supabase.functions.invoke('find-place', {
+    body: 'address' in lookUp ? { address: lookUp.address } : lookUp.point,
   });
-  return !error && data?.located === true;
-}
-
-// Each meeting and address is looked up at most once while the app runs, from any screen: every
-// look-up counts against the day's 20 and is a paid call to Google, and an address Google couldn't
-// find won't be found by asking again.
-const lookedUpAlready = new Set<string>();
-
-export function lookedUp(id: string, address: string): boolean {
-  return lookedUpAlready.has(`${id} ${address}`);
-}
-
-export async function locateOnce(id: string, address: string): Promise<boolean> {
-  if (lookedUp(id, address)) return false;
-  lookedUpAlready.add(`${id} ${address}`);
-  return locateMeeting(id);
+  if (error) {
+    const problem = await functionProblem(error);
+    return { ok: false, problem: problem === 'ai' ? 'map' : problem };
+  }
+  if (data?.found === false) return { ok: true, value: null };
+  const point = { lat: data?.lat, lng: data?.lng };
+  if (data?.found !== true || !isPoint(point)) return { ok: false, problem: 'map' };
+  // Cleaned again here, like any address the organiser types: never taken as it came.
+  const address =
+    'point' in lookUp && typeof data.address === 'string' ? tidy(data.address) : undefined;
+  return { ok: true, value: address ? { ...point, address } : point };
 }

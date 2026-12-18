@@ -1,5 +1,5 @@
 // How soon a meeting starts ("Next up" on the main screen), counted in the meeting's own time zone.
-import { countdown } from '@/features/meetings/when';
+import { countdown, dayOf, nextDate, quickDays } from '@/features/meetings/when';
 
 const TZ = 'Asia/Jerusalem'; // UTC+2 in winter
 // Thursday 7 January 2027, 18:00 in Jerusalem.
@@ -52,5 +52,81 @@ describe('countdown', () => {
     expect(countdown('2027-03-27T15:00:00Z', TZ, Date.parse('2027-03-25T16:00:00Z'))).toBe(
       'in 2 days',
     );
+  });
+});
+
+// The day under a meeting's date on Check your meeting, so a wrong day is easy to see.
+describe('dayOf', () => {
+  it('names the day of a calendar date', () => {
+    expect(dayOf('2026-12-25')).toBe('Friday 25 December');
+    expect(dayOf('2027-01-07')).toBe('Thursday 7 January');
+    expect(dayOf('2028-02-29')).toBe('Tuesday 29 February');
+    expect(dayOf('2026-12-26')).toBe('Saturday 26 December');
+    expect(dayOf('2026-12-27')).toBe('Sunday 27 December');
+  });
+
+  it('says nothing for a date that is half typed or does not exist', () => {
+    for (const date of ['', '2026-12-', '2026-2-5', '2026-13-01', '2026-02-30', '2027-02-29'])
+      expect(dayOf(date)).toBeNull();
+  });
+});
+
+describe('nextDate', () => {
+  const today = '2026-12-18';
+  it('is this year while the day is still to come, today included', () => {
+    expect(nextDate('25', '12', today)).toBe('2026-12-25');
+    expect(nextDate('18', '12', today)).toBe('2026-12-18');
+    expect(nextDate('5', '12', '2026-12-01')).toBe('2026-12-05');
+  });
+  it('is next year once the day has gone', () => {
+    expect(nextDate('17', '12', today)).toBe('2027-12-17');
+    expect(nextDate('10', '1', today)).toBe('2027-01-10');
+    expect(nextDate('01', '01', today)).toBe('2027-01-01');
+  });
+  it('finds the next 29 February', () => {
+    expect(nextDate('29', '2', today)).toBe('2028-02-29');
+    expect(nextDate('29', '2', '2028-02-29')).toBe('2028-02-29');
+  });
+  it('gives nothing for a day that never comes, or a half-typed one', () => {
+    expect(nextDate('31', '2', today)).toBe('');
+    expect(nextDate('31', '4', today)).toBe('');
+    expect(nextDate('0', '5', today)).toBe('');
+    expect(nextDate('12', '13', today)).toBe('');
+    expect(nextDate('', '5', today)).toBe('');
+    expect(nextDate('5', '', today)).toBe('');
+  });
+});
+
+describe('quickDays', () => {
+  const dates = (today: string) => quickDays(today).map((q) => `${q.label} ${q.date}`);
+  it('gives today, tomorrow and the coming Friday and Saturday', () => {
+    // Monday 21 December 2026.
+    expect(dates('2026-12-21')).toEqual([
+      'Today 2026-12-21',
+      'Tomorrow 2026-12-22',
+      'Friday 2026-12-25',
+      'Saturday 2026-12-26',
+    ]);
+  });
+  it('gives only the Saturday when tomorrow is the Friday', () => {
+    expect(dates('2026-12-24')).toEqual([
+      'Today 2026-12-24',
+      'Tomorrow 2026-12-25',
+      'Saturday 2026-12-26',
+    ]);
+  });
+  it('gives the next weekend on a Friday and a Saturday, across the year', () => {
+    expect(dates('2026-12-25')).toEqual([
+      'Today 2026-12-25',
+      'Tomorrow 2026-12-26',
+      'Friday 2027-01-01',
+      'Saturday 2027-01-02',
+    ]);
+    expect(dates('2026-12-26')).toEqual([
+      'Today 2026-12-26',
+      'Tomorrow 2026-12-27',
+      'Friday 2027-01-01',
+      'Saturday 2027-01-02',
+    ]);
   });
 });

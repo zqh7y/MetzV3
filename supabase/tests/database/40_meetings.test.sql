@@ -1,5 +1,6 @@
--- Tests for 20261218174528_meetings.sql: who can make, see, change and delete a meeting, the daily
--- limits, the map point only the server writes, and the hourly clean-up.
+-- Tests for 20261218174528_meetings.sql and 20261218230000_meeting_kind_and_point.sql: who can make,
+-- see, change and delete a meeting, what it may hold (its kind, the summary and its "written by AI"
+-- mark, the map point), the daily limits, and the hourly clean-up.
 begin;
 create extension if not exists pgtap with schema extensions;
 do $$
@@ -16,7 +17,7 @@ begin
     execute format('grant execute on function %s to anon, authenticated, service_role', f);
   end loop;
 end $$;
-select plan(65);
+select plan(85);
 
 create function pg_temp.act_as(who uuid)
 returns void
@@ -62,17 +63,17 @@ select id, id from auth.users where email in ('a@example.test', 'b@example.test'
 -- Signed out: nothing at all.
 set local role anon;
 select throws_ok($$ select id from public.meetings $$, '42501', null, 'anon cannot read meetings');
-select ok(not has_function_privilege('anon', 'public.save_meeting(uuid, text, timestamptz, text, text, text, text, text, text)', 'EXECUTE'),
+select ok(not has_function_privilege('anon', 'public.save_meeting(uuid, text, timestamptz, text, text, text, text, text, boolean, double precision, double precision, boolean)', 'EXECUTE'),
           'anon cannot save a meeting');
 select ok(not has_function_privilege('anon', 'public.use_ai()', 'EXECUTE'), 'anon cannot use the AI');
-select ok(not has_function_privilege('anon', 'public.begin_locate(uuid)', 'EXECUTE'), 'anon cannot look up an address');
+select ok(not has_function_privilege('anon', 'public.use_geocoding()', 'EXECUTE'), 'anon cannot look up a place');
 select ok(not has_function_privilege('anon', 'public.delete_meeting(uuid)', 'EXECUTE'), 'anon cannot delete a meeting');
 reset role;
-select ok(not has_function_privilege('authenticated', 'public.set_meeting_point(uuid, text, double precision, double precision)', 'EXECUTE'),
-          'the app cannot set a map point');
-select ok(not has_function_privilege('anon', 'public.set_meeting_point(uuid, text, double precision, double precision)', 'EXECUTE'),
-          'anon cannot set a map point');
-select ok(not has_function_privilege('service_role', 'public.save_meeting(uuid, text, timestamptz, text, text, text, text, text, text)', 'EXECUTE'),
+select hasnt_function('public', 'set_meeting_point', 'the server no longer saves map points itself');
+select hasnt_function('public', 'begin_locate', 'nor hands out addresses to look up');
+select ok(not has_function_privilege('service_role', 'public.use_geocoding()', 'EXECUTE'),
+          'the server key cannot count look-ups as nobody');
+select ok(not has_function_privilege('service_role', 'public.save_meeting(uuid, text, timestamptz, text, text, text, text, text, boolean, double precision, double precision, boolean)', 'EXECUTE'),
           'the server key cannot save a meeting as nobody');
 select ok(not has_table_privilege('authenticated', 'public.meetings', 'INSERT')
           and not has_any_column_privilege('authenticated', 'public.meetings', 'INSERT')
@@ -87,6 +88,7 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
 select throws_like($$ select public.save_meeting(null, 'x', now() + interval '1 day', 'Asia/Jerusalem') $$,
                    'Finish signing up first', 'a sign-up with no account cannot make a meeting');
 select throws_like($$ select public.use_ai() $$, 'Finish signing up first', 'a sign-up with no account cannot use the AI');
+select throws_like($$ select public.use_geocoding() $$, 'Finish signing up first', 'a sign-up with no account cannot look up a place');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000d');
 select throws_like($$ select public.save_meeting(null, 'x', now() + interval '1 day', 'Asia/Jerusalem') $$,
                    'Accept the current terms first', 'an account on older terms cannot make a meeting');
@@ -95,23 +97,39 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000e');
 select throws_like($$ select public.save_meeting(null, 'x', now() + interval '1 day', 'Asia/Jerusalem') $$,
                    'Signed out', 'an ended session cannot make a meeting');
 select throws_like($$ select public.use_ai() $$, 'Signed out', 'an ended session cannot use the AI');
+select throws_like($$ select public.use_geocoding() $$, 'Signed out', 'an ended session cannot look up a place');
 
 -- A makes a meeting.
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 select lives_ok($$ select set_config('test.m1', public.save_meeting(
-  null, E'  Pizza night \n', now() + interval '2 days', 'Asia/Jerusalem', 'Dana''s', 'Sokolov 80, Holon',
-  E'Pizza and games.\r\nBring 50 shekels.', '', 'Pizza at Dana''s at 19:30.')::text, true) $$,
+  meeting_id => null, title => E'  Pizza night \n', starts_at => now() + interval '2 days',
+  time_zone => 'Asia/Jerusalem', kind => 'food', place_name => 'Dana''s',
+  address => 'Sokolov 80, Holon', summary => E'Pizza and games.\r\nBring 50 shekels.',
+  summary_by_ai => true, lat => 32.01, lng => 34.77)::text, true) $$,
   'an organiser can make a meeting');
 select is((select organiser_id from public.meetings where id = current_setting('test.m1')::uuid),
           '00000000-0000-0000-0000-00000000000a'::uuid, 'the database sets the organiser');
 select is((select title from public.meetings where id = current_setting('test.m1')::uuid),
           'Pizza night', 'the title is trimmed');
-select is((select description from public.meetings where id = current_setting('test.m1')::uuid),
+select is((select kind from public.meetings where id = current_setting('test.m1')::uuid),
+          'food', 'the kind is saved');
+select is((select summary from public.meetings where id = current_setting('test.m1')::uuid),
           E'Pizza and games.\nBring 50 shekels.', 'Windows line ends become plain ones');
-select is((select notes from public.meetings where id = current_setting('test.m1')::uuid),
-          null, 'an empty text is stored as nothing');
+select ok((select summary_by_ai from public.meetings where id = current_setting('test.m1')::uuid),
+          'the summary is marked as the AI''s words');
+select ok((select lat = 32.01 and lng = 34.77 and located_at = now() from public.meetings
+            where id = current_setting('test.m1')::uuid),
+          'the organiser''s map point is saved, with the time it was set');
 select matches((select link_id from public.meetings where id = current_setting('test.m1')::uuid),
                '^[A-Za-z0-9_-]{24}$', 'the link id is 24 random characters');
+select lives_ok($$ select set_config('test.m2', public.save_meeting(
+  meeting_id => null, title => 'Quiet one', starts_at => now() + interval '3 days', time_zone => 'UTC',
+  summary => '  ', summary_by_ai => true)::text, true) $$,
+  'a meeting needs no place, summary or kind');
+select ok((select summary is null and not summary_by_ai and kind = 'other' and lat is null
+             and located_at is null
+             from public.meetings where id = current_setting('test.m2')::uuid),
+          'an empty summary is stored as nothing, never marked as the AI''s; the kind is "other"');
 
 -- What the app cannot do directly.
 select throws_ok($$ insert into public.meetings (link_id, organiser_id, title, starts_at, time_zone)
@@ -119,8 +137,6 @@ select throws_ok($$ insert into public.meetings (link_id, organiser_id, title, s
                  '42501', null, 'the app cannot add a meeting directly');
 select throws_ok($$ update public.meetings set title = 'x' $$, '42501', null, 'the app cannot change a meeting directly');
 select throws_ok($$ delete from public.meetings $$, '42501', null, 'the app cannot delete a meeting directly');
-select throws_ok($$ select public.set_meeting_point(current_setting('test.m1')::uuid, 'Sokolov 80, Holon', 32, 34.8) $$,
-                 '42501', null, 'the organiser cannot set the map point');
 
 -- What a meeting may hold.
 select throws_like($$ select public.save_meeting(null, 'x', now() + interval '1 day', 'Mars/Olympus') $$,
@@ -141,12 +157,26 @@ select throws_ok($$ select public.save_meeting(null, E'Two\nlines', now() + inte
                  '23514', 'Check the details', 'a title cannot have a line break');
 select throws_ok($$ select public.save_meeting(null, E'Free\u200Bpizza', now() + interval '1 day', 'UTC') $$,
                  '23514', 'Check the details', 'a zero-width space is refused');
-select throws_ok($$ select public.save_meeting(null, 'x', now() + interval '1 day', 'UTC', null, null, null, E'Bring\u00ADmoney') $$,
-                 '23514', 'Check the details', 'a soft hyphen is refused in the longer texts');
+select throws_ok($$ select public.save_meeting(null, 'x', now() + interval '1 day', 'UTC', summary => E'Bring\u00ADmoney') $$,
+                 '23514', 'Check the details', 'a soft hyphen is refused in the summary');
+select throws_ok($$ select public.save_meeting(null, 'x', now() + interval '1 day', 'UTC', summary => repeat('x', 301)) $$,
+                 '23514', 'Check the details', 'a summary over 300 characters is refused');
+select throws_ok($$ select public.save_meeting(null, 'x', now() + interval '1 day', 'UTC', kind => 'dating') $$,
+                 '23514', 'Check the details', 'a kind that isn''t one of the 8 is refused');
+select throws_ok($$ select public.save_meeting(null, 'x', now() + interval '1 day', 'UTC', kind => null) $$,
+                 '23514', 'Check the details', 'a meeting needs a kind');
+select throws_ok($$ select public.save_meeting(null, 'x', now() + interval '1 day', 'UTC', lat => 32) $$,
+                 '23514', 'Check the details', 'a point needs both numbers');
+select throws_ok($$ select public.save_meeting(null, 'x', now() + interval '1 day', 'UTC', lat => 91, lng => 34) $$,
+                 '23514', 'Check the details', 'a point off the globe is refused');
+select throws_ok($$ select public.save_meeting(null, 'x', now() + interval '1 day', 'UTC', lat => 32, lng => 'NaN') $$,
+                 '23514', 'Check the details', 'a point that isn''t a number is refused');
+select throws_ok($$ select public.save_meeting(null, 'x', now() + interval '1 day', 'UTC', lat => 'Infinity', lng => 34) $$,
+                 '23514', 'Check the details', 'an endless point is refused');
 select throws_ok($$ select public.save_meeting(current_setting('test.m1')::uuid, repeat('x', 81), now() + interval '2 days', 'UTC') $$,
                  '23514', 'Check the details', 'a change that breaks a rule is refused');
 -- Postgres writes a refused row into its log with the error (as its detail): the answer carries none.
-select is(pg_temp.detail_of($$ select public.save_meeting(null, E'Free \u202Epizza', now() + interval '1 day', 'UTC', null, 'Sokolov 80, Holon') $$),
+select is(pg_temp.detail_of($$ select public.save_meeting(null, E'Free \u202Epizza', now() + interval '1 day', 'UTC', address => 'Sokolov 80, Holon') $$),
           '', 'a refused meeting is answered without its row, so the log gets none');
 
 -- B can neither see nor touch A's meeting.
@@ -156,75 +186,104 @@ select throws_like($$ select public.save_meeting(current_setting('test.m1')::uui
                    'Meeting not found', 'another organiser cannot change the meeting');
 select throws_like($$ select public.delete_meeting(current_setting('test.m1')::uuid) $$,
                    'Meeting not found', 'another organiser cannot delete the meeting');
-select throws_like($$ select public.begin_locate(current_setting('test.m1')::uuid) $$,
-                   'Meeting not found', 'another organiser cannot look up its address');
 reset role;
 select is((select title from public.meetings where id = current_setting('test.m1')::uuid), 'Pizza night',
           'the meeting is unchanged');
 
--- The map point: looked up as the organiser, saved by the server, cleared when the address changes.
-select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
-select is(public.begin_locate(current_setting('test.m1')::uuid), 'Sokolov 80, Holon',
-          'the organiser gets the address to look up');
+-- Changing it: a kept point keeps the time it was set (and stays cleared once the clean-up cleared
+-- it); a new point gets a new time; no point, no time. The organiser's hand edit can take away the
+-- "written by AI" mark.
 reset role;
-set local role service_role;
-select ok(public.set_meeting_point(current_setting('test.m1')::uuid, 'Sokolov 80, Holon', 32.01, 34.77),
-          'the server saves the point for the address it looked up');
-select ok(not public.set_meeting_point(current_setting('test.m1')::uuid, 'Somewhere else 1', 1, 1),
-          'the server cannot save a point for another address');
-reset role;
-select is((select lat from public.meetings where id = current_setting('test.m1')::uuid), 32.01::double precision,
-          'the point is saved');
+update public.meetings set located_at = now() - interval '3 days' where id = current_setting('test.m1')::uuid;
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
-select is(public.begin_locate(current_setting('test.m1')::uuid), null,
-          'nothing to look up once the point is found');
 select lives_ok($$ select public.save_meeting(current_setting('test.m1')::uuid, 'Pizza night',
-                    now() + interval '2 days', 'Asia/Jerusalem', null, 'Herzl 1, Tel Aviv') $$,
+                    now() + interval '2 days', 'Asia/Jerusalem', 'games', 'Dana''s', 'Sokolov 80, Holon',
+                    'Pizza and games.', false, keep_point => true) $$,
                 'the organiser can change the meeting');
-select is((select lat from public.meetings where id = current_setting('test.m1')::uuid), null,
-          'a new address clears the old point');
+select ok((select lat = 32.01 and lng = 34.77 and located_at = now() - interval '3 days'
+             from public.meetings where id = current_setting('test.m1')::uuid),
+          'a kept point keeps the time it was set (Google''s 30 days never stretch)');
+select ok((select kind = 'games' and not summary_by_ai from public.meetings where id = current_setting('test.m1')::uuid),
+          'the kind changes, and a summary the organiser changed is no longer marked as the AI''s');
+select lives_ok($$ select public.save_meeting(current_setting('test.m1')::uuid, 'Pizza night',
+                    now() + interval '2 days', 'Asia/Jerusalem', 'games', 'Dana''s', 'Sokolov 80, Holon',
+                    'Pizza and games.', false, 32.01, 34.77) $$,
+                'the organiser can send the same point again');
+select ok((select located_at = now() - interval '3 days' from public.meetings where id = current_setting('test.m1')::uuid),
+          'the same point sent again keeps the time it was set');
+reset role;
+update public.meetings set lat = null, lng = null, located_at = null where id = current_setting('test.m1')::uuid;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+select lives_ok($$ select public.save_meeting(current_setting('test.m1')::uuid, 'Pizza night',
+                    now() + interval '2 days', 'Asia/Jerusalem', 'games', 'Dana''s', 'Sokolov 80, Holon',
+                    'Pizza and games.', keep_point => true) $$,
+                'the organiser can save a meeting whose point the clean-up cleared');
+select ok((select lat is null and lng is null and located_at is null from public.meetings
+            where id = current_setting('test.m1')::uuid),
+          'keeping a point the clean-up has cleared never brings it back');
+select throws_ok($$ select public.save_meeting(current_setting('test.m1')::uuid, 'Pizza night',
+                    now() + interval '2 days', 'Asia/Jerusalem', 'games', 'Dana''s', 'Sokolov 80, Holon',
+                    null, false, 32.01, 34.77, true) $$,
+                 '23514', 'Check the details', 'a point is sent, or kept, never both');
+select lives_ok($$ select public.save_meeting(current_setting('test.m1')::uuid, 'Pizza night',
+                    now() + interval '2 days', 'Asia/Jerusalem', 'games', 'Dana''s', 'Herzl 1, Tel Aviv',
+                    null, false, 32.06, 34.77) $$,
+                'the organiser can move the meeting');
+select ok((select lat = 32.06 and located_at = now() from public.meetings where id = current_setting('test.m1')::uuid),
+          'a new point gets a new time');
+select lives_ok($$ select public.save_meeting(current_setting('test.m1')::uuid, 'Pizza night',
+                    now() + interval '2 days', 'Asia/Jerusalem', 'games', 'Dana''s', 'Herzl 1, Tel Aviv') $$,
+                'the organiser can take the point away');
+select ok((select lat is null and lng is null and located_at is null from public.meetings where id = current_setting('test.m1')::uuid),
+          'no point, no time');
 
--- Daily limits: 5 new meetings (A has made 1), 10 uses of the AI, 20 look-ups (A has used 1).
-select lives_ok($$ select public.save_meeting(null, 'm' || n, now() + interval '1 day', 'UTC') from generate_series(2, 5) n $$,
+-- Daily limits: 5 new meetings (A has made 2), 10 uses of the AI, 20 look-ups.
+select lives_ok($$ select public.save_meeting(null, 'm' || n, now() + interval '1 day', 'UTC') from generate_series(3, 5) n $$,
                 'an organiser can make 5 meetings a day');
 select throws_ok($$ select public.save_meeting(null, 'm6', now() + interval '1 day', 'UTC') $$,
                  '54000', 'Daily limit reached', 'the 6th meeting of the day is refused');
 select is(public.use_ai(), 9, 'the AI counts its uses and says how many are left');
 select lives_ok($$ select public.use_ai() from generate_series(2, 10) $$, 'an organiser can use the AI 10 times a day');
 select throws_ok($$ select public.use_ai() $$, '54000', 'Daily limit reached', 'the 11th use of the AI is refused');
-reset role;
-update private.usage_counters set count = 19 where kind = 'locate';
-select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
-select is(public.begin_locate(current_setting('test.m1')::uuid), 'Herzl 1, Tel Aviv', 'the 20th look-up is allowed');
-select throws_ok($$ select public.begin_locate(current_setting('test.m1')::uuid) $$, '54000', 'Daily limit reached',
+select is(public.use_geocoding(), 19, 'look-ups are counted, and the answer says how many are left');
+select lives_ok($$ select public.use_geocoding() from generate_series(2, 20) $$, 'an organiser can look up 20 places a day');
+select throws_ok($$ select public.use_geocoding() $$, '54000', 'Daily limit reached',
                  'the 21st look-up of the day is refused');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+select is(public.use_geocoding(), 19, 'each organiser has their own 20');
 
 -- A meeting more than a day past stays as it was; the organiser can still delete it.
 reset role;
-update public.meetings set starts_at = now() - interval '2 days' where title = 'm2';
+update public.meetings set starts_at = now() - interval '2 days' where title = 'm3';
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
-select throws_like($$ select public.save_meeting((select id from public.meetings where title = 'm2'), 'm2 again', now() + interval '1 day', 'UTC') $$,
+select throws_like($$ select public.save_meeting((select id from public.meetings where title = 'm3'), 'm3 again', now() + interval '1 day', 'UTC') $$,
                    'This meeting is over', 'a past meeting cannot be changed');
-select lives_ok($$ select public.delete_meeting((select id from public.meetings where title = 'm2')) $$,
+select lives_ok($$ select public.delete_meeting((select id from public.meetings where title = 'm3')) $$,
                 'the organiser can delete their meeting');
-select is_empty($$ select id from public.meetings where title = 'm2' $$, 'the meeting is gone');
+select is_empty($$ select id from public.meetings where title = 'm3' $$, 'the meeting is gone');
 
 -- The hourly clean-up: nothing is kept past its 30 days.
 reset role;
 select is((select schedule from cron.job where jobname = 'clean-up-meetings'), '27 * * * *',
           'the clean-up runs every hour');
-update public.meetings set starts_at = now() - interval '30 days' where title = 'm3';
-update public.meetings set starts_at = now() - interval '29 days 22 hours' where title = 'm4';
-update public.meetings set lat = 1, lng = 1, located_address = address, located_at = now() - interval '30 days'
+update public.meetings set starts_at = now() - interval '30 days' where title = 'm4';
+update public.meetings set starts_at = now() - interval '29 days 22 hours' where title = 'm5';
+update public.meetings set lat = 1, lng = 1, located_at = now() - interval '30 days'
  where id = current_setting('test.m1')::uuid;
+update public.meetings set lat = 2, lng = 2, located_at = now() - interval '29 days 22 hours'
+ where id = current_setting('test.m2')::uuid;
 insert into private.usage_counters (account_id, day, kind, count)
 values ('00000000-0000-0000-0000-00000000000b', (now() at time zone 'UTC')::date - 8, 'ai', 3);
 select private.clean_up_meetings();
-select is_empty($$ select id from public.meetings where title = 'm3' $$, 'a meeting is deleted 30 days after it starts');
-select isnt_empty($$ select id from public.meetings where title = 'm4' $$, 'a meeting is kept until then');
-select is((select located_at from public.meetings where id = current_setting('test.m1')::uuid), null,
-          'a point found 30 days ago is cleared');
-select is_empty($$ select 1 from private.usage_counters where account_id = '00000000-0000-0000-0000-00000000000b' $$,
+select is_empty($$ select id from public.meetings where title = 'm4' $$, 'a meeting is deleted 30 days after it starts');
+select isnt_empty($$ select id from public.meetings where title = 'm5' $$, 'a meeting is kept until then');
+select ok((select lat is null and lng is null and located_at is null from public.meetings
+            where id = current_setting('test.m1')::uuid),
+          'a point set 30 days ago is cleared');
+select is((select lat from public.meetings where id = current_setting('test.m2')::uuid), 2::double precision,
+          'a newer point is kept');
+select is_empty($$ select 1 from private.usage_counters where account_id = '00000000-0000-0000-0000-00000000000b'
+                    and day < (now() at time zone 'UTC')::date $$,
                 'limit counters older than 7 days are deleted');
 
 select * from finish();

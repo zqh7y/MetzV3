@@ -21,4 +21,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE
 
 Applies to assets/images/wave.png, drawn from "waving_hand_flat.svg" of
-https://github.com/microsoft/fluentui-emoji (unchanged, turned into a 66-pixel picture).
+https://github.com/microsoft/fluentui-emoji (unchanged, turned into a 66-pixel picture),
+and to the 3D pictures in assets/images/kinds/ (food: Pizza, sport: Basketball, study: Graduation cap,
+party: Party popper, games: Joystick, outdoors: Camping, movies: Popcorn,
+other: Sparkles), from the "3D" folders of the same repository (unchanged, made
+120 pixels square).

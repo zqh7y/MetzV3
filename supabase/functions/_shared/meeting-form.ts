@@ -1,38 +1,70 @@
 // The meeting form's rules, shared by the server functions (Deno) and the app (imported from
 // src/features/meetings). Pure TypeScript with no imports, so both can use it. The database checks the
-// same limits again (supabase/migrations/20261218174528_meetings.sql); these are for the person's
-// convenience and to clean what the AI writes.
+// same limits again (supabase/migrations/20261218174528_meetings.sql and
+// 20261218230000_meeting_kind_and_point.sql); these are for the person's convenience and to clean what
+// the AI writes.
 
 export const FIELD_LIMITS = {
   title: 80,
   place_name: 100,
   address: 200,
-  description: 1000,
-  notes: 500,
   summary: 300,
 } as const;
 
 export type TextField = keyof typeof FIELD_LIMITS;
 export const TEXT_FIELDS = Object.keys(FIELD_LIMITS) as TextField[];
 // Fields that may hold line breaks.
-export const MULTILINE_FIELDS: readonly TextField[] = ['description', 'notes', 'summary'];
+export const MULTILINE_FIELDS: readonly TextField[] = ['summary'];
+
+// What kind of meeting it is: the database's meetings_kind check. The app gives each a name and an
+// emoji (src/features/meetings/kinds.ts).
+export const KINDS = [
+  'food',
+  'sport',
+  'study',
+  'party',
+  'games',
+  'outdoors',
+  'movies',
+  'other',
+] as const;
+export type Kind = (typeof KINDS)[number];
+
+export function isKind(value: unknown): value is Kind {
+  return typeof value === 'string' && (KINDS as readonly string[]).includes(value);
+}
 
 export type MeetingForm = Record<TextField, string> & {
   // The local date and time at the place, "2026-12-24" and "19:30"; empty when not known yet.
   date: string;
   time: string;
+  kind: Kind;
 };
 
 export const EMPTY_FORM: MeetingForm = {
   title: '',
   date: '',
   time: '',
+  kind: 'other',
   place_name: '',
   address: '',
-  description: '',
-  notes: '',
   summary: '',
 };
+
+/** A point on the map, as the database takes it: both numbers, on the globe. */
+export type Point = { lat: number; lng: number };
+
+export function isPoint(value: unknown): value is Point {
+  if (typeof value !== 'object' || value === null) return false;
+  const { lat, lng } = value as Record<string, unknown>;
+  return (
+    typeof lat === 'number' &&
+    typeof lng === 'number' &&
+    // Also refuses NaN and the infinities: neither is ever <= 90.
+    Math.abs(lat) <= 90 &&
+    Math.abs(lng) <= 180
+  );
+}
 
 export const SENTENCE_MAX = 500;
 
@@ -46,6 +78,12 @@ export const NOT_IN_LINE =
   /[\u0001-\u001f\u007f-\u009f\u00ad\u200b\u2028\u2029\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/;
 export const NOT_IN_TEXT =
   /[\u0001-\u0009\u000b-\u001f\u007f-\u009f\u00ad\u200b\u2028\u2029\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/;
+
+/**
+ * NUL, which Postgres can't store in text at all, so no check of the database names it: a save with
+ * one fails with a confusing error. Refused or dropped here, with the characters above.
+ */
+export const NUL = '\u0000';
 
 /** Trims the ends and makes Windows line ends plain, as the database does. */
 export function tidy(value: string): string {
@@ -65,7 +103,7 @@ export function fieldProblem(
   if (field === 'title' && value === '') return 'required';
   if (length(value) > FIELD_LIMITS[field]) return 'too_long';
   const forbidden = MULTILINE_FIELDS.includes(field) ? NOT_IN_TEXT : NOT_IN_LINE;
-  return forbidden.test(value) ? 'characters' : null;
+  return forbidden.test(value) || value.includes(NUL) ? 'characters' : null;
 }
 
 export function isDate(value: string): boolean {
@@ -87,8 +125,9 @@ export function isTime(value: string): boolean {
 
 /**
  * Makes what the AI wrote safe to show and save: strings only, tidied, forbidden characters dropped,
- * line breaks only where allowed, cut to each field's length, and a date or time only when it's real.
- * Anything else becomes empty, for the person to fill in.
+ * line breaks only where allowed, cut to each field's length, a date or time only when it's real, and
+ * a kind only when it's one of the 8 ("other" otherwise). Anything else becomes empty, for the person
+ * to fill in.
  */
 export function cleanAiForm(raw: unknown): MeetingForm {
   const source = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
@@ -98,7 +137,7 @@ export function cleanAiForm(raw: unknown): MeetingForm {
     const multiline = MULTILINE_FIELDS.includes(field);
     let text = tidy(value).replace(multiline ? /\n{3,}/g : /\n+/g, multiline ? '\n\n' : ' ');
     text = Array.from(text)
-      .filter((c) => !(multiline ? NOT_IN_TEXT : NOT_IN_LINE).test(c))
+      .filter((c) => c !== NUL && !(multiline ? NOT_IN_TEXT : NOT_IN_LINE).test(c))
       .join('');
     form[field] = tidy(Array.from(text).slice(0, FIELD_LIMITS[field]).join(''));
   }
@@ -106,6 +145,7 @@ export function cleanAiForm(raw: unknown): MeetingForm {
   const time = typeof source.time === 'string' ? source.time.trim() : '';
   form.date = isDate(date) ? date : '';
   form.time = isTime(time) ? time : '';
+  form.kind = isKind(source.kind) ? source.kind : 'other';
   return form;
 }
 

@@ -11,22 +11,16 @@ const TITLE_MAX_SCALE = 1.3;
 /**
  * The screen's title: one per screen, read first by screen readers, big and in the titles' own font
  * (screenTitle). It grows with the phone's text size up to 1.3 times (44): bigger, one long word
- * ("community") no longer fits a 320-wide phone and breaks in the middle. Display: New meeting's
- * big title (the owner's pick "A Soft and rounded").
+ * ("community") no longer fits a 320-wide phone and breaks in the middle.
  */
-export function Title({ style, center, display, ...props }: Props & { display?: boolean }) {
+export function Title({ style, center, ...props }: Props) {
   const { type, color } = useTheme();
   return (
     <NativeText
       role="heading"
       aria-level={1}
-      maxFontSizeMultiplier={display ? undefined : TITLE_MAX_SCALE}
-      style={[
-        display ? type.display : type.screenTitle,
-        { color: color.text },
-        center && { textAlign: 'center' },
-        style,
-      ]}
+      maxFontSizeMultiplier={TITLE_MAX_SCALE}
+      style={[type.screenTitle, { color: color.text }, center && { textAlign: 'center' }, style]}
       {...props}
     />
   );
@@ -45,7 +39,7 @@ export function Heading({ style, ...props }: Props) {
   );
 }
 
-/** Body text. Lead: the bigger line under New meeting's title. */
+/** Body text. Lead: the bigger line under the meeting screen's title. */
 export function Body({ style, muted, center, lead, ...props }: Props & { lead?: boolean }) {
   const { type, color } = useTheme();
   return (

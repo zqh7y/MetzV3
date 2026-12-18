@@ -1,6 +1,6 @@
-// One of the organiser's meetings: everything it says, and Edit and Delete. The link to share comes
-// with phase 4 of docs/project/plan-v1.md. When it has an address but no map point yet, the server
-// is asked to find one (once per meeting and address while the app runs). The id in the address only picks which of their own
+// One of the organiser's meetings: everything it says (its kind, when, where, the summary for guests,
+// marked "Written by AI" while it is the AI's own words), and Edit and Delete. The link to share comes
+// with phase 4 of docs/project/plan-v1.md. The id in the address only picks which of their own
 // meetings to show: row level security shows no one else's.
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -8,7 +8,8 @@ import { View } from 'react-native';
 
 import { useAccount } from '@/features/account/AccountProvider';
 import { AccountUnavailable } from '@/features/account/AccountUnavailable';
-import { deleteMeeting, loadMeeting, locateOnce, type Meeting } from '@/features/meetings/api';
+import { deleteMeeting, loadMeeting, type Meeting } from '@/features/meetings/api';
+import { kindLabel } from '@/features/meetings/kinds';
 import { problemMessage } from '@/features/meetings/messages';
 import { describeWhen, isUpcoming } from '@/features/meetings/when';
 import { Body, Button, Heading, Loading, Message, Screen, Small, Title, useTheme } from '@/ui';
@@ -27,20 +28,10 @@ export default function MeetingScreen() {
     useCallback(() => {
       if (!ready || typeof id !== 'string') return;
       let live = true;
-      void loadMeeting(id).then(async (result) => {
+      void loadMeeting(id).then((result) => {
         if (!live) return;
         if (!result.ok) return setProblem(problemMessage(result.problem, 'load'));
         setMeeting(result.value);
-        const m = result.value;
-        if (
-          m.address &&
-          m.lat === null &&
-          isUpcoming(m.starts_at) &&
-          (await locateOnce(m.id, m.address))
-        ) {
-          const again = await loadMeeting(m.id);
-          if (live && again.ok) setMeeting(again.value);
-        }
       });
       return () => {
         live = false;
@@ -100,12 +91,13 @@ export default function MeetingScreen() {
     >
       <Title>{meeting.title}</Title>
       <Body muted lead>
-        {describeWhen(meeting.starts_at, meeting.time_zone)}
+        {`${kindLabel(meeting.kind)} · ${describeWhen(meeting.starts_at, meeting.time_zone)}`}
       </Body>
       {section('Place', [meeting.place_name, meeting.address].filter(Boolean).join('\n') || null)}
-      {section('What it is', meeting.description)}
-      {section('Notes', meeting.notes)}
-      {section('Summary for guests, written by AI', meeting.summary)}
+      {section(
+        meeting.summary_by_ai ? 'Summary for guests, written by AI' : 'Summary for guests',
+        meeting.summary,
+      )}
       <Small>
         {upcoming
           ? 'Sharing the link with guests comes in the next update.'

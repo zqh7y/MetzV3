@@ -23,10 +23,11 @@ that process data on our behalf (Supabase, Anthropic, Expo, Firebase, the web an
 are not sharing. Signing in with Google is started by the person, so what Google sends Metz then is not
 sharing either. Showing a meeting to the people who have its link is what the user asked for. **Google
 Maps is a separate controller** (Google's Controller-Controller Data Protection Terms), so what Google's
-map component sends Google from the main screen is declared as shared. Google's own disclosure page for
+map component sends Google from the main screen and New meeting is declared as shared. Google's own disclosure page for
 the Maps SDK for Android lists what it sends and leaves the Play answers to the developer: check it again
-before submitting. A meeting's address reaches Google from phase 3: Metz's server sends it, alone, to Google's
-Geocoding API to find its map point, so "Meeting place" is answered as shared. The technical logs reach
+before submitting. A meeting's place reaches Google from phase 3: Metz's server sends an address (typed, or filled in by the AI), alone, to Google's
+Geocoding API to find its map point, or a point the organiser tapped, alone, to find its address, so
+"Meeting place" is answered as shared. The technical logs reach
 Google only from phase 4, when a guest taps "Show map": check their "Shared" answer again then.
 
 ## Data types
@@ -47,7 +48,7 @@ Google only from phase 4, when a guest taps "Show map": check their "Shared" ans
 | Reports and moderation decisions | App activity → Other user-generated content (a reporter's optional email address: see Email address below) | Yes | No | Optional | Fraud prevention, security, and compliance |
 | Ban records | Personal info → Email address (a scrambled copy) | Yes | No | Required | Fraud prevention, security, and compliance |
 | Limit counters | App activity → App interactions | Yes | No | Required | Fraud prevention, security, and compliance |
-| Map on the main screen | Device or other IDs, App interactions, Crash logs, Diagnostics (what Google's map component sends Google: a random identifier it makes, how the map is moved and zoomed, crash reports and device details, with the IP address) | Yes | Yes | Required | App functionality, Analytics |
+| Maps in the app | Device or other IDs, App interactions, Crash logs, Diagnostics (what Google's map component sends Google: a random identifier it makes, how the map is moved and zoomed, crash reports and device details, with the IP address) | Yes | Yes | Required | App functionality, Analytics |
 | Technical logs | App info and performance → Diagnostics | Yes | No | Required | Fraud prevention, security, and compliance |
 
 ## What to enter in Play Console, by data type
@@ -60,12 +61,12 @@ Play Console takes one answer per data type, so categories that share a type are
 | Personal info → User IDs | Account ID, Google account ID | Yes | No | No | Required (every account has an Account ID) | App functionality, Account management |
 | Personal info → Name | Display name, Guest names | Yes | No | No | Required (organisers must give a display name) | App functionality |
 | Personal info → Other info | Age check | Yes | No | No (the result is stored) | Required | Fraud prevention, security, and compliance |
-| App activity → Other user-generated content | Sentences you write for the AI, Meeting details, Meeting place, Reports and moderation decisions | Yes | Yes (Meeting place: its address goes to Google to find its map point) | No | Optional | App functionality, Fraud prevention, security, and compliance |
+| App activity → Other user-generated content | Sentences you write for the AI, Meeting details, Meeting place, Reports and moderation decisions | Yes | Yes (Meeting place: its address, typed or filled in by the AI, goes to Google to find its map point, and a point tapped on the map goes to Google to find its address) | No | Optional | App functionality, Fraud prevention, security, and compliance |
 | App activity → Other actions | Terms you accepted | Yes | No | No | Required | Fraud prevention, security, and compliance |
-| App activity → App interactions | Limit counters, Map on the main screen | Yes | Yes (the map's, to Google) | No | Required | Fraud prevention, security, and compliance, App functionality, Analytics |
-| App info and performance → Crash logs | Map on the main screen | Yes | Yes (to Google) | No | Required | App functionality, Analytics |
-| App info and performance → Diagnostics | Technical logs, Map on the main screen | Yes | Yes (the map's, to Google) | No | Required | Fraud prevention, security, and compliance, App functionality, Analytics |
-| Device or other IDs → Device or other IDs | Notification address, Map on the main screen | Yes | Yes (the map's, to Google) | No | Required (the map's identifier, on Android) | App functionality, Analytics |
+| App activity → App interactions | Limit counters, Maps in the app | Yes | Yes (the map's, to Google) | No | Required | Fraud prevention, security, and compliance, App functionality, Analytics |
+| App info and performance → Crash logs | Maps in the app | Yes | Yes (to Google) | No | Required | App functionality, Analytics |
+| App info and performance → Diagnostics | Technical logs, Maps in the app | Yes | Yes (the map's, to Google) | No | Required | Fraud prevention, security, and compliance, App functionality, Analytics |
+| Device or other IDs → Device or other IDs | Notification address, Maps in the app | Yes | Yes (the map's, to Google) | No | Required (the map's identifier, on Android) | App functionality, Analytics |
 
 ## Not declared, and why
 

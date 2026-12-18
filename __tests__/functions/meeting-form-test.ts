@@ -9,6 +9,9 @@ import {
   FIELD_LIMITS,
   instantToLocal,
   isDate,
+  isKind,
+  isPoint,
+  KINDS,
   isTime,
   isTimeZone,
   localToInstant,
@@ -19,6 +22,10 @@ import {
 
 const migration = readFileSync(
   join(__dirname, '../../supabase/migrations/20261218174528_meetings.sql'),
+  'utf8',
+);
+const kindAndPoint = readFileSync(
+  join(__dirname, '../../supabase/migrations/20261218230000_meeting_kind_and_point.sql'),
   'utf8',
 );
 
@@ -34,9 +41,24 @@ test("the refused characters are the database's", () => {
   expect(migration).toContain(
     `concat(title, place_name, address)\n      !~ '${NOT_IN_LINE.source}'`,
   );
-  expect(migration).toContain(
-    `concat(description, notes, summary)\n      !~ '${NOT_IN_TEXT.source}'`,
-  );
+  expect(kindAndPoint).toContain(`coalesce(summary, '')\n      !~ '${NOT_IN_TEXT.source}'`);
+});
+
+test("the kinds are the database's", () => {
+  expect(kindAndPoint).toContain(`kind in (${KINDS.map((kind) => `'${kind}'`).join(', ')})`);
+  expect(isKind('food')).toBe(true);
+  expect(isKind('dating')).toBe(false);
+  expect(isKind(undefined)).toBe(false);
+});
+
+test('a point is both numbers, on the globe', () => {
+  expect(isPoint({ lat: 32.01, lng: 34.77 })).toBe(true);
+  expect(isPoint({ lat: -90, lng: 180 })).toBe(true);
+  expect(isPoint({ lat: 90.5, lng: 0 })).toBe(false);
+  expect(isPoint({ lat: 0, lng: 180.5 })).toBe(false);
+  expect(isPoint({ lat: Number.POSITIVE_INFINITY, lng: 0 })).toBe(false);
+  expect(isPoint({ lat: 32 })).toBe(false);
+  expect(isPoint(null)).toBe(false);
 });
 
 test('tidy trims the ends and makes Windows line ends plain', () => {
@@ -50,14 +72,21 @@ test('what a person types is checked like the database checks it', () => {
   expect(fieldProblem('title', '😀'.repeat(81))).toBe('too_long');
   expect(fieldProblem('title', 'Free \u202epizza')).toBe('characters');
   expect(fieldProblem('title', 'Two\nlines')).toBe('characters');
-  expect(fieldProblem('notes', 'Two\nlines')).toBeNull();
-  expect(fieldProblem('notes', 'Tab\there')).toBe('characters');
+  expect(fieldProblem('summary', 'Two\nlines')).toBeNull();
+  expect(fieldProblem('summary', 'Tab\there')).toBe('characters');
+  // A NUL, which the database can't store at all (so no check of its names it).
+  expect(fieldProblem('title', 'Pizza\u0000')).toBe('characters');
+  expect(fieldProblem('summary', 'Bring\u0000 a ball')).toBe('characters');
+  expect(cleanAiForm({ title: 'Piz\u0000za', summary: 'Bring\u0000 a ball' })).toMatchObject({
+    title: 'Pizza',
+    summary: 'Bring a ball',
+  });
 });
 
 test('invisible characters are refused; the joiners emoji and Hebrew typing use are not', () => {
   for (const hidden of ['\u00ad', '\u200b', '\u2060', '\u2064', '\ufeff']) {
     expect(fieldProblem('title', `Free${hidden}pizza`)).toBe('characters');
-    expect(fieldProblem('notes', `Bring${hidden}money`)).toBe('characters');
+    expect(fieldProblem('summary', `Bring${hidden}money`)).toBe('characters');
   }
   expect(fieldProblem('title', 'Family 👨\u200d👩\u200d👧 night')).toBeNull();
   expect(fieldProblem('title', 'Pizza \u200fאצל דנה\u200e 19:30')).toBeNull();
@@ -80,20 +109,18 @@ test('what the AI wrote is cleaned, never trusted', () => {
     time: '19:30',
     place_name: 42,
     address: 'Sokolov 80\u202e, Holon',
-    description: 'x'.repeat(1200),
-    notes: 'a\n\n\n\nb',
-    summary: ' ok ',
-    extra: 'ignored',
+    kind: 'sport',
+    summary: ` a\n\n\n\nb${'x'.repeat(400)}`,
+    description: 'ignored',
   });
   expect(form).toEqual({
     title: 'Line one line two',
     date: '',
     time: '19:30',
+    kind: 'sport',
     place_name: '',
     address: 'Sokolov 80, Holon',
-    description: 'x'.repeat(1000),
-    notes: 'a\n\nb',
-    summary: 'ok',
+    summary: `a\n\nb${'x'.repeat(296)}`,
   });
   expect(cleanAiForm('not an object').title).toBe('');
 });

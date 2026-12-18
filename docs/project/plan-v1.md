@@ -275,12 +275,16 @@ after they start.
   which must answer in a fixed form; the answer is checked again before it is returned. The database
   checks the account and counts the use first. The sentence isn't stored or logged. The AI has no tools
   and sees nothing else, and it leaves the form empty for an obviously illegal request.
-- `locate-meeting`: reads the caller's own meeting, counts the look-up, asks Google for the address's
-  point, and saves it.
+- `find-place` (since 18 December, in place of `locate-meeting`): counts the look-up as the caller,
+  then asks Google for an address's point, or for a tapped point's address, and answers it to the app,
+  which sends the point with the meeting through `save_meeting` (the database checks it). No service
+  role.
 
 **In the app.** New meeting: one sentence, then the filled-in form to check and fix (every field by
-hand, or another sentence), then Post. Typing the details by hand sends nothing to the AI. The summary
-is dropped when a field is changed by hand after the AI, unless the AI writes it again. The main screen:
+hand, or another sentence), then Post. Typing the details by hand sends nothing to the AI. Since 18 December:
+a kind of meeting (eight, with an emoji), one summary for guests that can be edited (marked "Written by
+AI" until it is), the day as Day, Month and Time with Today, Tomorrow and the weekend, and on Android a
+small map that sets the place, and follows the address. The main screen:
 a sentence box with idea chips (it opens New meeting with the sentence, kept in memory, never in the
 address), the next meeting, Upcoming and Past, and the meetings' pins on a soft pastel map.
 

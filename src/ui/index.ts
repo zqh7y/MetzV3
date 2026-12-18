@@ -4,6 +4,7 @@ export { Checkbox } from './Checkbox';
 export { Chip } from './Chip';
 export { CodeField } from './CodeField';
 export { DateField } from './DateField';
+export { type DayTime, DayTimeField } from './DayTimeField';
 export { EmailField } from './EmailField';
 export { Field } from './Field';
 export { LinkList } from './LinkList';

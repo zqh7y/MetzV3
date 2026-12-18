@@ -1,12 +1,10 @@
 // The buttons, with small corners. primary: the screen's main action, in the main colour (pink into
 // orange, left to right, as in the owner's screenshot). secondary: grey. quiet: words only, in the
 // links' deeper pink. danger: deletes something. Each darkens while pressed, shows a spinner while its
-// action runs, and can't be pressed twice while busy. Large: taller, rounder and with bigger words,
-// on New meeting (the owner's pick "A Soft and rounded"). Square: no rounded corners, the main
-// screen's "Create meeting" (the owner's ask of 18 December).
+// action runs, and can't be pressed twice while busy.
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
-import { accentFill, controlHeight, controlHeightLarge, useTheme } from './theme';
+import { accentFill, controlHeight, useTheme } from './theme';
 
 type Props = {
   label: string;
@@ -15,7 +13,6 @@ type Props = {
   busy?: boolean;
   disabled?: boolean;
   accessibilityHint?: string;
-  size?: 'regular' | 'large';
 };
 
 export function Button({
@@ -25,12 +22,10 @@ export function Button({
   busy = false,
   disabled = false,
   accessibilityHint,
-  size = 'regular',
 }: Props) {
   const { color, radius, type, space } = useTheme();
   const inactive = disabled || busy;
   const quiet = variant === 'quiet';
-  const large = size === 'large';
 
   const look = {
     primary: { rest: color.accent, down: color.accentPressed, ink: color.onAccent },
@@ -38,7 +33,7 @@ export function Button({
     quiet: { rest: 'transparent', down: color.surface, ink: color.link },
     danger: { rest: color.danger, down: color.dangerPressed, ink: color.onAccent },
   }[variant];
-  const words = [large ? type.labelLarge : type.button, { color: look.ink }, quiet && type.label];
+  const words = [type.button, { color: look.ink }, quiet && type.label];
 
   return (
     <Pressable
@@ -51,8 +46,8 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         {
-          minHeight: large ? controlHeightLarge : controlHeight,
-          borderRadius: large ? radius.lg : radius.md,
+          minHeight: controlHeight,
+          borderRadius: radius.md,
           paddingHorizontal: space.md,
           backgroundColor: pressed ? look.down : look.rest,
         },

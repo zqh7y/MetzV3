@@ -50,21 +50,27 @@ describe.each(Object.entries(accentChoices))('the %s palette (%s)', (name, accen
     ['white words on the delete button', p.onAccent, p.danger],
     ['white words on the pressed delete button', p.onAccent, p.dangerPressed],
     ['text on the info box', p.text, p.surface],
-    ['text on the soft page (New meeting)', p.text, p.canvas],
-    ['muted text on the soft page (the lead)', p.textMuted, p.canvas],
-    ['placeholders in a white box (the sentence box)', p.placeholder, p.background],
+    ["text on soft grey (the main screen's cards)", p.text, p.canvas],
+    ['muted text on soft grey (the "Written by AI" mark)', p.textMuted, p.canvas],
+    ['text on pale pink (a chosen chip)', p.text, p.accentSoft],
+    ['placeholders in a white box (the box for Metz AI)', p.placeholder, p.background],
     ['the "Hi," pill on the map, and the white cards (text on white)', p.text, p.background],
     ['the "Hi," pill while pressed', p.text, p.surface],
+    ['text in a white box to type in', p.text, p.field],
+    ['examples in a white box to type in', p.placeholder, p.field],
+    ['problems in a white box (a field with a problem)', p.danger, p.field],
+    ['links in a white box ("Show" in a password field)', p.link, p.field],
   ])('%s read at 4.5 to 1', (_what, ink, ground) => {
     expect(contrast(ink, ground)).toBeGreaterThanOrEqual(TEXT);
   });
 
   it.each([
     ['the focus border on a grey field', p.focus, p.surface],
+    ['the focus border on a white box', p.focus, p.field],
     ['the focus border against the page', p.focus, p.background],
+    ['the edge of a chosen chip on its pale pink', p.focus, p.accentSoft],
     ['an empty checkbox on the page', p.line, p.background],
     ['a ticked checkbox on the page', p.accent, p.background],
-    ["the focus border against the soft page (the sentence card's edge)", p.focus, p.canvas],
   ])('%s shows at 3 to 1', (_what, mark, ground) => {
     expect(contrast(mark, ground)).toBeGreaterThanOrEqual(LINE);
   });
@@ -124,9 +130,9 @@ it('accepts only the candidate names, not names every object has', () => {
   }
 });
 
-// The soft look's shadows (the owner's pick "A Soft and rounded"): colours a phone can read
-// (#RRGGBBAA), and faint, so a card never looks dirty.
-describe.each(Object.entries(shadowsFor(palette)))('the %s shadow', (_name, style) => {
+// The soft shadows (the glow around the box for Metz AI): colours a phone can read (#RRGGBBAA), and
+// faint, so a card never looks dirty.
+describe.each(Object.entries(shadowsFor()))('the %s shadow', (_name, style) => {
   const colours = style.boxShadow.match(/#[0-9A-Fa-f]+/g) ?? [];
 
   it('names its colours as #RRGGBBAA', () => {

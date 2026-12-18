@@ -1,4 +1,4 @@
-// A date typed as day, month and year: three grey number boxes, each named above it, so day and
+// A date typed as day, month and year: three white number boxes, each named above it, so day and
 // month can't be mixed up whatever order a country writes them in. Works the same everywhere and
 // needs no extra package. The date isn't checked here: the screen does that with the account rules.
 import { type RefObject, useRef, useState } from 'react';
@@ -17,7 +17,7 @@ type Props = {
 };
 
 export function DateField({ value, onChange, error, autoFocus }: Props) {
-  const { color, radius, space, type } = useTheme();
+  const { color, radius, shadow, space, type } = useTheme();
   const month = useRef<TextInputInstance>(null);
   const year = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState<keyof DateParts | null>(null);
@@ -63,10 +63,11 @@ export function DateField({ value, onChange, error, autoFocus }: Props) {
           {
             minHeight: controlHeight,
             borderRadius: radius.md,
-            backgroundColor: color.surface,
-            borderColor: error ? color.danger : focused === name ? color.focus : color.surface,
+            backgroundColor: color.field,
+            borderColor: error ? color.danger : focused === name ? color.focus : color.fieldEdge,
             color: color.text,
           },
+          shadow.field,
         ]}
       />
     </View>

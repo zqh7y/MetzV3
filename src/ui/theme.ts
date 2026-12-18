@@ -1,9 +1,8 @@
 // The one place for Metz's colours, sizes and spacing. Screens never write a colour or a size of
 // their own: they take it from here, so a change is made once.
-// Metz is always light: a white page (a soft lavender grey with white cards on New meeting),
-// near-black text, lavender greys, and one main colour (the accent): pink, running into orange on
-// the main buttons; plain pink for the ticked box and the spinner;
-// a deeper pink, worked out below, for the focus border, the caret and the links. The owner's
+// Metz is always light: a white page, near-black text, lavender greys, and one main colour (the
+// accent): pink, running into orange on the main buttons; plain pink for the ticked box and the
+// spinner; a deeper pink, worked out below, for the focus border, the caret and the links. The owner's
 // choice of 18 December, from a screenshot he sent, replacing violet; the other candidates below
 // stay only to compare in development (preview.ts). Every text colour reads at 4.5 to 1 or more
 // on what it sits on, except white words on the pink-orange, which he chose knowing they read at
@@ -53,12 +52,19 @@ export const googleNeutral = {
 export type Palette = {
   background: string;
   /**
-   * The page of New meeting: a soft lavender grey under white cards (the owner's
-   * pick "A Soft and rounded"); other screens are white.
+   * A soft lavender grey, a little different from the white page: the main screen's cards and its
+   * dock, and the "Written by AI" mark on Check your meeting.
    */
   canvas: string;
-  /** Fields, rows, chips and the bottom band. */
+  /** Rows, plain chips and the bottom band. */
   surface: string;
+  /**
+   * A box to type in or choose from (fields, the date and code boxes, the kind and day chips): white,
+   * with a soft edge (fieldEdge) and a soft shadow (shadow.field), the owner's ask of 18 December.
+   */
+  field: string;
+  /** The edge of such a box at rest: soft, only outlining it on the white page. */
+  fieldEdge: string;
   surfacePressed: string;
   text: string;
   textMuted: string;
@@ -91,6 +97,8 @@ const neutral = {
   // Lavender greys, from the owner's screenshot (18 December).
   surface: '#E5E5F3',
   surfacePressed: '#D7D7E4',
+  field: '#FFFFFF',
+  fieldEdge: '#D9D9E4',
   text: '#161616',
   textMuted: '#5C5C66',
   placeholder: '#66666F',
@@ -149,12 +157,11 @@ export function accentFill(color: Palette, pressed: boolean, angle: number): Vie
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 
 /**
- * Corners: sm for the checkbox; md for fields, buttons, rows and chips; lg for New meeting's large
- * button and the main screen's cards and its box for Metz AI; xl for New meeting's white card (the
- * owner's pick "A Soft and rounded"). The main screen's "Create meeting" has md too (the owner's
- * "round but not too much", 18 December; it had square corners before).
+ * Corners: sm for the checkbox; md for fields, buttons, rows and chips (the main screen's "Create
+ * meeting" too: the owner's "round but not too much", 18 December); lg for the main screen's cards
+ * and its box for Metz AI.
  */
-export const radius = { sm: 4, md: 8, lg: 16, xl: 24 } as const;
+export const radius = { sm: 4, md: 8, lg: 16 } as const;
 
 /**
  * The colours of the ring around the main screen's box for Metz AI (PromptBox), turning slowly:
@@ -174,26 +181,21 @@ export const rainbow = [
 ] as const;
 
 /**
- * The soft shadows, faint: card under New meeting's sentence box and low under the round Back (the
- * owner's pick "A Soft and rounded"), both in the text's colour; glow around the main screen's box
- * for Metz AI, pink on its left and violet on its right like its ring, stronger while it is typed in
- * (glowFocus). Only decoration: a phone that can't draw them shows the boxes without.
+ * The soft shadows, faint: glow around the main screen's box for Metz AI, pink on its left and
+ * violet on its right like its ring, stronger while it is typed in (glowFocus). Only decoration: a
+ * phone that can't draw them shows the box without. The colours are #RRGGBB plus their opacity as
+ * two more hex digits.
  */
-export function shadowsFor(color: Pick<Palette, 'text'>) {
-  // #RRGGBB plus its opacity as two more hex digits.
-  const ink = (alpha: number) =>
-    `${color.text}${Math.round(alpha * 255)
-      .toString(16)
-      .padStart(2, '0')}`;
+export function shadowsFor() {
   return {
-    card: { boxShadow: `0 1px 2px ${ink(0.04)}, 0 12px 32px ${ink(0.08)}` },
-    low: { boxShadow: `0 1px 2px ${ink(0.04)}, 0 4px 16px ${ink(0.06)}` },
     glow: { boxShadow: `-8px 6px 24px ${rainbow[0]}29, 8px 6px 24px ${rainbow[5]}29` },
     glowFocus: { boxShadow: `-8px 6px 28px ${rainbow[0]}4D, 8px 6px 28px ${rainbow[5]}4D` },
+    // Under a white box to type in: barely there, enough to lift it off the white page.
+    field: { boxShadow: '0px 1px 2px #1616160D, 0px 4px 12px #1616160A' },
   } satisfies Record<string, ViewStyle>;
 }
 
-export const shadow = shadowsFor(palette);
+export const shadow = shadowsFor();
 
 /**
  * Inter (assets/fonts, SIL Open Font License, its licence in assets/fonts/OFL.txt), the font of every
@@ -220,15 +222,29 @@ export const titleFontFamily = 'BricolageGrotesque';
 export const greetingFontFamily = 'PlayfairDisplay';
 
 export const type = {
-  /** New meeting's big title. */
-  display: { fontFamily, fontSize: 32, lineHeight: 38, fontWeight: '700', letterSpacing: -0.6 },
-  /** New meeting's line under its title. */
+  /** The line under the meeting screen's title, and what's typed in the box for Metz AI. */
   lead: { fontFamily, fontSize: 16, lineHeight: 24, fontWeight: '400' },
   /** What's typed in New meeting's sentence box. */
   entry: { fontFamily, fontSize: 18, lineHeight: 26, fontWeight: '400' },
-  /** The large button's words (New meeting). */
+  /**
+   * The "Next up" card's title on the main screen, and what's typed in a box that has its name
+   * inside (Check your meeting, from Gemini's drawing).
+   */
   labelLarge: { fontFamily, fontSize: 16, lineHeight: 22, fontWeight: '600' },
-  /** Every screen's title but New meeting's (display). */
+  /**
+   * A box's name written inside it, above what's typed ("TITLE", "DATE"), in capitals (Check your
+   * meeting, from Gemini's drawing). The words stay as written for screen readers, which read the
+   * box's own name instead.
+   */
+  fieldName: {
+    fontFamily,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '600',
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+  },
+  /** Every screen's title. */
   screenTitle: {
     fontFamily: titleFontFamily,
     fontSize: 34,
@@ -240,7 +256,10 @@ export const type = {
   body: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '400' },
   label: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '600' },
   small: { fontFamily, fontSize: 12, lineHeight: 16, fontWeight: '400' },
-  /** The words on a small pill in the main colour: the main screen's countdown ("in 2 days"). */
+  /**
+   * The words on a small pill or chip: the main screen's countdown ("in 2 days"), "Metz AI" in its
+   * box, "Written by AI" on Check your meeting.
+   */
   badge: { fontFamily, fontSize: 12, lineHeight: 16, fontWeight: '600' },
   /** "Hi," on the main screen, in an elegant italic; the font's own line is 32 high at 24. */
   greeting: {
@@ -278,9 +297,6 @@ export const contentMaxWidth = 400;
 
 /** Height of every field, row and button: 44, the smallest a finger reliably hits. */
 export const controlHeight = 44;
-
-/** Height of New meeting's large button. */
-export const controlHeightLarge = 52;
 
 /**
  * The height of the main screen's map strip, under the status bar (the owner's ask of 18 December: a

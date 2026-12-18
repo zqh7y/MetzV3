@@ -8,9 +8,8 @@
 // Remove animations) and while another screen is on top. Only decoration: a phone that can't draw the
 // colours shows a plain pink ring.
 import { useFocusEffect } from 'expo-router';
-import { type Ref, useCallback, useEffect, useState } from 'react';
+import { type Ref, useCallback, useState } from 'react';
 import {
-  AccessibilityInfo,
   Animated,
   Easing,
   Image,
@@ -24,6 +23,7 @@ import {
   View,
 } from 'react-native';
 
+import { useLessMotion } from './motion';
 import { accentFill, controlHeight, rainbow, useTheme } from './theme';
 
 const sparkle = require('../../assets/images/sparkle.png');
@@ -182,31 +182,6 @@ export function PromptBox({
       </View>
     </View>
   );
-}
-
-/**
- * Whether the phone asks for less motion, kept up to date: null until it has answered, and the ring
- * waits for the answer.
- */
-function useLessMotion() {
-  const [less, setLess] = useState<boolean | null>(null);
-  useEffect(() => {
-    let live = true;
-    AccessibilityInfo.isReduceMotionEnabled().then(
-      (on) => {
-        if (live) setLess(on);
-      },
-      () => {
-        if (live) setLess(false);
-      },
-    );
-    const listener = AccessibilityInfo.addEventListener('reduceMotionChanged', setLess);
-    return () => {
-      live = false;
-      listener.remove();
-    };
-  }, []);
-  return less;
 }
 
 // CSS field-sizing: the browser sizes the box to its text (Chrome, Edge and Safari; elsewhere it keeps

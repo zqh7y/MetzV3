@@ -84,7 +84,7 @@ never been called**, and they need the owner's two keys. No users, not on Google
     deeper pink computed by the theme for the focus border and the caret (to show on grey) and for
     links (to read at 4.5 to 1); white words on the pink-orange read at only 2.3 to 3 to 1, his
     choice (it replaced violet `#6D3BF5`); corners of 8; controls 44 high; Inter font (Hebrew in the phone's own font, the owner's choice), and every screen's
-    title big in Bricolage Grotesque (18 December; New meeting keeps its own);
+    title big in Bricolage Grotesque (18 December; New meeting too since the look's step 2);
     each screen only its title, fields and actions. Shared pieces in `src/ui/` (Screen, Button,
     RowButton, LinkList, Field, EmailField with domain chips, DateField, CodeField, Checkbox, Message,
     Band, OrDivider, Loading, Text) and every value in `src/ui/theme.ts`; screens never write a colour or
@@ -135,7 +135,8 @@ never been called**, and they need the owner's two keys. No users, not on Google
   - **Server functions** (Supabase Edge Functions, Deno): `meeting-ai` sends the sentence (and the
     current details, when changing by sentence) to Claude Haiku 5.5, which must answer in a fixed form;
     the answer is cleaned and checked again; the sentence is never stored or logged. `locate-meeting`
-    asks Google's Geocoding for the address's point and saves it. Both refuse a request with no
+    asked Google's Geocoding for the address's point and saved it (replaced by `find-place` on 18
+    December, see "In progress"). Both refuse a request with no
     session (401), no account or old terms (403), or over the limit (429). The shared rules
     (`supabase/functions/_shared/`) are the same file the app uses, with unit tests that check they
     match the database's.
@@ -284,9 +285,68 @@ never been called**, and they need the owner's two keys. No users, not on Google
     licence, `assets/images/LICENSE-fluent-emoji.txt`), the owner's pick after Gemini's hands
     looked bad, in place of the phone's 👋. **"Create meeting" has corners of 8**, a little round (the
     owner's ask), like the app's other buttons.
-  - Next: step 2 (New meeting and "Check your meeting" in Gemini's look), then step 3 (a pin and an
-    emoji for each kind of meeting, which needs a database column, and vibration, which needs a new
-    package, asked first).
+  - **Step 2: New meeting and "Check your meeting" in Gemini's look** (18 December, pushed;
+    [decisions.md](decisions.md) lists what was taken from the drawings, left out and kept): a white
+    page, the title in the titles' font, a plain Back; New meeting's sentence in a big lavender-grey
+    box with a line on what Metz AI does; on "Check your meeting" (and Edit meeting, the same form)
+    every box shows its name inside, small and in capitals, the date as day, month and year boxes
+    with the day's name under them ("Friday 25 December", `dayOf` in `when.ts`, 2 unit tests, seen
+    failing 4 ways), an empty box's grey example starting "Add", and the AI's summary on a white
+    card marked "Written by AI". The buttons are the usual ones (44 high, corners of 8). "A Soft and
+    rounded" is gone with its pieces (the soft page, the white card, the round Back, the big Inter
+    title, the large buttons, two shadows). Checked in the web preview at 390 and 320 wide: the
+    sentence to the filled form, the form by hand, a missing title's problem, the focus border, no
+    console errors. A separate checker compared both screens with the drawings and the rest of the
+    app; its findings are fixed (a box's name now gets room that grows with the phone's text size, the
+    "Written by AI" mark is grey and shows only with a summary, a thin line runs above "Post
+    meeting", the decisions say exactly which examples start "Add"), and it found the account
+    screens' code unchanged in what they draw. **Not seen on a phone**, nor with a large text size.
+  - **Faster, shorter New meeting** (18 December, pushed; the owner's asks, rows in
+    [decisions.md](decisions.md)):
+    - **The day**: Day and Month in one box split by a line, then Time, no year, with Today, Tomorrow and the weekend under them
+      (`DayTimeField`, `nextDate` and `quickDays` in `when.ts`).
+    - **What it is**: eight kinds with an emoji (a new `kind` column, checked by the database; the AI
+      picks one; chips to change it). The meeting screen shows it before the day.
+    - **One summary for guests** in place of the description and the notes: at most 300 characters,
+      written by the AI and editable, "Written by AI" only until it is edited (`summary_by_ai`).
+    - **A map under the address** (Android): a tap sets the pin and writes the address; a typed address
+      moves the pin. One server function, `find-place`, asks Google's Geocoding API both ways (20 a
+      day per account, shared with typed addresses); the point now travels with the meeting through
+      `save_meeting` and is checked by the database. `locate-meeting` is removed. The web preview and
+      iPhone keep the address alone.
+    - **Faster AI**: thinking off, low effort, a short summary and a 15-day calendar in the message.
+    - **While it fills in**: the form's shapes glow, a line says what the AI is doing, a true tip
+      changes each time, then the boxes appear one after another.
+    - Migration `20261218230000_meeting_kind_and_point.sql` (removes the description, notes and the
+      looked-up address; adds the kind and the AI mark; `save_meeting` takes the kind, the AI mark and
+      the point; `use_geocoding()`); 85 tests in `40_meetings.test.sql`, and 13 breakages of the
+      migration, each caught. Unit tests for the kinds, the point check, find-place's request and
+      Google's answer, the calendar, `nextDate`, `quickDays`, `typedTime`, and the form's rules
+      (`form-of.ts`), each seen failing once.
+    - **Not seen**: the map picker itself (Android only, never built, needs the Maps key), the real
+      Geocoding API both ways, and the real AI's kinds and summaries.
+    - **A brighter look** (the owner's asks, 18 December, pushed): every input box is white with a
+      soft grey edge and a faint shadow, on every screen, sign-up and log-in included (`field` and
+      `fieldEdge` in the theme); each kind chip has a 3D object (Microsoft's Fluent Emoji 3D, MIT,
+      `assets/images/kinds/`, 120-pixel files) a little bigger than the chip and sits over its left
+      edge, half out of it and a little raised (the owner's drawing); the kind and quick-day chips are
+      radio buttons to screen readers. Checked in the web preview at 390 and 320 wide, sign-up and log-in too, no console
+      errors; the theme test checks every text colour on white (seen failing). **Not seen on a phone.**
+    - **The security review of this work** (an independent reviewer, 18 December): no critical, high
+      or medium findings, four low ones. Fixed: a cleared map point could come back, or its 30 days
+      start over, when a meeting was saved again (`keep_point`, 3 database tests and 3 unit tests, seen
+      failing); NUL slipped through the character checks (seen failing); the legal pages now say an
+      address the AI filled in goes to Google as soon as it is there, before posting, and that map taps
+      count in the 20 look-ups. Written down below: the "written by AI" mark rests on the app.
+      A second independent review of those fixes found nothing above low: the same point sent again
+      now keeps its time in the database too (a backstop, 2 tests), a unit test checks what the app
+      sends to `save_meeting` (seen failing), and the legal pages now say exactly when an address
+      reaches Google (on leaving the box, the AI's answer, before posting, and each time Edit meeting
+      opens for a meeting with no point) and that Edit meeting's map taps count too. Written down
+      below: a modified app can still send a cleared point back, and a NUL can put a meeting's text
+      in the database log.
+  - Next: step 3 (a pin and an emoji for each kind of meeting on the main screen, now that the kind
+    exists, and vibration, which needs a new package, asked first).
 
 ## Waiting on the owner
 
@@ -401,8 +461,8 @@ never been called**, and they need the owner's two keys. No users, not on Google
   map (never drawn in Metz: no Android build has run, and it needs the Maps key), where it starts
   (the country's box, fitted between the pill and the sheet), Google's logo staying visible above
   the sheet's corners (Google's terms require it; the map's bottom padding should keep it there),
-  the soft shadows of the pill, the sheet and New meeting (React Native
-  0.88 draws `boxShadow` with the new architecture; on the web it is CSS), and the sentence card
+  the soft glow around the box for Metz AI (React Native
+  0.88 draws `boxShadow` with the new architecture; on the web it is CSS), and the sentence box
   growing past its height by itself with a long sentence (React Native's own behaviour, not seen
   here). On the web, the sentence box grows only where the browser has CSS
   `field-sizing` (Chrome, Edge, Safari): in Firefox it stays one row and scrolls.
@@ -430,8 +490,27 @@ never been called**, and they need the owner's two keys. No users, not on Google
   phase 3 the database refuses to make or change meetings for such an account, and the app says
   "Our terms changed since you signed up", with no way to accept them yet.
 - **The "written by AI" label rests on the app**: the database can't tell a summary the AI wrote from
-  one typed in, so a modified app could save any summary and it would show with the label. The real
-  app only ever saves the AI's own summary (or none).
+  one typed in, so a modified app could save any summary with `summary_by_ai` set, and it would show
+  with the label. The real app sets it only while the summary is the AI's own words. Before guests see
+  meetings (phase 4), the reviewer's way to close it: `meeting-ai` signs the summary it returns (an
+  HMAC with a key kept in Supabase Vault), and `save_meeting` keeps the mark only with a valid
+  signature for that exact summary. Likewise the map
+  point: the database checks it is a real point, not that it matches the address (a modified app could
+  pin an address somewhere else; only the organiser's own meeting). And a modified app can send back a
+  point the 30-day clean-up cleared, with a new 30 days (the real app never does: it sends "keep it");
+  closing it would mean find-place signing each point with the time it was found, like the summary
+  above.
+- **A NUL character from a modified app can put a meeting's text in the database log**: the app and
+  the server functions refuse it, but sent straight to `save_meeting` it fails in the API's JSON
+  reading, before the function's own error handling, and Postgres's error context quotes the nearby
+  JSON (the address, for one). Only the sender's own meeting. Fix with the display-name one below.
+- **Edit meeting looks up the address each time it opens** for a meeting with an address and no
+  point, even when nothing is saved and even when Google found nothing before, and each time counts in
+  the 20 a day. Which point the screen sends (kept, new or none) is checked by the browser walkthrough
+  and by `keepsPoint`'s and `saveMeeting`'s unit tests, not by a test of the screen itself.
+- **An address from a map tap comes from Google** (reverse geocoding) and is kept with the meeting
+  like a typed one. Google's Maps Platform terms limit keeping Google's content (30 days for points);
+  whether such an address may be kept longer is in the inventory's `toConfirm`, for the lawyer.
 - **Before guests see meetings (phase 4)**, from phase 3's security review: an organiser can word the
   sentence so the AI's summary says what they want, links and phone numbers included, and it still
   carries the "written by AI" label (refuse or remove links and phone numbers in what the AI writes,
@@ -503,7 +582,11 @@ never been called**, and they need the owner's two keys. No users, not on Google
   `npm audit` after each Expo or Jest update.
 - The app needs an in-app screen listing open-source licences (MIT, Apache, the SIL Open Font
   License of Inter, Bricolage Grotesque and Playfair Display, and the MIT notice of Microsoft's
-  Fluent Emoji for the waving hand, require it) before launch.
+  Fluent Emoji for the waving hand and the eight 3D kind pictures, require it) before launch.
+- **The white boxes' edge is faint**: the soft grey `#D9D9E4` reads at about 1.4 to 1 on white, below
+  the 3 to 1 WCAG asks of a field's outline (the lavender fill it replaced was about 1.25 to 1, so no
+  worse). The box's name inside it, its example text and the shadow still mark it; the focus border
+  reads at 3 to 1. A darker edge (about `#8E8EA0`) would meet 3 to 1 if needed.
 - Nothing alerts when a clean-up job fails (unfinished sign-ups, sign-in records): a failed run is only
   a row in `cron.job_run_details`. Add an alert before launch (in the incident plan's to-do list).
 - A registered "METZ" trademark for consumer electronics (class 9) appeared in search results, not

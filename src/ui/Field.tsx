@@ -1,10 +1,12 @@
-// A grey box to type in. Its name is the placeholder for the eye and the label for screen readers;
+// A white box to type in, with a soft edge and shadow. Its name is the placeholder for the eye and the
+// label for screen readers;
 // on a step screen the title above says what to type. A border in the main colour shows focus, a red
 // one a problem, which is written under the box and read out. Password fields get "Show". A field of
 // several lines (multiline) starts one line high and grows as the text does: on a phone by itself; on
 // the web, where it is a box of a fixed number of rows, one row that the browser sizes to its text.
-// A card field (New meeting's sentence box, the owner's pick "A Soft and rounded") is a big white
-// card with round corners and a soft shadow, bigger words, and room for a few lines from the start.
+// From Gemini's drawings (the look's step 2, 18 December): a large field (New meeting's sentence box)
+// has bigger words and room for a few lines from the start; a named field (Check your meeting) shows
+// its name inside the box, small and in capitals, above what's typed, so the form reads at a glance.
 import { type Ref, useState } from 'react';
 import {
   Platform,
@@ -15,6 +17,7 @@ import {
   type TextInputInstance,
   type TextInputProps,
   type TextStyle,
+  useWindowDimensions,
   View,
 } from 'react-native';
 
@@ -29,8 +32,13 @@ type Props = Omit<TextInputProps, 'style' | 'placeholderTextColor' | 'placeholde
   hint?: string;
   /** Shown in grey inside the empty field instead of its name (which screen readers still say). */
   example?: string;
-  /** A big white card to write in: New meeting's sentence box, on the soft page. */
-  card?: boolean;
+  /** A big box to write a sentence in: New meeting's. */
+  large?: boolean;
+  /**
+   * Shows the name inside the box, above what's typed, in place of the placeholder (which is then
+   * only the example, if any): Check your meeting.
+   */
+  named?: boolean;
   password?: boolean;
   ref?: Ref<TextInputInstance>;
 };
@@ -40,15 +48,17 @@ export function Field({
   error,
   hint,
   example,
-  card = false,
+  large = false,
+  named = false,
   password = false,
   onFocus,
   onBlur,
   ref,
   ...input
 }: Props) {
-  const { color, radius, space, type, shadow } = useTheme();
-  const rest = card ? color.background : color.surface;
+  const { color, radius, shadow, space, type } = useTheme();
+  // The name grows with the phone's text size, and so does the room left for it.
+  const { fontScale } = useWindowDimensions();
   const [focused, setFocused] = useState(false);
   const [shown, setShown] = useState(false);
 
@@ -58,19 +68,34 @@ export function Field({
         style={[
           styles.box,
           {
-            minHeight: card ? CARD_HEIGHT : controlHeight,
-            borderRadius: card ? radius.xl : radius.md,
-            backgroundColor: rest,
-            borderColor: error ? color.danger : focused ? color.focus : rest,
+            minHeight: large ? LARGE_HEIGHT : controlHeight,
+            borderRadius: radius.md,
+            backgroundColor: color.field,
+            borderColor: error ? color.danger : focused ? color.focus : color.fieldEdge,
           },
-          card && [styles.card, shadow.card],
+          shadow.field,
+          (large || named) && styles.stretch,
         ]}
       >
+        {named ? (
+          // Over the top of the box: a tap on it reaches the box under it.
+          <Text
+            aria-hidden
+            numberOfLines={1}
+            style={[
+              type.fieldName,
+              styles.name,
+              { color: color.textMuted, top: space.md, left: space.md, right: space.md },
+            ]}
+          >
+            {label}
+          </Text>
+        ) : null}
         <TextInput
           ref={ref}
           accessibilityLabel={label}
           aria-invalid={Boolean(error)}
-          placeholder={example ?? label}
+          placeholder={example ?? (named ? undefined : label)}
           placeholderTextColor={color.placeholder}
           selectionColor={color.accent}
           cursorColor={color.focus}
@@ -85,7 +110,7 @@ export function Field({
             onBlur?.(event);
           }}
           style={[
-            card ? type.entry : type.body,
+            large ? type.entry : named ? type.labelLarge : type.body,
             styles.input,
             { color: color.text, paddingHorizontal: space.md },
             // Several lines: sm above and below, centred while it is one line, so the box stays 44
@@ -96,8 +121,16 @@ export function Field({
               textAlignVertical: 'top',
             },
             input.multiline && Platform.OS === 'web' && growsOnWeb,
-            // A card starts its text at the top left, like a page, lg in from every edge.
-            card && [styles.cardInput, { paddingHorizontal: space.lg, paddingVertical: space.lg }],
+            // A large field starts its text at the top left, like a page, lg in from every edge.
+            large && [styles.stretch, { paddingHorizontal: space.lg, paddingVertical: space.lg }],
+            // A named field leaves room above what's typed for its name, xs under it.
+            named && [
+              styles.stretch,
+              {
+                paddingTop: space.md + type.fieldName.lineHeight * fontScale + space.xs,
+                paddingBottom: space.md,
+              },
+            ],
           ]}
           rows={input.multiline && Platform.OS === 'web' ? 1 : undefined}
           {...input}
@@ -129,13 +162,13 @@ export function Field({
 // one row and scrolls). Not in React Native's style types, so written as a cast.
 const growsOnWeb = { fieldSizing: 'content' } as TextStyle;
 
-// A card field is at least 192 high (on the base of 4): four or five lines of a sentence.
-const CARD_HEIGHT = 192;
+// A large field is at least 160 high (on the base of 4): four or five lines of a sentence.
+const LARGE_HEIGHT = 160;
 
 const styles = StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5 },
-  card: { alignItems: 'stretch' },
-  cardInput: { alignSelf: 'stretch' },
+  stretch: { alignItems: 'stretch', alignSelf: 'stretch' },
+  name: { position: 'absolute', pointerEvents: 'none' },
   // minWidth 0: on the web an input won't shrink below its own default width, which pushed "Show"
   // out of the box. A solid outline 0 wide: the box's own border shows focus, not the browser's ring.
   input: { flex: 1, minWidth: 0, alignSelf: 'stretch', outlineStyle: 'solid', outlineWidth: 0 },

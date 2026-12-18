@@ -16,11 +16,6 @@ export default function NewMeeting() {
   useEffect(forgetHandedOver, []);
 
   if (state.status === 'unavailable') return <AccountUnavailable back />;
-  if (state.status !== 'ready')
-    return (
-      <Screen back soft>
-        {null}
-      </Screen>
-    );
+  if (state.status !== 'ready') return <Screen back>{null}</Screen>;
   return <MeetingEditor existing={null} handedOver={handedOver} />;
 }

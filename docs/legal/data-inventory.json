@@ -82,7 +82,7 @@
       "name": "Google Maps Platform",
       "legalName": "Google LLC",
       "role": "separate controller: the Google Maps Platform terms (section 4.4(b)) apply Google's Controller-Controller Data Protection Terms, under which each party is an independent controller",
-      "does": "Draws the map at the top of the Android app's main screen (the Maps SDK for Android, through expo-maps), with pins at the organiser's own meetings; turns a meeting's address into a point on a map (the Geocoding API, called from Metz's server, phase 3); from phase 4, draws the map when a guest taps 'Show map'",
+      "does": "Draws the map strip at the top of the Android app's main screen, with pins at the organiser's own meetings, and the small map in New meeting where the organiser sets the place (the Maps SDK for Android, through expo-maps); turns a meeting's address into a point on a map, and a point the organiser taps into an address (the Geocoding API, called from Metz's server); from phase 4, draws the map when a guest taps 'Show map'",
       "region": "Google's data centres, in the United States and other countries",
       "agreement": "Google Maps Platform Terms of Service and Google's Controller-Controller Data Protection Terms (version 11, 7 May 2026). The terms of use must say the app includes Google Maps and that its use is subject to the Google Maps End User Additional Terms of Service and the Google Privacy Policy (section 3.2.2(a)(i))",
       "status": "planned"
@@ -295,14 +295,14 @@
       "legalBasis": "contract",
       "retention": "Until 30 days after the meeting, then deleted, or sooner if the organiser deletes the meeting or the account. The page stops working 1 day after the meeting; the 30 days let the organiser look back and let a report still be checked",
       "recipients": ["supabase", "anthropic"],
-      "contents": "Title, date and time, time zone, description, notes (what to bring, rules), the AI summary (only when the organiser used the AI), the link and whether it works",
+      "contents": "Title, date and time, time zone, what kind of meeting it is (one of eight: food and drinks, sport, study, party, games, outdoors, movies and shows, other), a short summary for guests (at most 300 characters, written by the AI when the organiser uses it, or typed), whether the summary is still the AI's own words, the link and whether it works",
       "playDataSafety": {
         "type": "Other user-generated content",
         "collected": true,
         "shared": false,
         "purposes": ["App functionality"]
       },
-      "note": "Sent to Anthropic only when the organiser uses the AI (to fill in, change or summarise the details). If the organiser then edits by hand, the AI summary is removed unless they ask the AI to write it again"
+      "note": "Sent to Anthropic only when the organiser uses the AI (to fill in or change the details, pick the kind and write the summary). The organiser can edit the summary like any other field; once they do, it is no longer marked as written by AI. When they change another detail by hand, the app asks them to check the summary still fits"
     },
     {
       "id": "meetings.place",
@@ -318,14 +318,14 @@
       "legalBasis": "contract",
       "retention": "Until 30 days after the meeting, then deleted, or sooner if the organiser deletes the meeting or the account. The page stops working 1 day after the meeting; the 30 days let the organiser look back and let a report still be checked",
       "recipients": ["supabase", "anthropic", "maps"],
-      "contents": "The place's name, its address, and the address's point on a map. The place of the meeting, typed by the organiser: never anyone's own location",
+      "contents": "The place's name, its address, and its point on a map, with when the point was set. The place of the meeting, set by the organiser (typed, or a tap on the small map in New meeting): never anyone's own location",
       "playDataSafety": {
         "type": "Other user-generated content",
         "collected": true,
         "shared": true,
         "purposes": ["App functionality"]
       },
-      "note": "Sent to Anthropic only when the organiser uses the AI. When a meeting with an address is saved or opened without a map point, Metz's server sends Google Maps Platform the address alone (the Geocoding API, with a server key the app never holds) to turn it into a point; Google is a separate controller, so this counts as shared. The point is cleared 30 days after Google gave it (Google's limit on keeping coordinates) and asked for again when needed. From phase 4, Google also draws the map when a guest taps 'Show map'"
+      "note": "Sent to Anthropic only when the organiser uses the AI. Before the meeting is posted, Metz's server sends Google Maps Platform a meeting's address alone to find its point: when the organiser has typed it and leaves the address box, when the AI fills it in from their sentence, before posting if it changed since, and each time Edit meeting opens for a meeting with an address and no point (a point cleared after 30 days, or never found); when they tap the map in New meeting or Edit meeting, the server sends Google that point alone to find its address (the Geocoding API both ways, with a server key the app never holds, at most 20 look-ups a day per account, addresses and taps together). Google is a separate controller, so this counts as shared. The point is cleared 30 days after it was set (Google's limit on keeping coordinates) and found again from the address when Edit meeting opens. From phase 4, Google also draws the map when a guest taps 'Show map'"
     },
     {
       "id": "guests.names",
@@ -431,22 +431,23 @@
         "shared": false,
         "purposes": ["Fraud prevention, security, and compliance"]
       },
-      "contents": "Counts per account and day: uses of the AI (10 a day), new meetings (5 a day) and address look-ups (20 a day). From phase 4, for people without an account, per scrambled copy of their network (IP) address"
+      "contents": "Counts per account and day: uses of the AI (10 a day), new meetings (5 a day) and map look-ups (20 a day: addresses turned into points and map taps turned into addresses). From phase 4, for people without an account, per scrambled copy of their network (IP) address"
     },
     {
       "id": "map.main-screen",
-      "name": "Map on the main screen",
+      "name": "Maps in the app",
       "status": "planned",
       "leavesDevice": true,
       "required": true,
       "visibleTo": "Google, a separate company that decides itself how to use it, under the Google Privacy Policy. Never Metz: none of it reaches our database",
       "purposes": [
-        "Draw the map at the top of the Android app's main screen, for signed-in organisers"
+        "Draw the map strip at the top of the Android app's main screen, for signed-in organisers",
+        "Draw the small map in New meeting and Edit meeting, where the organiser sets the meeting's place"
       ],
       "legalBasis": "legitimate interests (showing the map the main screen is built around)",
       "retention": "Metz keeps none of it. Google keeps it as the Google Privacy Policy says",
       "recipients": ["maps"],
-      "contents": "What Google's map component (the Maps SDK for Android) sends Google while it shows, as Google's own disclosure lists it: the phone's network (IP) address, details of the phone (model, Android version) and of the map component, a random identifier the map component makes to count its users, crash reports from its own code, and how the map is moved and zoomed, so the area it shows. It starts on the place of the organiser's next meeting that has a map point, or, when none has, on the country the phone's region setting names (read on the phone); Google learns that area too. Never the phone's own location (GPS or location settings): 'My location' is off and the app has no location permission. Google can still estimate a rough area, such as a city, from the network address, as any internet service can",
+      "contents": "What Google's map component (the Maps SDK for Android) sends Google while it shows, as Google's own disclosure lists it: the phone's network (IP) address, details of the phone (model, Android version) and of the map component, a random identifier the map component makes to count its users, crash reports from its own code, and how the map is moved and zoomed, so the area it shows. The main screen's map starts on the place of the organiser's next meeting that has a map point, and New meeting's on the meeting's own point; with none, either starts on the country the phone's region setting names (read on the phone). Google learns that area too, and where the organiser taps. Never the phone's own location (GPS or location settings): 'My location' is off and the app has no location permission. Google can still estimate a rough area, such as a city, from the network address, as any internet service can",
       "playDataSafety": {
         "type": "Device or other IDs, App interactions, Crash logs, Diagnostics",
         "collected": true,
@@ -578,6 +579,7 @@
     "Whether the random per-name key kept on a guest's device counts as 'Device or other IDs' in the Data safety form",
     "Sign in with Google: Google's role (a separate controller, as written, or a recipient we must name differently), what the Google API Services User Data Policy and the OAuth consent screen verification require of Metz, and whether organisers aged 16 and 17 with a Google account supervised by a parent (Family Link) can use it in each country",
     "Google Maps Platform: that Metz may keep a geocoded point for up to 30 days and show it as a pin on Google's own map (the Service Specific Terms for the Geocoding API), and whether the address sent to Google from Metz's server makes 'Meeting place' shared in the Data safety form (written as shared)",
+    "Google Maps Platform: whether an address Google gives for a point the organiser tapped (reverse geocoding) may stay with the meeting once it is in the organiser's address box, which the organiser can edit, or must be deleted like the point after 30 days, or not kept at all (the Maps Platform terms limit keeping Google's content)",
     "Anthropic: how long it keeps the sentences and details the AI receives under the commercial terms ([[ANTHROPIC_RETENTION]]), whether zero data retention is available to Metz, and the data processing addendum, before the AI is switched on"
   ],
   "backups": {
@@ -669,7 +671,7 @@
     },
     {
       "id": "ai-label",
-      "promise": "A summary written by the AI is marked as written by AI",
+      "promise": "A summary written by the AI is marked as written by AI, until the organiser edits it",
       "where": ["privacy-policy.md"],
       "status": "planned"
     },
@@ -753,7 +755,7 @@
     },
     {
       "id": "summary-after-edit",
-      "promise": "If the organiser edits by hand after using the AI, the AI summary is removed unless they ask the AI to write it again",
+      "promise": "When the organiser changes a detail by hand after using the AI, the app asks them to check that the summary still fits",
       "where": ["privacy-policy.md"],
       "status": "planned"
     },

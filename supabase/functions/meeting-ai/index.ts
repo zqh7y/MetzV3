@@ -1,5 +1,5 @@
 // meeting-ai: fills in a meeting's form from the organiser's sentence, or changes the form by one
-// (Claude Haiku 5.5, structured outputs). The database first checks the person (an account on the
+// (Claude Haiku 5.5, structured outputs, no thinking, a small answer: quick). The database first checks the person (an account on the
 // current terms, a session that still exists) and counts the use (10 a day): public.use_ai(), called
 // as them. The sentence is sent to Anthropic and nowhere else: it is never stored or logged here.
 // Secrets: ANTHROPIC_API_KEY (Edge Function secrets, never in the app).
@@ -11,6 +11,7 @@ import { corsHeaders, json, refusal } from '../_shared/http.ts';
 import {
   AI_MODEL,
   buildUserMessage,
+  MAX_ANSWER_TOKENS,
   OUTPUT_SCHEMA,
   readAiAnswer,
   SYSTEM_PROMPT,
@@ -61,7 +62,10 @@ Deno.serve(async (request) => {
   try {
     const response = await anthropic.messages.create({
       model: AI_MODEL,
-      max_tokens: 4000,
+      max_tokens: MAX_ANSWER_TOKENS,
+      // No thinking: filling in a short form needs none (the days come from the calendar in the
+      // message), and the answer comes sooner. Claude Haiku 5.5 allows it at effort high or below.
+      thinking: { type: 'disabled' },
       system: SYSTEM_PROMPT,
       messages: [
         {
