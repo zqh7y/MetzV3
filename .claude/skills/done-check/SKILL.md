@@ -59,10 +59,11 @@ gitleaks git --redact --no-banner .   # if gitleaks is installed; CI runs it on 
 
 ## 7. What the user sees
 
-If the change affects what the user sees, the web export still builds and loads:
+If the change affects what the user sees, the web export still builds and loads. A release build
+refuses a Supabase URL without https, so the export gets an https placeholder:
 
 ```bash
-EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci_placeholder \
+EXPO_PUBLIC_SUPABASE_URL=https://metz-ci.invalid EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci_placeholder \
   npx expo export --platform web --output-dir /tmp/metz-web
 ```
 

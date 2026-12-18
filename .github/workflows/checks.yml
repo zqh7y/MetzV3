@@ -43,6 +43,10 @@ jobs:
       - name: Expo doctor
         run: npx expo-doctor
       - name: Web build
+        # A release build refuses a Supabase URL without https (src/lib/supabase.ts), so the build
+        # gets an https placeholder that nothing connects to.
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://metz-ci.invalid
         run: npx expo export --platform web --output-dir "$RUNNER_TEMP/web"
       - name: Dependency audit (fails on high or critical)
         run: npm audit --audit-level=high
