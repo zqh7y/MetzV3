@@ -1,7 +1,7 @@
-// The main screen, the first one for someone with an account: a greeting with their name in
-// handwriting, the big pink card for a new meeting, and their meetings (none yet: making meetings
-// is phase 3 of docs/project/plan-v1.md, the list phase 5). The square with their initial, at the
-// top right, opens their account.
+// The main screen, the first one for someone with an account, in the owner's pick "B Stickers" (18
+// December): "Hey (name)!" with the round sticker of their initial beside it (it opens their
+// account), the "New meeting" ticket, and their plans (none yet: making meetings is phase 3 of
+// docs/project/plan-v1.md, the list phase 5).
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
@@ -9,12 +9,11 @@ import { useAccount } from '@/features/account/AccountProvider';
 import { AccountUnavailable } from '@/features/account/AccountUnavailable';
 import {
   ActionCard,
-  CalendarMark,
   EmptyState,
   Greeting,
-  Heading,
   InitialButton,
   Screen,
+  SectionTitle,
   useTheme,
 } from '@/ui';
 
@@ -28,27 +27,34 @@ export default function Home() {
   const name = state.account.displayName;
 
   return (
-    <Screen
-      action={
-        <InitialButton
-          name={name}
-          accessibilityLabel="Your account"
-          onPress={() => router.push('/account')}
-        />
-      }
-    >
-      <View style={{ gap: space.xl }}>
-        <Greeting>{`Hi, ${name}`}</Greeting>
+    <Screen>
+      <View style={{ gap: space.xxl }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: space.md,
+          }}
+        >
+          <Greeting>{`Hey ${name}!`}</Greeting>
+          <InitialButton
+            name={name}
+            accessibilityLabel="Your account"
+            onPress={() => router.push('/account')}
+          />
+        </View>
         <ActionCard
           title="New meeting"
-          words="One sentence in, one link out"
+          words="One sentence in, one link out."
+          action="Start writing"
           hint="Opens a new meeting"
           onPress={() => router.push('/new-meeting')}
         />
-        <View style={{ gap: space.md }}>
-          <Heading>Your meetings</Heading>
+        <View style={{ gap: space.xl }}>
+          <SectionTitle>Your plans</SectionTitle>
           <EmptyState
-            mark={<CalendarMark />}
+            sticker={require('../../../assets/stickers/calendar.png')}
             title="No meetings yet"
             words="Meetings you make show up here."
           />

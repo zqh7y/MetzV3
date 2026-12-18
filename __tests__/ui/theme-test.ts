@@ -49,6 +49,8 @@ describe.each(Object.entries(accentChoices))('the %s palette (%s)', (name, accen
     ['white words on the delete button', p.onAccent, p.danger],
     ['white words on the pressed delete button', p.onAccent, p.dangerPressed],
     ['text on the info box', p.text, p.surface],
+    ['the initial on its pink sticker', p.link, p.accentSoft],
+    ['the initial on its pressed pink sticker', p.link, p.accentSoftPressed],
   ])('%s read at 4.5 to 1', (_what, ink, ground) => {
     expect(contrast(ink, ground)).toBeGreaterThanOrEqual(TEXT);
   });

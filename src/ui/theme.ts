@@ -64,6 +64,9 @@ export type Palette = {
   /** Where the accent runs to on the big surfaces (accentFill); the accent itself where it doesn't. */
   accentEnd: string;
   accentEndPressed: string;
+  /** A light tint of the accent: the round sticker with the person's initial on the main screen. */
+  accentSoft: string;
+  accentSoftPressed: string;
   onAccent: string;
   /** The border of the field being typed in, and every field's caret: the accent, deep enough to see on grey. */
   focus: string;
@@ -95,9 +98,17 @@ export function makePalette(accent: string, accentEnd: string = accent): Palette
     accentPressed: mix(accent, '#000000', 0.15),
     accentEnd,
     accentEndPressed: mix(accentEnd, '#000000', 0.15),
+    accentSoft: mix(accent, '#FFFFFF', 0.85),
+    accentSoftPressed: mix(accent, '#FFFFFF', 0.7),
     focus: readableOn(accent, [neutral.surface], 3),
     dangerPressed: mix(neutral.danger, '#000000', 0.15),
-    link: readableOn(accent, [neutral.background, neutral.surface, neutral.surfacePressed]),
+    link: readableOn(accent, [
+      neutral.background,
+      neutral.surface,
+      neutral.surfacePressed,
+      mix(accent, '#FFFFFF', 0.85),
+      mix(accent, '#FFFFFF', 0.7),
+    ]),
   };
 }
 
@@ -122,28 +133,31 @@ export function accentFill(color: Palette, pressed: boolean, angle: number): Vie
 /** Spacing on a base of 4. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 
-/** Small corners: sm for the checkbox, md for fields, buttons, rows and chips. */
-export const radius = { sm: 4, md: 8 } as const;
+/**
+ * Corners: sm for the checkbox, md for fields, buttons, rows and chips, lg for the main screen's big
+ * cards (the "New meeting" ticket and the meetings' cards).
+ */
+export const radius = { sm: 4, md: 8, lg: 20 } as const;
 
 /**
  * Inter (assets/fonts, SIL Open Font License, its licence in assets/fonts/OFL.txt), the font of every
- * text but two, loaded by useAppFonts in fonts.ts in three weights: 400, 600 and 700. Until it
+ * text but the main screen's big words, loaded by useAppFonts in fonts.ts in three weights: 400, 600 and 700. Until it
  * loads, or if it can't, the phone's own font is used.
  */
 export const fontFamily = 'Inter';
 
 /**
- * Two fonts for one place each, the owner's picks of 18 December (SIL Open Font License, licences in
- * assets/fonts/OFL-*.txt), loaded by useAppFonts in fonts.ts: Pacifico, handwriting, for the main
- * screen's greeting, and Fredoka, rounded, for the title of the big pink card. Pacifico has no
- * Hebrew letters: a Hebrew name shows in the phone's own font. Fredoka has them.
+ * Fredoka, rounded (assets/fonts, SIL Open Font License, its licence in assets/fonts/OFL-Fredoka.txt),
+ * the owner's pick of 18 December for the main screen's big words: the greeting, the "New meeting"
+ * ticket, "Your plans" and the cards' titles. It has Hebrew letters. Loaded by useAppFonts in fonts.ts.
  */
-export const greetingFontFamily = 'Pacifico';
-export const cardFontFamily = 'Fredoka';
+export const displayFontFamily = 'Fredoka';
 
 export const type = {
-  greeting: { fontFamily: greetingFontFamily, fontSize: 36, lineHeight: 52, fontWeight: '400' },
-  cardTitle: { fontFamily: cardFontFamily, fontSize: 22, lineHeight: 28, fontWeight: '600' },
+  greeting: { fontFamily: displayFontFamily, fontSize: 40, lineHeight: 48, fontWeight: '600' },
+  heroTitle: { fontFamily: displayFontFamily, fontSize: 30, lineHeight: 36, fontWeight: '600' },
+  sectionTitle: { fontFamily: displayFontFamily, fontSize: 24, lineHeight: 32, fontWeight: '600' },
+  cardTitle: { fontFamily: displayFontFamily, fontSize: 22, lineHeight: 28, fontWeight: '600' },
   title: { fontFamily, fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3 },
   body: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '400' },
   label: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '600' },

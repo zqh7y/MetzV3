@@ -1,6 +1,5 @@
-// The frame of every screen: a white page, room for the phone's notch, a bar at the top with "Back"
-// on the left and an optional control on the right (the way to the account on the main screen), the
-// content (scrolling when taller than the screen), and at the bottom an optional pinned button
+// The frame of every screen: a white page, room for the phone's notch, a bar at the top with "Back",
+// the content (scrolling when taller than the screen), and at the bottom an optional pinned button
 // that rises above the keyboard and an optional grey band ("Already have an account? Log in").
 import { router, useCanGoBack } from 'expo-router';
 import type { ReactNode } from 'react';
@@ -16,11 +15,6 @@ type Props = {
    * to, a web address opened directly), a function does its own thing.
    */
   back?: boolean | (() => void);
-  /**
-   * A control at the right of the top bar, its edge in line with the content's on a phone (on a wider
-   * screen the content stays 400 wide in the middle, and the control at the edge, like Back).
-   */
-  action?: ReactNode;
   /** The screen's main button, pinned at the bottom, above the keyboard. */
   footer?: ReactNode;
   /** The grey band at the very bottom. */
@@ -29,7 +23,7 @@ type Props = {
   centered?: boolean;
 };
 
-export function Screen({ children, back, action, footer, band, centered = false }: Props) {
+export function Screen({ children, back, footer, band, centered = false }: Props) {
   const { color } = useTheme();
   const insets = useSafeAreaInsets();
   // The hook, not router.canGoBack(): read during drawing, the call can give an out-of-date answer.
@@ -43,15 +37,10 @@ export function Screen({ children, back, action, footer, band, centered = false 
         <View
           style={[
             styles.bar,
-            {
-              paddingTop: insets.top + space.xs,
-              paddingLeft: insets.left + space.sm,
-              paddingRight: insets.right + space.xl,
-            },
+            { paddingTop: insets.top + space.xs, paddingLeft: insets.left + space.sm },
           ]}
         >
           {back ? <BackButton onPress={goBack} /> : null}
-          {action ? <View style={styles.action}>{action}</View> : null}
         </View>
         <ScrollView
           style={styles.fill}
@@ -121,7 +110,6 @@ function BackButton({ onPress }: { onPress: () => void }) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   bar: { minHeight: controlHeight, flexDirection: 'row', alignItems: 'center' },
-  action: { marginLeft: 'auto' },
   back: {
     width: controlHeight,
     height: controlHeight,

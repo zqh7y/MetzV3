@@ -1,35 +1,58 @@
-// What a list shows while it has nothing in it: a grey card with a small drawing, a few words in the
-// middle and a short line under them ("No meetings yet").
-import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+// What a list shows while it has nothing in it ("No meetings yet"), in the main screen's sticker
+// style (the owner's pick, 18 December): a lavender card with big corners, a little tilted, a 3D
+// sticker on its top right corner, a title in Fredoka and a short line under it. The sticker is only
+// decoration.
+import { Image } from 'expo-image';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from './theme';
 
 type Props = {
-  /** A small drawing above the words, only decoration (CalendarMark). */
-  mark: ReactNode;
+  /** A 3D sticker for the corner: a bundled picture, require('…/assets/stickers/….png'). */
+  sticker: number;
   title: string;
   words: string;
 };
 
-export function EmptyState({ mark, title, words }: Props) {
+export function EmptyState({ sticker, title, words }: Props) {
   const { color, radius, space, type } = useTheme();
   return (
     <View
-      style={{
-        borderRadius: radius.md,
-        backgroundColor: color.surface,
-        paddingVertical: space.xxl,
-        paddingHorizontal: space.lg,
-        alignItems: 'center',
-        gap: space.md,
-      }}
+      style={[
+        styles.card,
+        {
+          borderRadius: radius.lg,
+          backgroundColor: color.surface,
+          padding: space.lg,
+          // Room on the right for the sticker, so the words never run under it.
+          paddingRight: STICKER + STICKER_RIGHT,
+          gap: space.xs,
+        },
+      ]}
     >
-      <View aria-hidden>{mark}</View>
-      <View style={{ alignItems: 'center', gap: space.xs }}>
-        <Text style={[type.label, { color: color.text, textAlign: 'center' }]}>{title}</Text>
-        <Text style={[type.small, { color: color.textMuted, textAlign: 'center' }]}>{words}</Text>
-      </View>
+      <Image source={sticker} style={styles.sticker} accessibilityElementsHidden aria-hidden />
+      <Text style={[type.cardTitle, { color: color.text }]}>{title}</Text>
+      <Text style={[type.body, { color: color.textMuted }]}>{words}</Text>
     </View>
   );
 }
+
+// The card leans a little left; the sticker, 80 across, overhangs its top right corner (24 above the
+// card, 8 past its right edge), turned the other way.
+const CARD_TILT = '-1.2deg';
+const STICKER = 80;
+const STICKER_TOP = -24;
+const STICKER_RIGHT = -8;
+const STICKER_TURN = '12deg';
+
+const styles = StyleSheet.create({
+  card: { transform: [{ rotate: CARD_TILT }] },
+  sticker: {
+    position: 'absolute',
+    width: STICKER,
+    height: STICKER,
+    top: STICKER_TOP,
+    right: STICKER_RIGHT,
+    transform: [{ rotate: STICKER_TURN }],
+  },
+});
