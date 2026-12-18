@@ -182,8 +182,7 @@ screen, which doesn't make meetings yet (phase 3). No users, not on Google Play.
 ## In progress
 
 - Nothing. **Next is the owner's call**: phase 3 (a meeting from one sentence) needs his go and an
-  Anthropic key, in Supabase's Edge Function secrets, never in the app. Also his to decide: whether
-  the other screens' titles move to Fredoka too (today only the card's title is in it).
+  Anthropic key, in Supabase's Edge Function secrets, never in the app.
 
 ## Waiting on the owner
 
