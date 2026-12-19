@@ -65,6 +65,11 @@ export type Palette = {
   field: string;
   /** The edge of such a box at rest: soft, only outlining it on the white page. */
   fieldEdge: string;
+  /**
+   * An empty box on Check your meeting (Gemini's "Clear Sections", the owner's pick of 19 December): a
+   * hint of grey, so its example never looks typed in.
+   */
+  fieldEmpty: string;
   surfacePressed: string;
   text: string;
   textMuted: string;
@@ -89,6 +94,8 @@ export type Palette = {
   danger: string;
   dangerPressed: string;
   dangerSurface: string;
+  /** The page dimmed behind a sheet (the profile's "Delete your account?"): only decoration. */
+  scrim: string;
 };
 
 const neutral = {
@@ -99,6 +106,7 @@ const neutral = {
   surfacePressed: '#D7D7E4',
   field: '#FFFFFF',
   fieldEdge: '#D9D9E4',
+  fieldEmpty: '#FAFAFC',
   text: '#161616',
   textMuted: '#5C5C66',
   placeholder: '#66666F',
@@ -106,6 +114,7 @@ const neutral = {
   onAccent: '#FFFFFF',
   danger: '#C01C37',
   dangerSurface: '#FDECEF',
+  scrim: 'rgba(22, 22, 22, 0.4)',
 };
 
 export function makePalette(accent: string, accentEnd: string = accent): Palette {
@@ -255,19 +264,25 @@ export const type = {
    * its box, "Written by AI" on Check your meeting.
    */
   badge: { fontFamily, fontSize: 12, lineHeight: 16, fontWeight: '600' },
-  /** "Hi," on the main screen, in an elegant italic; the font's own line is 32 high at 24. */
+  /**
+   * "Hi," on the main screen's name pill, in an elegant italic; the font's own line is 26.7 high at
+   * 20 (Gemini's pill: 19, the nearest step up).
+   */
   greeting: {
     fontFamily: greetingFontFamily,
-    fontSize: 24,
-    lineHeight: 32,
+    fontSize: 20,
+    lineHeight: 28,
     fontWeight: '500',
     fontStyle: 'italic',
   },
-  /** The name after "Hi," on the main screen, in the titles' font, as "metz" beside it is. */
+  /**
+   * The name after "Hi," on the main screen, in the titles' font, as "metz" beside it is, and the same
+   * size (Gemini's pill: 17, the nearest step up).
+   */
   greetingName: {
     fontFamily: titleFontFamily,
-    fontSize: 20,
-    lineHeight: 28,
+    fontSize: 18,
+    lineHeight: 24,
     fontWeight: '800',
     letterSpacing: -0.3,
   },

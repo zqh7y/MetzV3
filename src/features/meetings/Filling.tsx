@@ -30,11 +30,15 @@ const TIPS = [
   ...(HAS_MAP ? ['Tip: tap the map to put the pin exactly where you’ll meet.'] : []),
 ];
 
-/** How tall the map is in the form, and its shape while the AI fills the form in. */
-export const MAP_HEIGHT = 160;
+/** How tall the map is in the form (Gemini's direction 1: a strip under the address, 19 December). */
+export const MAP_HEIGHT = 112;
 
-/** How tall each shape is: the form's boxes, in order (title, date, kind, map, place, address, summary). */
-export const SHAPES = [64, 64, 76, MAP_HEIGHT, 64, 64, 96];
+/**
+ * How tall each shape is: the form's boxes in the order they show (the title, the eight kinds four rows
+ * high, the day and time with the quick days, the place's name, the address, the map with its line, the
+ * summary with its count), about as tall as each box it stands for.
+ */
+export const SHAPES = [44, 200, 116, 64, 64, MAP_HEIGHT + 24, 108];
 
 /** The line that says what the AI is doing, a new step every 0.9 seconds. */
 export function FillingLine() {
@@ -88,7 +92,8 @@ export function Shape({ height }: { height: number }) {
       style={{
         height,
         borderRadius: radius.md,
-        backgroundColor: color.canvas,
+        // The rows' lavender grey: the shapes stand on the form's grey cards (Gemini's direction 1).
+        backgroundColor: color.surface,
         opacity: still ? 0.7 : glow.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0.9] }),
       }}
     />

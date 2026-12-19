@@ -1,5 +1,6 @@
 export { BandLink } from './Band';
 export { Button } from './Button';
+export { BoxName, Card, CardHeading } from './Card';
 export { Checkbox } from './Checkbox';
 export { Chip } from './Chip';
 export { CodeField } from './CodeField';

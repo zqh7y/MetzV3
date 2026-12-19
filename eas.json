@@ -17,6 +17,13 @@
         "buildType": "apk"
       }
     },
+    "demo": {
+      "extends": "preview",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://metz-preview.invalid",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_metz-preview"
+      }
+    },
     "production": {
       "environment": "production",
       "autoIncrement": true

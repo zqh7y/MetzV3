@@ -18,6 +18,12 @@ const GOOGLE_CLIENT_ID = /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/;
 // variable: it goes into the manifest, not the JavaScript.
 const MAPS_KEY_VARIABLE = 'GOOGLE_MAPS_ANDROID_API_KEY';
 const MAPS_KEY = /^AIza[0-9A-Za-z_-]{35}$/;
+// Test builds' made-up Supabase address (".invalid" never resolves), which the app answers with a
+// pretend backend (src/lib/preview-backend.ts). Never in a store build.
+const MADE_UP_ADDRESS = /^https?:\/\/[^/]*\.invalid(?:[/:]|$)/i;
+// Test builds' Android package ends in ".test" (app.json). Google Play never gets it: a package name
+// can never change once an app is there, so a production build needs Metz's final one.
+const TEST_PACKAGE = /\.test$/;
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const name = findUnsafePublicVariable(process.env);
@@ -31,6 +37,24 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             `(...apps.googleusercontent.com), with nothing around it.`
           : `${name} holds a secret key. Secret keys never go in EXPO_PUBLIC_* variables: ` +
             `they belong in Edge Function secrets.`,
+    );
+  }
+  const production = process.env.EAS_BUILD_PROFILE === 'production';
+  const androidPackage = config.android?.package;
+  const testPackage = androidPackage !== undefined && TEST_PACKAGE.test(androidPackage);
+  if (production && (androidPackage === undefined || testPackage)) {
+    throw new Error(
+      `A production build needs Metz's final Android package name in app.json, not ` +
+        `${androidPackage ?? 'none'}: the test package never goes to Google Play.`,
+    );
+  }
+  if (
+    MADE_UP_ADDRESS.test(process.env.EXPO_PUBLIC_SUPABASE_URL ?? '') &&
+    (production || !testPackage)
+  ) {
+    throw new Error(
+      "EXPO_PUBLIC_SUPABASE_URL is the test builds' made-up address, which only a pretend backend " +
+        'answers: only a test build (its package ending in .test, never production) may use it.',
     );
   }
   const mapsKey = process.env[MAPS_KEY_VARIABLE];
@@ -55,6 +79,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...config.android,
       config: { ...config.android?.config, googleMaps: { apiKey: mapsKey } },
     },
+    // Expo leaves android.config out of the config the app can read, so the app learns that the map
+    // is there from this flag (src/features/map/has-map.ts). Never the key itself.
+    extra: { ...config.extra, googleMap: true },
   } as ExpoConfig;
 };
 

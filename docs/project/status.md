@@ -141,9 +141,10 @@ never been called**, and they need the owner's two keys. No users, not on Google
     meeting"). The AI's summary is marked "Summary for guests, written by AI", can only be removed by
     hand, never typed, and is dropped when another field is changed by hand. The meeting screen
     (details, Edit while it's upcoming, Delete with a second tap), and Edit meeting. The main screen's
-    sheet: "What's the plan? One sentence" with four idea chips (it opens New meeting with the
+    sheet: "What's the plan? One sentence" with four idea chips (it opened New meeting with the
     sentence, passed in memory, never in the address, so a forwarded link can't write a meeting, and
-    forgotten once New meeting shows it), a
+    forgotten once New meeting shows it; since 19 December the box only opens New meeting, and an
+    idea's start is what is passed), a
     "Next up" card, Upcoming and Past tabs, and a pin on the map for each meeting with a point, on a
     soft pastel map style (Android). The map never shows anything but places organisers typed.
   - **Checked** (local Supabase, local Edge Functions, a stand-in server for Anthropic and Google): the
@@ -450,8 +451,96 @@ never been called**, and they need the owner's two keys. No users, not on Google
     Lucide's icons in `assets/images/icons/` (ISC licence, its notice beside them); screen readers skip
     them. 2 unit tests (the time of day's icon; every icon file in the theme's grey, plain shapes
     only), each seen failing. **"All meetings" is a white row between two thin grey lines** (his
-    drawing). Checked in the web preview at 390 and 320 wide, with meetings and none: no console
-    errors. **Not seen on a phone** (expo-image draws the SVG files there).
+    drawing), and so is **"No meetings yet"** before there are any (his ask, the same day: "Create one" in
+    grey, a tap opens New meeting; it was a grey card). Checked in the web preview at 390 and 320 wide,
+    with meetings and none: no console errors. **Not seen on a phone** (expo-image draws the SVG files
+    there).
+  - **New meeting helps write the sentence, step by step** (his ask, 19 December; his picks "Step
+    by step", "The phone", "On tap"; rows in [decisions.md](decisions.md)): a tap on the main screen's
+    box for Metz AI opens New meeting, where the same box sits at the top (it no longer takes the
+    sentence on the main screen) and four steps under it, What, When, Where and Bring (optional).
+    **In Gemini's look since the same day** (the first version, with bars, ticks and chips, "looks ai
+    generated", he said): four rows between thin grey lines, each with a line icon, its name and on the
+    right what the sentence already says ("Tomorrow, 20:00"); the open row has light grey tiles that
+    add their words to the sentence or take them out again (pale pink with a pink edge once chosen),
+    "Custom" with a pencil for words of the organiser's own (joined like the tiles': "at Dana's
+    place", "bring a ball"), and a tip on what is missing. The phone reads the sentence with simple
+    rules in English and Hebrew (`src/features/meetings/sentence-steps.ts`, `SentenceSteps.tsx`;
+    nothing is sent until "Fill it in"). Back and Next; "Fill it in" on the last step and on the box's
+    arrow, with an arrow on Back and Next and the AI's sparkle on "Fill it in" (his ask; Button's new
+    `icon`). A tile that would pass the sentence's 500 characters is refused with a message. "Use this
+    idea" opens New meeting on the Where step with the idea's start, **and the AI no longer fills it in
+    by itself** (only on a tap). Three new Lucide icons (party popper, calendar with a clock, pencil).
+    26 unit tests (English and Hebrew sentences, the tiles' words, an idea's "at", each row's words,
+    Custom's), each seen failing once (28 breakages in all), and the icon test covers the new files.
+    Checked in the web preview at 390 and 320 wide: the box opening New meeting, each step's tiles,
+    Custom (a place, then swapped for "My place"; a thing to bring with Enter), the 500-character
+    limit, Back and Next with their icons, the rows following typing, Fill it in, an idea, Create meeting; no console
+    errors. **Not seen on a phone**, nor with a screen reader. The rules can miss unusual wording
+    (they only guide: the AI and the organiser's check decide), and the tiles write English only,
+    until the Hebrew version.
+  - **"Hi, (name)" on a tonal pill** (his pick of Gemini's three headers, 19 December; a row in
+    [decisions.md](decisions.md)): the canvas grey with corners of 8, "Hi," in grey italic, the name
+    in the titles' font at the size of "metz", a small arrow; no waving hand (the picture is deleted).
+    The pill is 36 high in a button 44 high, and still opens the account; a long name still ends in
+    "…". Checked in the web preview at 390 and 320 wide, no console errors. **Not seen on a phone.**
+  - **A test APK for the owner's phone** (19 December, the `demo` build profile; a row in
+    [decisions.md](decisions.md)): the pretend backend of the online preview is now in the app
+    (`src/lib/preview-backend.ts`), used only for the made-up address, and refused by production builds
+    (a test, seen failing). Checked on the web build without the old injected script: log in, interests,
+    the name pill, rename, New meeting's steps and Fill it in, at 390 and 320 wide, no console errors.
+    **Built on EAS** (19 December, `@justariel/metz`, build `e9ea0ebb`, about 23 minutes; the Google
+    sign-in library and Expo's map package compiled for Android for the first time). Not yet seen
+    running on a phone. The independent security review of this batch (19 December) found nothing
+    above low, and two lows, both fixed: every build had the test package, production too (now a
+    production build stops until the final name is set, and the made-up address works only with the
+    `.test` package; 2 tests, seen failing), and the map could never show on Android, because Expo
+    leaves the key's part of the config out of what the app reads (now a plain flag,
+    `extra.googleMap`, never the key; `src/features/map/has-map.ts`, tests seen failing; checked with
+    Expo's own config loader).
+  - **Wider pages, and motion between them** (his asks after trying the test APK, 19 December; a
+    row in [decisions.md](decisions.md)): the sides of every page are 12, not 24; the main screen's
+    parts rise in one after another when it appears; after the interests step it slides in from the
+    right like a new screen, and so does New meeting's form ("Fill it in", "Type the details
+    myself"), with the sentence sliding back after Back; the idea can be swiped left for the next one
+    (it follows the finger; "Next idea" moves it the same way). Still when the phone asks for less
+    motion. React Native's own `Animated` and `PanResponder`, no new package. Checked in the web
+    preview at 390 and 320 wide and with less motion asked for, frame by frame: the slide, the rise,
+    a short drag springing back, a long one changing the idea, an up-and-down drag only scrolling,
+    the form's slide in and back, the sides at 12; no console errors. **Not seen on a phone**: the
+    swipe inside the scrolling page (Android's own scrolling could take a slow sideways drag), and
+    the motion's smoothness there (the drag runs in the app's JavaScript, not the screen thread).
+  - **Check your meeting in Gemini's "Clear Sections"** (his pick of three directions, 19 December; a
+    row in [decisions.md](decisions.md)): the form (and Edit meeting's) in four soft grey cards, What,
+    When, Where and Summary for guests, each group under a small heading with a line icon and, on the
+    right, "Required" (the title only), "(optional)", the day written out or the AI's mark; a row for
+    Metz AI under the title that opens the box to change it with a sentence; "1. What · 2. When · 3.
+    Where" under it; the boxes' names above them, examples starting "e.g." in a faintly grey empty box;
+    the kinds as tiles two to a row; Day, Month and Time with the quick days under them; the place's
+    name, the address, then the map; the summary's count. `src/features/meetings/FormCard.tsx` (the
+    cards and headings), `DayTimeField` rewritten, Field's `tintEmpty`, the theme's `fieldEmpty`, three
+    more Lucide icons (the icons test covers them, seen failing). No new package. Checked in the web
+    preview at 390, 360 and 320 wide: the form by hand and filled by the AI's stand-in, the row for
+    Metz AI opening its box (focused), choosing a kind, a quick day writing the day in the heading, the
+    summary's count, a missing title's problem, the shapes while the AI works; no quick day's name cut,
+    nothing wider than the page, no console errors. **Not seen on a phone**: the map at 112 high
+    (Android), the ring's gradient there, and the tiles with a large text size.
+  - **The account screen as a profile, in Gemini's "Minimal Profile Ledger"** (his pick, 19 December;
+    a row in [decisions.md](decisions.md)): the initial on a soft circle, the name big with a pencil that
+    makes it editable where it is and turns into a tick that saves it (his ask, the same day: no card
+    or Cancel and Save buttons; a new Lucide icon, check, covered by the icons test, seen failing), the email and "Member since", "2 Coming up · 3 In
+    the last 30 days" between thin lines (counted on the phone, no database change; `meetingCounts`,
+    `memberSince` and `initialOf` in `src/features/account/profile.ts`, 8 unit tests, seen failing 7
+    ways), "Your interests" as grey tags on a card with "Edit", the legal pages and Log out as lined
+    rows, and "Delete my account" in red words opening a sheet over the dimmed page (`Profile.tsx`;
+    React Native's own `Modal`, no new package). The card is shared now (`src/ui/Card.tsx`). Checked in
+    the web preview at 390 and 320 wide: the numbers with five pretend meetings, the pencil (the name
+    focused in place, the tick closing it unchanged, an empty name's problem, Escape, a new name saved
+    by the tick and by Enter), Edit
+    opening the interests, the sheet (password focused, an empty password's problem, Keep and a tap on
+    the dimmed page closing it and forgetting the password, deleting going back to Sign up), Log out;
+    nothing wider than the page, no console errors. **Not seen on a phone**: the sheet with the keyboard
+    on Android (edge to edge), and with a large text size.
   - Next: step 3 (an emoji for each kind of meeting on the main screen, now that the kind exists).
 
 ## Waiting on the owner
@@ -485,7 +574,8 @@ never been called**, and they need the owner's two keys. No users, not on Google
 7. **Decisions for later phases** (the Supabase region, the app's category on Google Play): listed in
    [decisions.md](decisions.md).
 8. **The domain**, needed for the meeting links (phase 4), after the trademark search.
-9. **The Android package name**, before the first build.
+9. **The Android package name**, before the first production build: until it is in `app.json`, a
+   production build stops (test builds use `com.zqh7y.metz.test`).
 10. **GitHub security settings**: private vulnerability reporting, Dependabot alerts and security updates
     (Settings, then Security).
 11. **A lawyer's review** of the legal documents before launch.
@@ -623,6 +713,10 @@ never been called**, and they need the owner's two keys. No users, not on Google
 - **A refused display name is written into the database log**: the accounts table's check fails with
   the whole row (the account's id, the name) as its detail, which Postgres logs. Meetings now catch
   theirs (phase 3); `create_my_account` and renaming need the same, in a migration of their own.
+- **The pretend backend's code ships in every build** (`src/lib/supabase.ts` imports
+  `preview-backend.ts`), production too, where it never runs: it is used only for the made-up
+  address, which production refuses, and the real Supabase checks every token's signature. Load it
+  only for that address before launch, to keep it out of the store app.
 - **The server functions have no lockfile**: their two packages are pinned to exact versions, but what
   those packages use is fixed only when the functions are deployed. Add a Deno lockfile before launch.
 - **An AI use counts even when the AI fails**, and an address look-up counts even when Google fails or
@@ -686,11 +780,12 @@ never been called**, and they need the owner's two keys. No users, not on Google
   `npm audit` after each Expo or Jest update.
 - The app needs an in-app screen listing open-source licences (MIT, Apache, the SIL Open Font
   License of Inter, Bricolage Grotesque and Playfair Display, the MIT notice of Microsoft's
-  Fluent Emoji for the waving hand and the eight 3D kind pictures, and the ISC and MIT notices of
-  Lucide's line icons on the ideas, require it) before launch.
+  Fluent Emoji for the eight 3D kind pictures, and the ISC and MIT notices of
+  Lucide's line icons on the ideas, New meeting's steps and Check your meeting, require it) before launch.
 - **The white boxes' edge is faint**: the soft grey `#D9D9E4` reads at about 1.4 to 1 on white, below
   the 3 to 1 WCAG asks of a field's outline (the lavender fill it replaced was about 1.25 to 1, so no
-  worse). The box's name inside it, its example text and the shadow still mark it; the focus border
+  worse). The box's name (inside it, or above it on Check your meeting), its example text and the
+  shadow still mark it; the focus border
   reads at 3 to 1. A darker edge (about `#8E8EA0`) would meet 3 to 1 if needed.
 - Nothing alerts when a clean-up job fails (unfinished sign-ups, sign-in records): a failed run is only
   a row in `cron.job_run_details`. Add an alert before launch (in the incident plan's to-do list).

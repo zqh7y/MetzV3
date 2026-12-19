@@ -9,6 +9,8 @@
 // colours shows a plain pink ring.
 // When the rest of the main screen was made calm (19 December), the owner kept the ring: "it's the AI
 // part". Only the sentence changed, to the greeting's elegant italic.
+// Two ways to show it (the owner's ask of 19 December, "On tap"): on the main screen it only opens New
+// meeting (onOpen), where the same box takes the sentence, with the steps under it.
 import { useFocusEffect } from 'expo-router';
 import { type Ref, useCallback, useState } from 'react';
 import {
@@ -31,11 +33,26 @@ import { accentFill, controlHeight, rainbow, useTheme } from './theme';
 const sparkle = require('../../assets/images/sparkle.png');
 const arrowUp = require('../../assets/images/arrow-up.png');
 
-type Props = {
+type Shared = {
   /** The box's name for screen readers. */
   label: string;
   /** Shown in grey inside the empty box. */
   example: string;
+  /** The line under the sentence; by default what Metz AI does with it. */
+  note?: string;
+};
+
+/** The box only opens the screen where the sentence is written (the main screen's). */
+type Opens = Shared & {
+  onOpen: () => void;
+  /** What a tap does, for screen readers. */
+  hint: string;
+  ref?: undefined;
+};
+
+/** The box takes the sentence. */
+type Takes = Shared & {
+  onOpen?: undefined;
   value: string;
   onChangeText: (text: string) => void;
   /** The send button: makes a meeting from the sentence. */
@@ -43,8 +60,11 @@ type Props = {
   /** The send button's name for screen readers. */
   sendLabel: string;
   maxLength: number;
+  autoFocus?: boolean;
   ref?: Ref<TextInputInstance>;
 };
+
+type Props = Opens | Takes;
 
 /** How thick the ring is. */
 const RING = 2;
@@ -53,22 +73,15 @@ const TURN = 6000;
 /** The send button, 40 across; 44 to a finger. */
 const SEND = 40;
 
-export function PromptBox({
-  label,
-  example,
-  value,
-  onChangeText,
-  onSend,
-  sendLabel,
-  maxLength,
-  ref,
-}: Props) {
+export function PromptBox({ ref, ...props }: Props) {
+  const { label, example } = props;
   const { color, radius, space, type, shadow } = useTheme();
   const [focused, setFocused] = useState(false);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [spin] = useState(() => new Animated.Value(0));
   const still = useLessMotion() !== false;
-  const empty = value.trim() === '';
+  const opens = props.onOpen !== undefined;
+  const empty = opens || props.value.trim() === '';
 
   // Turns only while this screen is the one shown, and the phone hasn't asked for less motion.
   useFocusEffect(
@@ -96,8 +109,24 @@ export function PromptBox({
   const side = Math.ceil(Math.hypot(size.width, size.height));
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
 
+  // Opening: the whole box is one button, the example where the sentence goes, the arrow only a picture.
+  const Outer = opens ? Pressable : View;
+  const outer = opens
+    ? {
+        role: 'button' as const,
+        accessibilityLabel: label,
+        accessibilityHint: props.hint,
+        onPress: props.onOpen,
+        onPressIn: () => setFocused(true),
+        onPressOut: () => setFocused(false),
+      }
+    : {};
+
   return (
-    <View style={[{ borderRadius: radius.lg }, focused ? shadow.glowFocus : shadow.glow]}>
+    <Outer
+      {...outer}
+      style={[{ borderRadius: radius.lg }, focused ? shadow.glowFocus : shadow.glow]}
+    >
       <View
         onLayout={(event) => {
           const { width, height } = event.nativeEvent.layout;
@@ -136,53 +165,80 @@ export function PromptBox({
             <Image source={sparkle} style={styles.sparkle} />
             <Text style={[type.badge, { color: color.link }]}>Metz AI</Text>
           </View>
-          <TextInput
-            ref={ref}
-            accessibilityLabel={label}
-            placeholder={example}
-            placeholderTextColor={color.placeholder}
-            selectionColor={color.accent}
-            cursorColor={color.focus}
-            value={value}
-            onChangeText={onChangeText}
-            maxLength={maxLength}
-            multiline
-            autoCapitalize="sentences"
-            autoCorrect
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            rows={Platform.OS === 'web' ? 2 : undefined}
-            style={[
-              type.sentence,
-              styles.input,
-              { color: color.text, minHeight: 2 * type.sentence.lineHeight },
-              Platform.OS === 'web' && growsOnWeb,
-            ]}
-          />
-          <View style={[styles.line, { gap: space.md }]}>
-            <Text style={[type.small, styles.grow, { color: color.textMuted }]}>
-              One sentence: Metz AI fills in the rest.
-            </Text>
-            <Pressable
-              role="button"
-              accessibilityLabel={sendLabel}
-              accessibilityState={{ disabled: empty }}
-              disabled={empty}
-              hitSlop={(controlHeight - SEND) / 2}
-              onPress={onSend}
-              style={({ pressed }) => [
-                accentFill(color, pressed, 135),
-                styles.send,
-                { borderRadius: radius.md },
-                empty && styles.off,
+          {opens ? (
+            <Text
+              aria-hidden
+              style={[
+                type.sentence,
+                { color: color.placeholder, minHeight: 2 * type.sentence.lineHeight },
               ]}
             >
-              <Image source={arrowUp} style={[styles.arrow, { tintColor: color.onAccent }]} />
-            </Pressable>
+              {example}
+            </Text>
+          ) : (
+            <TextInput
+              ref={ref}
+              accessibilityLabel={label}
+              placeholder={example}
+              placeholderTextColor={color.placeholder}
+              selectionColor={color.accent}
+              cursorColor={color.focus}
+              value={props.value}
+              onChangeText={props.onChangeText}
+              maxLength={props.maxLength}
+              autoFocus={props.autoFocus}
+              multiline
+              autoCapitalize="sentences"
+              autoCorrect
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              rows={Platform.OS === 'web' ? 2 : undefined}
+              style={[
+                type.sentence,
+                styles.input,
+                { color: color.text, minHeight: 2 * type.sentence.lineHeight },
+                Platform.OS === 'web' && growsOnWeb,
+              ]}
+            />
+          )}
+          <View style={[styles.line, { gap: space.md }]}>
+            <Text style={[type.small, styles.grow, { color: color.textMuted }]}>
+              {props.note ?? 'One sentence: Metz AI fills in the rest.'}
+            </Text>
+            {opens ? (
+              <View
+                aria-hidden
+                style={[
+                  accentFill(color, false, 135),
+                  styles.send,
+                  { borderRadius: radius.md },
+                  styles.off,
+                ]}
+              >
+                <Image source={arrowUp} style={[styles.arrow, { tintColor: color.onAccent }]} />
+              </View>
+            ) : (
+              <Pressable
+                role="button"
+                accessibilityLabel={props.sendLabel}
+                accessibilityState={{ disabled: empty }}
+                disabled={empty}
+                hitSlop={(controlHeight - SEND) / 2}
+                onPress={props.onSend}
+                style={({ pressed }) => [
+                  accentFill(color, pressed, 135),
+                  styles.send,
+                  { borderRadius: radius.md },
+                  empty && styles.off,
+                ]}
+              >
+                <Image source={arrowUp} style={[styles.arrow, { tintColor: color.onAccent }]} />
+              </Pressable>
+            )}
           </View>
         </View>
       </View>
-    </View>
+    </Outer>
   );
 }
 

@@ -6,6 +6,7 @@ import appConfig, {
   findUnsafePublicVariable,
   isPublishableSupabaseKey as configIsPublishable,
 } from '../app.config';
+import { hasGoogleMap } from '../src/features/map/has-map';
 import { containsSecretSupabaseKey, isPublishableSupabaseKey } from '../src/lib/supabase-key';
 
 const part = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -21,6 +22,58 @@ function sharedBlock(file: string) {
   expect(end).toBeGreaterThan(start);
   return source.slice(start, end);
 }
+
+describe('test builds’ made-up address and package (app.config.ts)', () => {
+  const names = ['EXPO_PUBLIC_SUPABASE_URL', 'EAS_BUILD_PROFILE', 'GOOGLE_MAPS_ANDROID_API_KEY'];
+  let saved: (string | undefined)[];
+  beforeEach(() => {
+    saved = names.map((name) => process.env[name]);
+  });
+  afterEach(() => {
+    names.forEach((name, i) => {
+      if (saved[i] === undefined) delete process.env[name];
+      else process.env[name] = saved[i];
+    });
+  });
+  const run = (url: string, profile: string, androidPackage?: string) => {
+    process.env.EXPO_PUBLIC_SUPABASE_URL = url;
+    process.env.EAS_BUILD_PROFILE = profile;
+    process.env.GOOGLE_MAPS_ANDROID_API_KEY = 'AIza' + 'x'.repeat(35);
+    const config = { name: 'Metz', slug: 'metz', android: { package: androidPackage, config: {} } };
+    return appConfig({ config } as never);
+  };
+  const REAL = 'https://abcdefghijklmnop.supabase.co';
+
+  test('only a test build with the test package takes the made-up address', () => {
+    for (const url of [
+      'https://metz-preview.invalid',
+      'https://metz-preview.invalid/',
+      'https://a.b.INVALID',
+      'http://x.invalid:54321',
+    ]) {
+      expect(() => run(url, 'production', 'com.zqh7y.metz')).toThrow('made-up address');
+      expect(() => run(url, 'demo', 'com.zqh7y.metz')).toThrow('made-up address');
+      expect(() => run(url, 'demo')).toThrow('made-up address');
+      expect(run(url, 'demo', 'com.zqh7y.metz.test').android?.config?.googleMaps).toBeDefined();
+    }
+    expect(run(REAL, 'production', 'com.zqh7y.metz')).toBeDefined();
+    expect(run('https://invalid.supabase.co', 'production', 'com.zqh7y.metz')).toBeDefined();
+  });
+
+  test('a production build refuses the test package, or none', () => {
+    expect(() => run(REAL, 'production', 'com.zqh7y.metz.test')).toThrow('final Android package');
+    expect(() => run(REAL, 'production')).toThrow('final Android package');
+    expect(run(REAL, 'production', 'com.zqh7y.metz').android?.package).toBe('com.zqh7y.metz');
+    expect(run(REAL, 'preview', 'com.zqh7y.metz.test').android?.package).toBe(
+      'com.zqh7y.metz.test',
+    );
+  });
+
+  test('app.json’s package is still the test one (the final name needs a .test one for demo)', () => {
+    const appJson = JSON.parse(readFileSync(join(__dirname, '..', 'app.json'), 'utf8'));
+    expect(appJson.expo.android.package).toMatch(/\.test$/);
+  });
+});
 
 describe('build-time key check (app.config.ts)', () => {
   test('its key rules are an exact copy of the app’s', () => {
@@ -145,6 +198,11 @@ describe('build-time key check (app.config.ts)', () => {
     try {
       expect(run(key).android?.config?.googleMaps).toEqual({ apiKey: key });
       expect(run(key).android?.package).toBe('x.y');
+      // The app can't read android.config (Expo leaves it out), so it reads this flag, never the key.
+      expect(hasGoogleMap(run(key).extra)).toBe(true);
+      expect(JSON.stringify(run(key).extra)).not.toContain(key);
+      expect(hasGoogleMap(run(undefined).extra)).toBe(false);
+      expect(hasGoogleMap(run(undefined, 'preview').extra)).toBe(false);
       expect(config.android.config).toEqual({}); // the given config is left as it was
       expect(run(undefined)).toBe(config);
       expect(run('')).toBe(config);

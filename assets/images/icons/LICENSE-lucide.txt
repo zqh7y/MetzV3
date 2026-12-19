@@ -1,6 +1,7 @@
 Line icons from Lucide (https://lucide.dev), lucide-icons/lucide on GitHub: users, wallet, timer,
-sunrise, sun, cloud-sun, moon, clock, backpack, map-pin. Redrawn in Metz's grey (#5C5C66) with a
-1.75 stroke; the shapes are unchanged. moon and clock come from Feather (MIT, below).
+sunrise, sun, cloud-sun, moon, clock, backpack, map-pin, party-popper, calendar-clock, pencil, type,
+tag, message-square-text, check. Redrawn in Metz's grey (#5C5C66) with a 1.75 stroke; the shapes are
+unchanged. moon, clock, type and check come from Feather (MIT, below).
 
 ISC License
 

@@ -9,11 +9,24 @@
 // a thin grey line icon in front of its label, the time of day's matching it (sunrise, sun, moon...):
 // his pick over the phone's emoji ("it looks cheap") and small 3D pictures. Pictures for the eye only,
 // so screen readers read the words alone.
+// The idea can be swiped left for the next one (the owner's ask of 19 December): it follows the
+// finger, and past a quarter of the screen (or a quick flick) it leaves to the left and the next idea
+// comes in from the right; "Next idea" does the same. With less motion asked for, the swipe still
+// works and the idea simply changes.
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { getLocales } from 'expo-localization';
 import { useEffect, useMemo, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Animated,
+  Easing,
+  PanResponder,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 
 import { INTERESTS, type InterestId } from '@/features/account/interests';
 import { Body, Button, useTheme } from '@/ui';
@@ -28,6 +41,9 @@ const LABEL_WIDTH = 64;
 /** The icons' column in front of the labels, and the icon's size in it, on the base of 4. */
 const ICON_WIDTH = 24;
 const ICON_SIZE = 20;
+/** How far a swipe must go to change the idea (or a quarter of the screen, if less), and a flick's speed. */
+const SWIPE_BY = 96;
+const FLICK_SPEED = 0.5;
 
 /** Each detail's line icon (Lucide's, assets/images/icons/LICENSE-lucide.txt). */
 const ICONS: Record<DetailIcon, number> = {
@@ -51,7 +67,7 @@ export function IdeasForYou({
   interests: readonly InterestId[];
   /** The thin line above; off when a lined list just above already draws one. */
   divider?: boolean;
-  /** The sentence to start in the box for Metz AI. */
+  /** How the sentence starts, for New meeting. */
   onPick: (sentence: string) => void;
 }) {
   const { color, space, type } = useTheme();
@@ -61,20 +77,71 @@ export function IdeasForYou({
   const [at, setAt] = useState(0);
   const idea = ideas[at % ideas.length];
   const [region] = useState(() => getLocales()[0]?.regionCode ?? null);
-  // The new idea rises in a little and fades in; all at once when the phone asks for less motion.
-  const [shown] = useState(() => new Animated.Value(1));
+  const { width } = useWindowDimensions();
+  // Where the idea is across the screen: 0 in place, below 0 leaving to the left.
+  const [x] = useState(() => new Animated.Value(0));
+  // The next idea comes in from the right and fades in; at once when the phone asks for less motion.
   useEffect(() => {
-    if (at === 0 || less !== false) return;
-    shown.setValue(0);
-    const rise = Animated.timing(shown, { toValue: 1, duration: 240, useNativeDriver: true });
-    rise.start();
-    return () => rise.stop();
-  }, [at, less, shown]);
+    if (at === 0 || less !== false) {
+      x.setValue(0);
+      return;
+    }
+    x.setValue(width / 2);
+    const come = Animated.timing(x, {
+      toValue: 0,
+      duration: 240,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
+    come.start();
+    return () => come.stop();
+  }, [at, less, x, width]);
+  // While the idea leaves, a second swipe or tap waits.
+  const [leaving, setLeaving] = useState(false);
+  const { next, swipe } = useMemo(() => {
+    const next = () => {
+      if (leaving) return;
+      if (less !== false) {
+        x.setValue(0);
+        setAt((value) => value + 1);
+        return;
+      }
+      setLeaving(true);
+      Animated.timing(x, {
+        toValue: -width,
+        duration: 200,
+        easing: Easing.in(Easing.cubic),
+        useNativeDriver: true,
+      }).start(() => {
+        setLeaving(false);
+        setAt((value) => value + 1);
+      });
+    };
+    const back = () => Animated.spring(x, { toValue: 0, useNativeDriver: true }).start();
+    const swipe = PanResponder.create({
+      // Only a sideways move: an up or down one still scrolls the page.
+      onMoveShouldSetPanResponder: (_, move) =>
+        Math.abs(move.dx) > 8 && Math.abs(move.dx) > Math.abs(move.dy) * 1.5,
+      onPanResponderTerminationRequest: () => false,
+      // Follows the finger to the left; to the right only a little, as there is nothing there.
+      onPanResponderMove: (_, move) => {
+        if (less === false && !leaving) x.setValue(move.dx < 0 ? move.dx : move.dx / 4);
+      },
+      onPanResponderRelease: (_, move) => {
+        const far = move.dx < -Math.min(SWIPE_BY, width / 4);
+        const flick = move.dx < -24 && move.vx < -FLICK_SPEED;
+        if (far || flick) next();
+        else back();
+      },
+      onPanResponderTerminate: back,
+    });
+    return { next, swipe };
+  }, [leaving, less, width, x]);
   if (!idea) return null;
 
   const move = {
-    opacity: shown,
-    transform: [{ translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }],
+    opacity: x.interpolate({ inputRange: [-width, 0, width], outputRange: [0, 1, 0] }),
+    transform: [{ translateX: x }],
   };
   const topic = interestLabel(idea.interest);
 
@@ -86,12 +153,18 @@ export function IdeasForYou({
         { paddingTop: divider ? space.xl : space.sm, gap: space.lg },
       ]}
     >
-      <Animated.View style={[{ gap: space.md }, move]} aria-live="polite">
+      <Animated.View style={[{ gap: space.md }, move]} aria-live="polite" {...swipe.panHandlers}>
         <View style={{ gap: space.xs }}>
-          <Text style={[type.fieldName, { color: color.link }]}>
+          {/* Never selectable: on the web a mouse drag would select the words, which ends the swipe. */}
+          <Text selectable={false} style={[type.fieldName, { color: color.link }]}>
             {topic ? `Idea for you · ${topic}` : 'Idea for you'}
           </Text>
-          <Text role="heading" aria-level={2} style={[type.cardTitle, { color: color.text }]}>
+          <Text
+            selectable={false}
+            role="heading"
+            aria-level={2}
+            style={[type.cardTitle, { color: color.text }]}
+          >
             {idea.title}
           </Text>
         </View>
@@ -109,15 +182,11 @@ export function IdeasForYou({
         <CardButton
           label="Use this idea"
           accessibilityLabel={`Use this idea: ${idea.title}`}
-          accessibilityHint="Puts it in the box for Metz AI"
+          accessibilityHint="Opens New meeting with this idea"
           outlined
           onPress={() => onPick(idea.start)}
         />
-        <CardButton
-          label="Next idea"
-          accessibilityHint="Shows another idea"
-          onPress={() => setAt((value) => value + 1)}
-        />
+        <CardButton label="Next idea" accessibilityHint="Shows another idea" onPress={next} />
       </View>
       <Button
         label={interests.length > 0 ? 'Change your interests' : 'Choose your interests'}
@@ -146,8 +215,12 @@ function Detail({ icon, label, text }: { icon: DetailIcon; label: string; text: 
           aria-hidden
         />
       </View>
-      <Text style={[type.label, styles.label, { color: color.textMuted }]}>{label}</Text>
-      <Body style={styles.grow}>{text}</Body>
+      <Text selectable={false} style={[type.label, styles.label, { color: color.textMuted }]}>
+        {label}
+      </Text>
+      <Body selectable={false} style={styles.grow}>
+        {text}
+      </Body>
     </View>
   );
 }

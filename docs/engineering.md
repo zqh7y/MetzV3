@@ -42,9 +42,17 @@ npx expo start         # dev server
 | | Database | Build profile (`eas.json`) | EAS environment | Who installs it |
 |---|---|---|---|---|
 | Local | `npx supabase start` | `development` (dev client) | development | You |
+| Demo | None: a pretend backend on the phone (`src/lib/preview-backend.ts`) | `demo` (APK) | preview | The owner, to try the app |
 | Staging | A separate hosted Supabase project | `preview` (APK) | preview | Testers |
 | Production | The production Supabase project | `production` (AAB) | production | Google Play |
 
+- The `demo` build answers its made-up Supabase address (`https://metz-preview.invalid`, which never
+  resolves) with the pretend backend the online preview uses: any email signs up (any 6 digits as the
+  code), the AI is simple rules, and accounts and meetings stay on the phone. Its package is
+  `com.zqh7y.metz.test`, never for Google Play. `app.config.ts` takes the made-up address only in a
+  build whose package ends in `.test` and that isn't production, and stops a production build that
+  still has the test package (or none): the final package name goes in `app.json` first. (When it
+  does, the demo build needs its own `.test` package in `app.config.ts`; a test fails until then.) Build it with `EAS_NO_VCS=1 npx eas-cli@latest build -p android --profile demo`.
 - Staging and production are separate Supabase projects, so tests never touch real people's data.
 - Each EAS environment holds `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for its
   project (`npx eas-cli@latest env:create`). Only those two: a secret key stops the build (`app.config.ts`).

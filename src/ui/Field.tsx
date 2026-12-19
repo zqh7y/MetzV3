@@ -39,6 +39,8 @@ type Props = Omit<TextInputProps, 'style' | 'placeholderTextColor' | 'placeholde
    * only the example, if any): Check your meeting.
    */
   named?: boolean;
+  /** A hint of grey while empty, so the example never looks typed in (Check your meeting). */
+  tintEmpty?: boolean;
   password?: boolean;
   ref?: Ref<TextInputInstance>;
 };
@@ -50,6 +52,7 @@ export function Field({
   example,
   large = false,
   named = false,
+  tintEmpty = false,
   password = false,
   onFocus,
   onBlur,
@@ -70,7 +73,7 @@ export function Field({
           {
             minHeight: large ? LARGE_HEIGHT : controlHeight,
             borderRadius: radius.md,
-            backgroundColor: color.field,
+            backgroundColor: tintEmpty && !focused && !input.value ? color.fieldEmpty : color.field,
             borderColor: error ? color.danger : focused ? color.focus : color.fieldEdge,
           },
           shadow.field,

@@ -8,6 +8,7 @@
     "scheme": "metz",
     "userInterfaceStyle": "light",
     "android": {
+      "package": "com.zqh7y.metz.test",
       "adaptiveIcon": {
         "backgroundColor": "#FD5A81",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -52,6 +53,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "52650bdf-e939-4d52-b9b6-9927bbf1b75d"
+      }
+    },
+    "owner": "justariel"
   }
 }

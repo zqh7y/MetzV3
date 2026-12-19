@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
 import { authStorage } from './auth-storage';
+import { PREVIEW_URL, previewFetch } from './preview-backend';
 import { isPublishableSupabaseKey } from './supabase-key';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -31,6 +32,9 @@ export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
     persistSession: true,
     detectSessionInUrl: false,
   },
+  // Test builds only (the online preview and the demo APK): their made-up address is answered by a
+  // pretend backend on the phone. A build with the real address never uses it.
+  ...(supabaseUrl === PREVIEW_URL ? { global: { fetch: previewFetch } } : {}),
 });
 
 // On the phone, only refresh the session while the app is in the foreground.

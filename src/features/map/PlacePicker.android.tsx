@@ -3,12 +3,15 @@
 // address; an address typed in moves the pin (the screen asks find-place for its point). It shows the
 // meeting's own pin and nothing else, in a quiet pastel style (map-style.ts), and never
 // shows or asks where the phone is: location is off here and its permissions are blocked in app.json.
+import Constants from 'expo-constants';
 import { getLocales } from 'expo-localization';
 import { GoogleMaps } from 'expo-maps';
 import { useEffect, useMemo, useRef } from 'react';
 import { type StyleProp, useWindowDimensions, type ViewStyle } from 'react-native';
 
 import type { Point } from '../../../supabase/functions/_shared/meeting-form.ts';
+import { DrawnPlacePicker } from './DrawnPlacePicker';
+import { hasGoogleMap } from './has-map';
 import { PASTEL } from './map-style';
 import { areaForRegion, cameraForArea } from './start-area';
 
@@ -24,10 +27,21 @@ type Props = {
 // Close enough to see the street, far enough to see the neighbourhood.
 const STREET_ZOOM = 16;
 
-/** Whether this platform draws the map (Android). */
-export const HAS_MAP = true;
+/**
+ * Whether this build draws Google's map: Android with the Maps key. A test build made without the
+ * key (app.config.ts allows it outside production) shows the drawing instead of a blank map.
+ */
+export const HAS_MAP = hasGoogleMap(Constants.expoConfig?.extra);
 
-export function PlacePicker({ style, height, point, onPick }: Props) {
+export function PlacePicker(props: Props) {
+  return HAS_MAP ? (
+    <GoogleMapPicker {...props} />
+  ) : (
+    <DrawnPlacePicker {...props} note="No map in this test build" />
+  );
+}
+
+function GoogleMapPicker({ style, height, point, onPick }: Props) {
   const { width } = useWindowDimensions();
   const map = useRef<GoogleMaps.MapView>(null);
   // Where the map starts: the meeting's point, or the country of the phone's region setting. The
