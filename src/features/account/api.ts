@@ -9,6 +9,7 @@ import {
 } from 'expo-crypto';
 
 import type { Google, GoogleToken, Nonce } from './google-types';
+import { type InterestId, tidyInterests } from './interests';
 import { TERMS_VERSION } from './rules';
 
 export type AccountError =
@@ -22,6 +23,8 @@ export type AccountError =
   | 'impossible-birth-date'
   | 'terms-out-of-date'
   | 'invalid-name'
+  /** An interest not on Metz's list (a modified or outdated app): the database refused it. */
+  | 'invalid-interests'
   | 'account-exists'
   | 'confirm-password-first'
   | 'signed-out'
@@ -44,7 +47,13 @@ export type AccountError =
 
 export type Result<T = void> = { ok: true; value: T } | { ok: false; error: AccountError };
 
-export type Account = { displayName: string; termsVersion: string; createdAt: string };
+export type Account = {
+  displayName: string;
+  termsVersion: string;
+  createdAt: string;
+  /** What the organiser likes to do (interests.ts). Null: never asked; empty: asked, chose none. */
+  interests: InterestId[] | null;
+};
 
 type ErrorLike = { code?: string; status?: number; name?: string; hint?: string; message?: string };
 
@@ -86,6 +95,7 @@ export function reasonFor(error: ErrorLike): AccountError {
     case '23514':
       if (error.hint === 'birth_date') return 'impossible-birth-date';
       if (error.hint === 'terms') return 'terms-out-of-date';
+      if (error.hint === 'interests') return 'invalid-interests';
       return 'invalid-name';
     case '23502':
       return 'invalid-name';
@@ -425,7 +435,7 @@ export function createAccountApi(client: SupabaseClient, options: Options = {}) 
       attempt(async () => {
         const { data, error } = await client
           .from('accounts')
-          .select('display_name, terms_version, created_at')
+          .select('display_name, terms_version, created_at, interests')
           .eq('id', userId)
           .maybeSingle();
         const value: Account | null = data
@@ -433,6 +443,8 @@ export function createAccountApi(client: SupabaseClient, options: Options = {}) 
               displayName: data.display_name,
               termsVersion: data.terms_version,
               createdAt: data.created_at,
+              // Only the ones this version of the app knows, in the list's order.
+              interests: tidyInterests(data.interests),
             }
           : null;
         return { error, value };
@@ -451,6 +463,16 @@ export function createAccountApi(client: SupabaseClient, options: Options = {}) 
       if (!renamed.ok) return renamed;
       return renamed.value > 0 ? ok(undefined) : fail('signed-out');
     },
+
+    /**
+     * Saves what the organiser likes to do (an empty list: skipped). The database keeps only values on
+     * its list, each once, and needs a session that still exists, like renaming.
+     */
+    setInterests: (interests: readonly InterestId[]): Promise<Result> =>
+      attempt(async () => {
+        const { error } = await client.rpc('set_my_interests', { interests: [...interests] });
+        return { error, value: undefined };
+      }),
 
     /**
      * Deletes the account after checking the password again: the database only deletes within 5

@@ -135,14 +135,6 @@ export const accentName: AccentName = isAccentName(preview.accent)
 export const palette: Palette = makePalette(accentChoices[accentName], accentEnds[accentName]);
 
 /**
- * A strip that fades into a colour from top to bottom: the bottom of the main screen's map strip,
- * into the page. The colour is #RRGGBB, as every colour of the palette is.
- */
-export function fadeInto(colour: string): ViewStyle {
-  return { backgroundImage: `linear-gradient(180deg, ${colour}00, ${colour})` };
-}
-
-/**
  * A big surface in the main colour (the main button): the accent running into
  * accentEnd, darker while pressed. The plain accent stays underneath, for anything that can't draw
  * the gradient.
@@ -192,6 +184,9 @@ export function shadowsFor() {
     glowFocus: { boxShadow: `-8px 6px 28px ${rainbow[0]}4D, 8px 6px 28px ${rainbow[5]}4D` },
     // Under a white box to type in: barely there, enough to lift it off the white page.
     field: { boxShadow: '0px 1px 2px #1616160D, 0px 4px 12px #1616160A' },
+    // Around the main screen's "Next up" card while the meeting is happening: Metz's pink and orange,
+    // breathing (the owner's pick of 18 December).
+    live: { boxShadow: `0px 0px 24px ${rainbow[0]}54, 0px 0px 8px ${rainbow[1]}4D` },
   } satisfies Record<string, ViewStyle>;
 }
 
@@ -288,6 +283,19 @@ export const type = {
     fontWeight: '800',
     letterSpacing: -0.3,
   },
+  /**
+   * The idea's name on the main screen's big idea card ("Ideas for you", the owner's pick of 19
+   * December), in the titles' font.
+   */
+  cardTitle: {
+    fontFamily: titleFontFamily,
+    fontSize: 24,
+    lineHeight: 30,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+  },
+  /** The idea's emoji on that card, on its own soft square: noticeable, never huge. */
+  cardEmoji: { fontFamily, fontSize: 28, lineHeight: 34, fontWeight: '400' },
   button: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '600' },
   code: { fontFamily, fontSize: 18, lineHeight: 24, fontWeight: '600' },
 } as const;
@@ -297,12 +305,6 @@ export const contentMaxWidth = 400;
 
 /** Height of every field, row and button: 44, the smallest a finger reliably hits. */
 export const controlHeight = 44;
-
-/**
- * The height of the main screen's map strip, under the status bar (the owner's ask of 18 December: a
- * little map as decoration, 100 high and the full width, after the map screen like Airbnb's).
- */
-export const mapStripHeight = 100;
 
 export type Theme = {
   color: Palette;

@@ -1,7 +1,7 @@
 // The frame of every screen: a white page, room for the phone's notch, a bar at the top with "Back", the content (scrolling when taller than the screen),
 // and at the bottom an optional pinned button that rises above the keyboard and an optional grey band
-// ("Already have an account? Log in"). The main screen puts its map strip at the very top instead
-// of the bar, and its button on a dock: a soft grey strip with a dashed line along its top.
+// ("Already have an account? Log in"). The main screen puts its button on a dock: a soft grey strip
+// with a dashed line along its top.
 import { router, useCanGoBack } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -31,12 +31,6 @@ type Props = {
   divided?: boolean;
   /** The grey band at the very bottom. */
   band?: ReactNode;
-  /**
-   * Something the full width of the screen at its very top, under the phone's status bar, staying
-   * put while the content scrolls (the main screen's map strip). It makes its own room for the
-   * notch; with no Back, there is then no bar.
-   */
-  top?: ReactNode;
   /** Puts the content in the middle of the screen (short screens, like a spinner). */
   centered?: boolean;
 };
@@ -48,7 +42,6 @@ export function Screen({
   dock = false,
   divided = false,
   band,
-  top,
   centered = false,
 }: Props) {
   const { color } = useTheme();
@@ -61,33 +54,30 @@ export function Screen({
   return (
     <View style={[styles.fill, { backgroundColor: color.background }]}>
       <KeyboardAvoidingView style={styles.fill} behavior="padding">
-        {top}
-        {back || !top ? (
-          <View
-            style={[
-              styles.bar,
-              {
-                paddingTop: (top ? 0 : insets.top) + space.xs,
-                paddingLeft: insets.left + space.sm,
-              },
-            ]}
-          >
-            {back ? <BackButton onPress={goBack} /> : null}
-          </View>
-        ) : null}
+        <View
+          style={[
+            styles.bar,
+            { paddingTop: insets.top + space.xs, paddingLeft: insets.left + space.sm },
+          ]}
+        >
+          {back ? <BackButton onPress={goBack} /> : null}
+        </View>
         <ScrollView
           style={styles.fill}
           contentContainerStyle={[
             styles.scroll,
             {
               paddingHorizontal: space.xl,
-              paddingTop: top && !back ? space.lg : space.sm,
+              paddingTop: space.sm,
               paddingBottom: footer || band ? space.xl : space.xl + insets.bottom,
             },
             centered && styles.centered,
           ]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
+          // No scroll bars anywhere (the owner's ask of 18 December).
+          showsVerticalScrollIndicator={false}
+          showsHorizontalScrollIndicator={false}
         >
           <View style={[styles.content, { gap: space.lg }]}>{children}</View>
         </ScrollView>

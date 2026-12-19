@@ -1,5 +1,5 @@
-// Where the main screen's map starts when no meeting has a pin: the country of the phone's region
-// setting (the owner's choice of 18 December), never where the phone is. Metz never asks for the
+// Where the place picker's map (New meeting and Edit meeting) starts when the meeting has no pin:
+// the country of the phone's region setting (the owner's choice of 18 December), never where the phone is. Metz never asks for the
 // phone's location. The region stays on the phone; the map service only learns which area it is
 // asked to draw.
 import countryAreas from './country-areas.json';

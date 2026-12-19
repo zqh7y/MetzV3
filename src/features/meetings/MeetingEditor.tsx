@@ -8,9 +8,10 @@
 // - The date is Day, Month and Time, with no year (the next time that day comes; an existing
 //   meeting's own day keeps its year), and Today, Tomorrow and the weekend to pick with one tap.
 // - What it is: one of 8 kinds with an emoji, picked by the AI and changed with one tap.
-// - The place: on Android a map under the address; a tap on it sets the pin and writes the address,
-//   and an address typed in moves the pin (find-place, 20 look-ups a day). Elsewhere the address alone,
-//   whose point is still found.
+// - The place: the map first, then the place's name and the address under it (the owner's pick of 18
+//   December). On Android a tap on the map sets the pin and writes the address, and an address typed in
+//   moves the pin (find-place, 20 look-ups a day). On the web preview and iPhone a drawing stands where
+//   the map goes (Google's terms keep its look-ups off other maps), and the address's point is still found.
 // - One summary for guests, in place of the description and the notes: written by the AI, and the
 //   organiser's to change. "Written by AI" shows only while it is the AI's own words, untouched (the
 //   privacy policy promises the mark). A hand change to the details keeps it, and asks to check it.
@@ -29,6 +30,7 @@ import {
   Message,
   Screen,
   Small,
+  Success,
   Title,
   useTheme,
 } from '@/ui';
@@ -51,7 +53,7 @@ import {
 } from '../../../supabase/functions/_shared/meeting-form.ts';
 import { HAS_MAP, PlacePicker } from '../map/PlacePicker';
 import { type Draft, fillByAi, findPlace, type Meeting, phoneTimeZone, saveMeeting } from './api';
-import { FillingLine, Shape, SHAPES, useTip } from './Filling';
+import { FillingLine, MAP_HEIGHT, Shape, SHAPES, useTip } from './Filling';
 import { draftOf, handEdit, keepsPoint, summaryEdit, takeAnswer } from './form-of';
 import { KIND_LOOK, KIND_PICTURE } from './kinds';
 import { problemMessage } from './messages';
@@ -89,8 +91,6 @@ const EXAMPLES: Record<TextField, string> = {
 
 const EMPTY_DRAFT: Draft = { form: EMPTY_FORM, summaryByAi: false, point: null };
 
-// How tall the map under the address is (Android).
-const MAP_HEIGHT = 160;
 // The boxes appear one by one, this far apart, once the AI has answered.
 const REVEAL_STEP_MS = 70;
 
@@ -134,6 +134,8 @@ export function MeetingEditor({ existing, handedOver = null }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const [finding, setFinding] = useState(false);
   const [placeNote, setPlaceNote] = useState<string | null>(null);
+  // A new meeting just posted: its id, while the success check shows (then its screen opens).
+  const [posted, setPosted] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const lessMotion = useLessMotion() !== false;
   const tip = useTip();
@@ -288,8 +290,19 @@ export function MeetingEditor({ existing, handedOver = null }: Props) {
     setBusy(null);
     if (!result.ok) return setMessage(problemMessage(result.problem, 'save'));
     if (existing) router.back();
-    else router.replace({ pathname: '/meeting/[id]', params: { id: result.value } });
+    else setPosted(result.value);
   };
+
+  // A new meeting is posted: the success check, then the meeting's screen in place of this one.
+  if (posted) {
+    return (
+      <Success
+        title="Meeting posted!"
+        words={tidy(form.title)}
+        onDone={() => router.replace({ pathname: '/meeting/[id]', params: { id: posted } })}
+      />
+    );
+  }
 
   if (stage === 'sentence') {
     return (
@@ -443,16 +456,12 @@ export function MeetingEditor({ existing, handedOver = null }: Props) {
           </View>
         </View>,
       )}
-      {box(3, field('place_name'))}
       {box(
-        4,
+        3,
         <View style={{ gap: space.sm }}>
-          {field('address')}
-          {HAS_MAP ? (
-            <View style={[styles.map, { borderRadius: radius.md }]}>
-              <PlacePicker height={MAP_HEIGHT} point={draft.point} onPick={pick} />
-            </View>
-          ) : null}
+          <View style={[styles.map, { borderRadius: radius.md }]}>
+            <PlacePicker height={MAP_HEIGHT} point={draft.point} onPick={pick} />
+          </View>
           {finding ? (
             <Small>Finding it on the map…</Small>
           ) : placeNote ? (
@@ -466,8 +475,10 @@ export function MeetingEditor({ existing, handedOver = null }: Props) {
           ) : null}
         </View>,
       )}
+      {box(4, field('place_name'))}
+      {box(5, field('address'))}
       {box(
-        5,
+        6,
         <View style={{ gap: space.sm }}>
           {field('summary', true)}
           {draft.summaryByAi || summaryToCheck ? (

@@ -1,7 +1,7 @@
 // The map under a meeting's address in New meeting and Edit meeting (Android, Google Maps through
 // Expo's map package): a tap moves the pin there, and the screen asks find-place for that point's
 // address; an address typed in moves the pin (the screen asks find-place for its point). It shows the
-// meeting's own pin and nothing else, in the same quiet pastel style as the main screen, and never
+// meeting's own pin and nothing else, in a quiet pastel style (map-style.ts), and never
 // shows or asks where the phone is: location is off here and its permissions are blocked in app.json.
 import { getLocales } from 'expo-localization';
 import { GoogleMaps } from 'expo-maps';

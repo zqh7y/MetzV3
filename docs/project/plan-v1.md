@@ -286,7 +286,10 @@ a kind of meeting (eight, with an emoji), one summary for guests that can be edi
 AI" until it is), the day as Day, Month and Time with Today, Tomorrow and the weekend, and on Android a
 small map that sets the place, and follows the address. The main screen:
 a sentence box with idea chips (it opens New meeting with the sentence, kept in memory, never in the
-address), the next meeting, Upcoming and Past, and the meetings' pins on a soft pastel map.
+address), the next meeting, Upcoming and Past, and the meetings' pins on a soft pastel map (the map
+was taken off the main screen on 18 December, the owner's ask; the same day Upcoming and Past moved to
+"All meetings", and "Ideas for you" from the organiser's interests took their place; since 19 December
+each idea has its details: people, cost, time, what to bring and the kind of place).
 
 **Not in phase 3:** the link and the meeting page (phase 4), guests and their count, cancelling and
 turning the link off (phase 5).

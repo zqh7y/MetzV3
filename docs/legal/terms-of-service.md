@@ -20,7 +20,7 @@ Metz turns one sentence into one link with everything about a meeting. An **orga
 meeting, Metz's AI can fill in the details, and the organiser shares the meeting's link. **Guests** open the
 link, in the app or in a browser, without an account, and can say they're coming.
 
-Metz includes Google Maps features and content (the map on the app's main screen, and the maps of
+Metz includes Google Maps features and content (the map where an organiser sets a meeting's place, and the maps of
 meeting places). Your use of them is subject to the then-current
 [Google Maps End User Additional Terms of Service](https://maps.google.com/help/terms_maps/) and the
 [Google Privacy Policy](https://policies.google.com/privacy).

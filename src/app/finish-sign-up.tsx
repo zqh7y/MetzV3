@@ -40,6 +40,7 @@ import {
   Message,
   Screen,
   Small,
+  Success,
   TextLink,
   Title,
   useTheme,
@@ -68,6 +69,10 @@ function FinishSignUpForm() {
   const [problems, setProblems] = useState<Problems>({});
   const [failure, setFailure] = useState<AccountError | null>(null);
   const [busy, setBusy] = useState(false);
+  // The new account's name, once it is made: the success check shows until the account is loaded.
+  const [made, setMade] = useState<string | null>(null);
+  // The account was made but didn't load after the check (rare): "Try again" loads it again.
+  const [notLoaded, setNotLoaded] = useState(false);
   const started = useRef(false);
 
   const create = async (birthDate: CalendarDate, displayName: string) => {
@@ -77,8 +82,8 @@ function FinishSignUpForm() {
     const result = await api.createAccount(formatDate(birthDate), displayName, email);
     if (result.ok) {
       draft.clear();
-      // Moves on to the account by itself once the account is loaded.
-      await refresh();
+      // The success check first; its end loads the account, and the screens move on by themselves.
+      setMade(displayName);
       return;
     }
     if (result.error === 'too-young') {
@@ -120,6 +125,33 @@ function FinishSignUpForm() {
       setFailure(result.error);
     }
   };
+
+  // Loads the new account; once it is there, the screens move on and this one goes away. Still here
+  // afterwards means it didn't load yet.
+  const load = async () => {
+    setBusy(true);
+    await refresh();
+    setBusy(false);
+    setNotLoaded(true);
+  };
+
+  if (made !== null && notLoaded) {
+    return (
+      <Screen footer={<Button label="Try again" busy={busy} onPress={() => void load()} />}>
+        <View style={{ gap: space.sm }}>
+          <Title>Almost there</Title>
+          <Body muted>Your account is made, but it didn’t load yet.</Body>
+        </View>
+        <Button label="Log out" variant="quiet" onPress={() => void logOut()} />
+      </Screen>
+    );
+  }
+
+  if (made !== null) {
+    return (
+      <Success title="You’re in!" words={`Welcome to Metz, ${made}.`} onDone={() => void load()} />
+    );
+  }
 
   if (!refusal.checked) return <Loading />;
 

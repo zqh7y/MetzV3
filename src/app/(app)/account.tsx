@@ -1,7 +1,9 @@
 // The account, opened from the square with the person's initial on the main screen: the name
-// (editable), the email, the legal pages, logging out, and deleting the account for good, which asks
+// (editable), the email, their interests (the ideas on the main screen come from them), the legal
+// pages, logging out, and deleting the account for good, which asks
 // the person to prove it's them again: the password, or Google for an account made with Google (the
 // database deletes only within 5 minutes of either sign-in).
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -129,6 +131,8 @@ export default function Account() {
           onPress={rename}
         />
       </View>
+
+      <LinkList items={[{ label: 'Your interests', onPress: () => router.push('/interests') }]} />
 
       <LinkList
         items={[

@@ -1,6 +1,6 @@
 # Where Metz stands
 
-**Last updated: 2026-12-18.** Update this page at the end of every piece of work: what changed, what's
+**Last updated: 2026-12-19.** Update this page at the end of every piece of work: what changed, what's
 next, what's still unverified.
 
 ## In one line
@@ -17,7 +17,7 @@ rebuilt** (18 December) as a map screen like Airbnb's, the owner's pick: Google'
 the account, and a white sheet over the map's bottom with "Your meetings" (none yet) and a square
 "Create meeting". **Phase 3 (a meeting from one sentence) is built** (18 December, pushed): the meetings table, two server functions (Claude Haiku 5.5 fills in the form; Google's Geocoding
 finds the address's map point), New meeting, the meeting screen and its editing, and the main screen's
-sentence box, next meeting, Upcoming and Past, and pins on a pastel map. Tried end to end on the local
+sentence box, next meeting, Upcoming and Past, and pins on a pastel map (the main screen's map is gone since, the owner's ask). Tried end to end on the local
 Supabase with stand-ins for Anthropic and Google: **the real AI and the real Google look-up have
 never been called**, and they need the owner's two keys. No users, not on Google Play.
 
@@ -99,17 +99,13 @@ never been called**, and they need the owner's two keys. No users, not on Google
     real phone or emulator**: only the web build has run.
   - **Development-only switches** (a browser on the dev server, never a release build or a phone):
     `?accent=` another candidate colour, `?google=1` shows the Google row the web never has.
-- **The main screen** (18 December; since the look's step 1 only a strip of map, see "In progress"; `src/app/(app)/index.tsx`, the signed-in group's first screen,
+- **The main screen** (18 December; since the look's step 1 only a strip of map, and no map at all since later that day, see "In progress"; `src/app/(app)/index.tsx`, the signed-in group's first screen,
   the address "/"), a map screen like Airbnb's, the owner's pick after a drawing of his and a loud
   version he turned down ([decisions.md](decisions.md)):
-  - **The map**, from the very top of the screen, under the status bar: Google Maps on Android
-    (`src/features/map/MeetingsMap.android.tsx`), starting on the next meeting's pin (since phase
-    3), or with none on the country of the phone's region
-    setting, with "My location", the buttons, shops, sights and transit off; on iPhone and the web
-    preview a lavender-grey space marked "Map" (`MeetingsMap.tsx`). It needs a Google Maps key in the
-    build (`GOOGLE_MAPS_ANDROID_API_KEY`, see "Waiting on the owner"): with none, a development or
-    preview build shows a blank map and a production build stops. Whatever the map will show can
-    only be places organisers type for their meetings: Metz never asks where anyone is.
+  - **The map** (gone since 18 December, the owner's ask; its files `MeetingsMap.tsx` and
+    `MeetingsMap.android.tsx` are deleted): it was Google Maps on Android from the very top of the
+    screen, starting on the next meeting's pin or on the country of the phone's region setting.
+    The Maps key (`GOOGLE_MAPS_ANDROID_API_KEY`) is still needed for New meeting's map.
   - **"Hi, (name)" on a white pill** floating on the map near the top (centred; at the top left since the look's step 1, and only words with no pill since 18 December, see "In progress"), with a soft shadow:
     it opens the account (lavender grey while pressed; a long name ends in "…").
   - **A white sheet** over the map's bottom, from 48% of the screen's height down, with rounded top
@@ -265,7 +261,7 @@ never been called**, and they need the owner's two keys. No users, not on Google
     phone "Your meetings" takes two lines beside the logo. **Not checked on a phone**: the icons, the
     splash and the screen were only seen in a browser and as drawings of the icon files.
   - **The big map is off the main screen** (the owner's ask, 18 December, after step 1): a white page
-    in the shared screen frame, with **a still map strip 100 high and the full width at the very top**
+    in the shared screen frame, with **a still map strip 100 high and the full width at the very top** (taken off later the same day, see below)
     as decoration (Google's map with the meetings' pins on Android, the drawing on the web preview),
     then the pill and the logo, then the rest as above. The strip on a phone, and Google's logo on it,
     were never seen (no Android build has run).
@@ -309,11 +305,13 @@ never been called**, and they need the owner's two keys. No users, not on Google
       picks one; chips to change it). The meeting screen shows it before the day.
     - **One summary for guests** in place of the description and the notes: at most 300 characters,
       written by the AI and editable, "Written by AI" only until it is edited (`summary_by_ai`).
-    - **A map under the address** (Android): a tap sets the pin and writes the address; a typed address
+    - **A map where the place's box was, with the place's name and the address under it** (Android;
+      first under the address, moved up the same day): a tap sets the pin and writes the address; a typed address
       moves the pin. One server function, `find-place`, asks Google's Geocoding API both ways (20 a
       day per account, shared with typed addresses); the point now travels with the meeting through
-      `save_meeting` and is checked by the database. `locate-meeting` is removed. The web preview and
-      iPhone keep the address alone.
+      `save_meeting` and is checked by the database. `locate-meeting` is removed. On the web preview and
+      iPhone a drawing of streets stands in its place, marked "The map shows in the Android app"
+      (Google's terms keep its look-ups off other maps).
     - **Faster AI**: thinking off, low effort, a short summary and a 15-day calendar in the message.
     - **While it fills in**: the form's shapes glow, a line says what the AI is doing, a true tip
       changes each time, then the boxes appear one after another.
@@ -345,8 +343,78 @@ never been called**, and they need the owner's two keys. No users, not on Google
       opens for a meeting with no point) and that Edit meeting's map taps count too. Written down
       below: a modified app can still send a cleared point back, and a NUL can put a meeting's text
       in the database log.
-  - Next: step 3 (a pin and an emoji for each kind of meeting on the main screen, now that the kind
-    exists, and vibration, which needs a new package, asked first).
+  - **A success check** (the owner's ask, 18 December, not pushed yet): after a new account and after
+    posting a new meeting, a white page where a pink-orange circle pops in, a soft ring spreads out
+    of it, a white tick draws itself, and "You’re in! Welcome to Metz, (name)." or "Meeting posted!"
+    with the title rises in; then the main screen or the meeting opens by itself (`src/ui/Success.tsx`).
+    The phone gives a light "success" tap as the tick finishes (`expo-haptics`, new: Android's own
+    confirm effect, or the key-press tap before Android 11; no new permission). With less motion asked for, it all shows at once; with a screen reader on, it waits 5 seconds and the words are read out; if the new account doesn't load afterwards, "Almost there" offers "Try again". Checked in
+    the web preview at 390 and 320 wide (posting) and 390 (sign-up), no console errors. **Not felt or
+    seen on a phone**: the tap, and the animation on the phone's screen thread.
+  - **No scroll bars anywhere** (the owner's ask, 18 December, not pushed yet): `Screen`'s scrolling
+    area hides its bar, and on the web `src/ui/hide-scroll-bars.web.ts` adds one style rule for every
+    other one. Checked in the web preview at 320 wide with the browser's own bars on: a test box shows
+    a 15-pixel bar without the rule and none with it, and the long form shows none.
+  - **"Happening now" on the Next up card** (the owner's ask, 18 December, not pushed yet): from a
+    meeting's start until 3 hours after, the card's pill says "Happening now" with a small white dot
+    that pulses, and a soft pink-orange glow breathes around the card; still with less motion asked
+    for (`src/features/meetings/Live.tsx`; `isLive` and `nextLiveChange` in `when.ts`, 2 unit tests,
+    seen failing 3 ways). The screen switches by itself at the start and at 3 hours of any upcoming
+    meeting (`useLiveClock`), and Next up is the first meeting happening now or still to come, so a
+    second meeting that day gets the card (`pickNextUp`, `soonestLiveChange`; 2 more unit tests, seen
+    failing 3 ways). The pulse stops while another screen covers the main screen. **Not seen on a
+    phone**: the glow (`boxShadow`, drawn by the new architecture) and the pulse on the screen thread.
+  - **No map on the main screen** (the owner's ask, 18 December, not pushed yet): the strip at its top
+    and the meetings' pins are gone (`MeetingsMap` removed, with the theme's strip height and fade and
+    `Screen`'s `top`); the page starts under the usual top bar like the other screens. The only map
+    left is New meeting's and Edit meeting's (Android), and the legal pages now say so: the main screen
+    no longer contacts Google.
+  - **Interests and "Ideas for you"** (the owner's asks and answers, 18 December, not pushed yet; rows
+    in [decisions.md](decisions.md)): an organiser chooses what they like to do from 18 fixed
+    interests (`src/features/account/interests.ts`), asked once in place of the main screen (right
+    after a new account, and once after logging in for older accounts; "Skip for now" saves none) and
+    changeable from the account screen ("Your interests"). Kept in the account: migration
+    `20261218235000_account_interests.sql` adds `accounts.interests` (null: never asked) with a check
+    that every value is on the list, and `set_my_interests()` (a live session, an account; tidies the
+    list, and refuses more than 18 values or a list of lists before any work on it; a refused value
+    never puts the row in the database log); 34 database tests in
+    `50_interests.test.sql`, 27 of them seen failing across 19 breakages of the migration (the other 7 are checks of the column's type, the grants and the plain cases). The main
+    screen shows four ideas from them (54 written by us, `src/features/ideas/ideas.ts`, picked on
+    the phone: nothing is sent anywhere) where Upcoming and Past were; a tap starts the sentence in the
+    box for Metz AI; "Other ideas" shows four more. Upcoming and Past moved to "All meetings (n)"
+    (`src/app/(app)/meetings.tsx`), and the five fixed ideas under the box are gone. Unit tests for the
+    list (it matches the migration's), the picker and the account calls, each rule seen failing once.
+    The legal pages list "Your interests" (optional, consent, only you and Metz). Checked in the web
+    preview at 390 and 320 wide: the step, choosing, Continue, the ideas, a tap filling the box,
+    Other ideas, All meetings, editing from the account, skipping (not asked again after logging back
+    in); no console errors. **Not seen on a phone**, nor with a screen reader.
+    **One big idea card** since 19 December (the owner's pick of four looks): one idea at a time on a
+    white card like the boxes (first pink-orange, which he found too colourful) with "Use this idea"
+    and "Next idea", in place of the four tiles and "Other ideas"; the next idea rises in (all at once
+    with less motion asked for). Checked in the web preview at 390 and 320 wide: Next takes each chosen
+    interest in turn, Use fills and focuses the box, no console errors. **Not seen on a phone**: the
+    rise on the screen thread.
+    An independent security review found nothing above low. Fixed: a huge list made the database
+    sort it before refusing it (now refused first), a list of lists was flattened instead of
+    refused, the "each value once" comment claimed the table checked it (only the function does),
+    and opening "Your interests" before the account loaded could save an empty list over them.
+    Left as they were: an ended session can still read its own interests until its token expires
+    (as for the name), and saving interests doesn't need the current terms (written in the
+    migration: they're private, and an account on older terms must still get past the step).
+  - **Everyday ideas with their details** (the owner's asks and answers, 19 December, not pushed yet;
+    rows in [decisions.md](decisions.md)): each of the 54 ideas now says how many people, about how
+    much each pays (shekels in Israel, Free / Low / Medium / Higher cost elsewhere, from the phone's
+    region), how long, the best time of day, what to bring, and where (a kind of place anyone can find,
+    such as "A park with shade"). The ideas are in `src/features/ideas/drafts.ts`, in the app only
+    (nothing is sent anywhere); the card is `src/features/ideas/IdeaCard.tsx`; "Use this idea" starts
+    the sentence in the box for Metz AI. Unit tests for the ideas' rules and the details' words, each
+    seen failing once. **"Find places near me"** (real places near the phone from Google's Places API,
+    with the phone's approximate location) was built, reviewed and then taken out the same day by the
+    owner's choice ("Written place only"): its server function, its migration (never pushed), its
+    tests, expo-location and the location permission are gone, and the legal pages say again that Metz
+    never asks where anyone is. Checked in the web preview at 390 and 320 wide: the details, Use this
+    idea, Next idea, no console errors. **Not seen on a phone.**
+  - Next: step 3 (an emoji for each kind of meeting on the main screen, now that the kind exists).
 
 ## Waiting on the owner
 
@@ -365,7 +433,7 @@ never been called**, and they need the owner's two keys. No users, not on Google
    of use). A daily job could delete the older ones: 30 days is a common choice, and the privacy policy
    would say so. (`[[SIGN_IN_RECORD_RETENTION]]` is something else: how long Supabase's own logs keep
    them, which depends on the plan.)
-5. **The Google Maps key**, before the main screen's map can show in a build: in the same Google
+5. **The Google Maps key**, before New meeting's map can show in a build: in the same Google
    Cloud project as Google sign-in, enable the Maps SDK for Android, make an API key restricted to
    Metz's package and signing keys (SHA-1) and to that one API, set a budget alert, and put it in
    the EAS environments as `GOOGLE_MAPS_ANDROID_API_KEY`. Steps in
@@ -458,10 +526,8 @@ never been called**, and they need the owner's two keys. No users, not on Google
   time zone conversions (Hermes's `Intl` time zones; only Node and the web build ran them), the
   pins and the pastel map style on Google's map, and the clean-up job on the hosted project.
 - The main screen and New meeting on a phone: only the web build has run. In particular Google's
-  map (never drawn in Metz: no Android build has run, and it needs the Maps key), where it starts
-  (the country's box, fitted between the pill and the sheet), Google's logo staying visible above
-  the sheet's corners (Google's terms require it; the map's bottom padding should keep it there),
-  the soft glow around the box for Metz AI (React Native
+  map in New meeting (never drawn in Metz: no Android build has run, and it needs the Maps key),
+  where it starts (the country's box, or the meeting's pin), the soft glow around the box for Metz AI (React Native
   0.88 draws `boxShadow` with the new architecture; on the web it is CSS), and the sentence box
   growing past its height by itself with a long sentence (React Native's own behaviour, not seen
   here). On the web, the sentence box grows only where the browser has CSS

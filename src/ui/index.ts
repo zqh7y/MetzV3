@@ -16,5 +16,6 @@ export { OrDivider } from './OrDivider';
 export { PromptBox } from './PromptBox';
 export { RowButton } from './RowButton';
 export { Screen } from './Screen';
+export { Success } from './Success';
 export { Body, Heading, Small, TextLink, Title } from './Text';
 export { useTheme } from './theme';

@@ -12,9 +12,12 @@ import { makeGoogle } from '@/features/account/google';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/ui';
 import { useAppFonts } from '@/ui/fonts';
+import { hideScrollBars } from '@/ui/hide-scroll-bars';
 
 // Keep the splash screen up until the session has been read from the phone and the font is loaded.
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+// No scroll bars anywhere (in a browser; phones hide them in Screen).
+hideScrollBars();
 
 // Google sign-in on Android, with the web client ID the build was given (app.config.ts checks it is
 // one). None on the web or iOS, or without the ID: the screens then show no Google row.

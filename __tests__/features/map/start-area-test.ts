@@ -1,4 +1,4 @@
-// Where the main screen's map starts: the country of the phone's region setting, or the whole world.
+// Where the place picker's map starts: the country of the phone's region setting, or the whole world.
 import countryAreas from '@/features/map/country-areas.json';
 import { type Area, areaForRegion, cameraForArea, WORLD } from '@/features/map/start-area';
 

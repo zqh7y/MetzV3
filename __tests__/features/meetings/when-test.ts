@@ -1,5 +1,15 @@
 // How soon a meeting starts ("Next up" on the main screen), counted in the meeting's own time zone.
-import { countdown, dayOf, nextDate, quickDays } from '@/features/meetings/when';
+import {
+  countdown,
+  dayOf,
+  isLive,
+  LIVE_FOR,
+  nextDate,
+  nextLiveChange,
+  pickNextUp,
+  quickDays,
+  soonestLiveChange,
+} from '@/features/meetings/when';
 
 const TZ = 'Asia/Jerusalem'; // UTC+2 in winter
 // Thursday 7 January 2027, 18:00 in Jerusalem.
@@ -128,5 +138,51 @@ describe('quickDays', () => {
       'Friday 2027-01-01',
       'Saturday 2027-01-02',
     ]);
+  });
+});
+
+describe('isLive and nextLiveChange', () => {
+  const start = '2027-01-07T17:30:00Z';
+  const t = (iso: string) => Date.parse(iso);
+
+  it('is live from the start for three hours, and not before or after', () => {
+    expect(LIVE_FOR).toBe(3 * 60 * 60 * 1000);
+    expect(isLive(start, t('2027-01-07T17:29:59Z'))).toBe(false);
+    expect(isLive(start, t('2027-01-07T17:30:00Z'))).toBe(true);
+    expect(isLive(start, t('2027-01-07T20:29:59Z'))).toBe(true);
+    expect(isLive(start, t('2027-01-07T20:30:00Z'))).toBe(false);
+    expect(isLive(start, t('2027-01-08T17:00:00Z'))).toBe(false);
+  });
+
+  it('says when the live state next changes, and null once it never will', () => {
+    expect(nextLiveChange(start, t('2027-01-07T10:00:00Z'))).toBe(t('2027-01-07T17:30:00Z'));
+    expect(nextLiveChange(start, t('2027-01-07T17:30:00Z'))).toBe(t('2027-01-07T20:30:00Z'));
+    expect(nextLiveChange(start, t('2027-01-07T20:30:00Z'))).toBeNull();
+  });
+});
+
+describe('soonestLiveChange and pickNextUp', () => {
+  const t = (iso: string) => Date.parse(iso);
+  const first = { id: 'a', starts_at: '2027-01-07T11:00:00Z' };
+  const second = { id: 'b', starts_at: '2027-01-07T15:00:00Z' };
+
+  it('wakes at the soonest start or three-hour mark of any meeting, and null once none is left', () => {
+    const starts = [first.starts_at, second.starts_at];
+    expect(soonestLiveChange(starts, t('2027-01-07T10:00:00Z'))).toBe(t('2027-01-07T11:00:00Z'));
+    expect(soonestLiveChange(starts, t('2027-01-07T12:00:00Z'))).toBe(t('2027-01-07T14:00:00Z'));
+    expect(soonestLiveChange(starts, t('2027-01-07T14:00:00Z'))).toBe(t('2027-01-07T15:00:00Z'));
+    expect(soonestLiveChange(starts, t('2027-01-07T16:00:00Z'))).toBe(t('2027-01-07T18:00:00Z'));
+    expect(soonestLiveChange(starts, t('2027-01-07T18:00:00Z'))).toBeNull();
+    expect(soonestLiveChange([], t('2027-01-07T10:00:00Z'))).toBeNull();
+  });
+
+  it('gives Next up to the first meeting happening now or still to come, else the first', () => {
+    const both = [first, second];
+    expect(pickNextUp(both, t('2027-01-07T10:00:00Z'))).toBe(first);
+    expect(pickNextUp(both, t('2027-01-07T13:59:59Z'))).toBe(first);
+    expect(pickNextUp(both, t('2027-01-07T14:00:00Z'))).toBe(second);
+    expect(pickNextUp(both, t('2027-01-07T17:00:00Z'))).toBe(second);
+    expect(pickNextUp(both, t('2027-01-07T19:00:00Z'))).toBe(first);
+    expect(pickNextUp([], t('2027-01-07T10:00:00Z'))).toBeUndefined();
   });
 });

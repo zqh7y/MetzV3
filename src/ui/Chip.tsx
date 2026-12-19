@@ -3,7 +3,8 @@
 // choose from). 32 high and 44 to a finger. With a picture (a kind's 3D object), the chip is 44 high
 // and the object, larger, sits over its left edge, half out of it and a little raised (the owner's
 // drawing of 18 December); the object is part of what can be tapped.
-// A chosen chip (selected) is pale pink with a pink edge.
+// A chosen chip (selected) is pale pink with a pink edge. Most sets are one choice (a radio button);
+// with `multiple` (the interests), each chip is a checkbox, chosen or not on its own.
 import { Image, type ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { radius, useTheme } from './theme';
@@ -16,11 +17,14 @@ type Props = {
   selected?: boolean;
   /** A 3D object over the chip's left edge (a kind's): only decoration, the label says it all. */
   icon?: ImageSourcePropType;
+  /** One of a set where several can be chosen: a checkbox, not a radio button. */
+  multiple?: boolean;
 };
 
-export function Chip({ label, onPress, accessibilityLabel, selected, icon }: Props) {
+export function Chip({ label, onPress, accessibilityLabel, selected, icon, multiple }: Props) {
   const { color, shadow, space, type } = useTheme();
   const choosable = selected !== undefined;
+  const role = choosable ? (multiple ? 'checkbox' : 'radio') : 'button';
   const fill = (pressed: boolean) =>
     selected
       ? color.accentSoft
@@ -38,7 +42,7 @@ export function Chip({ label, onPress, accessibilityLabel, selected, icon }: Pro
   if (icon) {
     return (
       <Pressable
-        role={choosable ? 'radio' : 'button'}
+        role={role}
         aria-checked={selected}
         accessibilityLabel={accessibilityLabel ?? label}
         hitSlop={{ top: 2, bottom: 2 }}
@@ -70,8 +74,9 @@ export function Chip({ label, onPress, accessibilityLabel, selected, icon }: Pro
   return (
     <Pressable
       // One of a set to choose from is a radio button, so a screen reader says which is chosen (a
-      // button can't say "selected" on the web); the set around it is a radiogroup.
-      role={choosable ? 'radio' : 'button'}
+      // button can't say "selected" on the web); the set around it is a radiogroup (a group, for
+      // checkboxes).
+      role={role}
       aria-checked={selected}
       accessibilityLabel={accessibilityLabel ?? label}
       hitSlop={{ top: 6, bottom: 6 }}

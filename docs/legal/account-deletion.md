@@ -32,8 +32,8 @@ first, unless a child's safety means we act at once.
 
 ## What is deleted
 
-- Your email address, password, account ID, display name, the record that you passed the age check, and
-  the record of which terms you accepted
+- Your email address, password, account ID, display name, your interests, the record that you passed
+  the age check, and the record of which terms you accepted
 - If you signed in with Google: your Google account ID, and Google's sign-in data on the phone you
   delete from. The app also asks Google to forget Metz's access to your Google account
 - The meetings you organised, with their details, places and guests' names. Their links stop working

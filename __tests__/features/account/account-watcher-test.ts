@@ -23,6 +23,7 @@ const account = {
   displayName: 'Artem',
   termsVersion: '2026-12-17',
   createdAt: '2026-12-17T10:00:00Z',
+  interests: null,
 };
 
 function setup(answers: Result<typeof account | null>[]) {

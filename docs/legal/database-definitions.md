@@ -6,7 +6,7 @@
 > The detail for each kind of data is in [`data-inventory.json`](data-inventory.json), which is part of
 > this document. **Review it every year by 31 December**, and whenever what Metz collects changes.
 
-**Last updated:** 2026-12-18 · **Status:** the database is planned (no app tables yet) and not in use. No personal data is held.
+**Last updated:** 2026-12-19 · **Status:** the database is planned (no app tables yet) and not in use. No personal data is held.
 
 ## The database
 
@@ -50,7 +50,7 @@ sees the page; the page closes a day after the meeting and is deleted 30 days af
 | Anthropic, PBC | AI that fills in, changes and summarises meetings | Commercial terms and data processing addendum (to confirm before use) | United States (to confirm) |
 | 650 Industries, Inc. (Expo) | Passes notifications to organisers' phones | To confirm before use | United States (to confirm) |
 | Google LLC (Firebase Cloud Messaging) | Delivers notifications to Android phones | To confirm before use | Google's data centres |
-| Google LLC (Google Maps Platform) | The maps on the app's main screen and in New meeting; address to map point and a tapped point to its address (phase 3); from phase 4, the map on meeting pages. A separate controller, not a processor (Google's Controller-Controller Data Protection Terms) | Google Maps Platform Terms of Service | Google's data centres, in the United States and other countries |
+| Google LLC (Google Maps Platform) | The map in New meeting and Edit meeting; address to map point and a tapped point to its address (phase 3); from phase 4, the map on meeting pages. A separate controller, not a processor (Google's Controller-Controller Data Protection Terms) | Google Maps Platform Terms of Service | Google's data centres, in the United States and other countries |
 | [[WEB_HOST]] | Serves the meeting pages and the legal pages | To choose in phase 4 | [[WEB_HOST_REGION]] |
 | [[EMAIL_SERVICE]] | Sign-up and password emails | To choose before phase 2 | [[EMAIL_SERVICE_REGION]] |
 | Google (Gmail) | Receives emails sent to the contact address | None: a consumer account. Move to a business mailbox with an agreement before launch | Google's data centres |

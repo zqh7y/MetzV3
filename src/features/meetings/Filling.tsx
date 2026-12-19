@@ -30,8 +30,11 @@ const TIPS = [
   ...(HAS_MAP ? ['Tip: tap the map to put the pin exactly where you’ll meet.'] : []),
 ];
 
-/** How tall each shape is: the form's boxes, in order (title, date, kind, place, address, summary). */
-export const SHAPES = [64, 64, 76, 64, 64, 96];
+/** How tall the map is in the form, and its shape while the AI fills the form in. */
+export const MAP_HEIGHT = 160;
+
+/** How tall each shape is: the form's boxes, in order (title, date, kind, map, place, address, summary). */
+export const SHAPES = [64, 64, 76, MAP_HEIGHT, 64, 64, 96];
 
 /** The line that says what the AI is doing, a new step every 0.9 seconds. */
 export function FillingLine() {

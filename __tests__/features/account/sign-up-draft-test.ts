@@ -89,7 +89,12 @@ describe('forgetsDraft', () => {
       return {
         status,
         ...who,
-        account: { displayName: 'Alex', termsVersion: '2026-12-17', createdAt: '2026-12-18' },
+        account: {
+          displayName: 'Alex',
+          termsVersion: '2026-12-17',
+          createdAt: '2026-12-18',
+          interests: null,
+        },
         signsInWith: { password: true, google: false },
       };
     }

@@ -45,6 +45,45 @@ export function isUpcoming(startsAt: string, now = Date.now()): boolean {
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 
+/** How long the main screen shows a meeting as happening now, from its start (the owner's pick of 18 December). */
+export const LIVE_FOR = 3 * HOUR;
+
+/** Whether a meeting is happening now: it has started, less than LIVE_FOR ago (meetings have no end time). */
+export function isLive(startsAt: string, now = Date.now()): boolean {
+  const since = now - new Date(startsAt).getTime();
+  return since >= 0 && since < LIVE_FOR;
+}
+
+/** When isLive next changes for a meeting (its start, or LIVE_FOR after it), or null once it never will. */
+export function nextLiveChange(startsAt: string, now = Date.now()): number | null {
+  const start = new Date(startsAt).getTime();
+  if (now < start) return start;
+  if (now < start + LIVE_FOR) return start + LIVE_FOR;
+  return null;
+}
+
+/** The soonest nextLiveChange of several meetings, or null once none will change. */
+export function soonestLiveChange(startsAts: readonly string[], now = Date.now()): number | null {
+  let soonest: number | null = null;
+  for (const startsAt of startsAts) {
+    const next = nextLiveChange(startsAt, now);
+    if (next !== null && (soonest === null || next < soonest)) soonest = next;
+  }
+  return soonest;
+}
+
+/**
+ * The meeting for the main screen's "Next up", from the upcoming ones in order of start: the first
+ * that is happening now or hasn't started, so a second meeting the same day gets its turn once the
+ * first is past LIVE_FOR; with none, the first (it started, under a day ago).
+ */
+export function pickNextUp<T extends { starts_at: string }>(
+  upcoming: readonly T[],
+  now = Date.now(),
+): T | undefined {
+  return upcoming.find((m) => now < new Date(m.starts_at).getTime() + LIVE_FOR) ?? upcoming[0];
+}
+
 /** Days from one local date ("2027-01-10") to another, as on a calendar. */
 function calendarDays(from: string, to: string): number {
   const day = (date: string) => {

@@ -294,6 +294,7 @@ test('loading the account: a row, or none yet', async () => {
     display_name: 'Artem',
     terms_version: '2026-12-17',
     created_at: '2026-12-17T10:00:00Z',
+    interests: null,
   };
   const { api, calls } = fakeClient({
     select: [
@@ -303,14 +304,55 @@ test('loading the account: a row, or none yet', async () => {
   });
   expect(await api.loadAccount('user-1')).toEqual({
     ok: true,
-    value: { displayName: 'Artem', termsVersion: '2026-12-17', createdAt: '2026-12-17T10:00:00Z' },
+    value: {
+      displayName: 'Artem',
+      termsVersion: '2026-12-17',
+      createdAt: '2026-12-17T10:00:00Z',
+      interests: null,
+    },
   });
   expect(await api.loadAccount('user-1')).toEqual({ ok: true, value: null });
   // Only the person's own row, whatever else row level security lets them read in later phases.
   expect(calls[1]).toEqual({
     name: 'select',
-    args: ['display_name, terms_version, created_at', 'id', 'user-1'],
+    args: ['display_name, terms_version, created_at, interests', 'id', 'user-1'],
   });
+});
+
+test('loading the account keeps only the interests this app knows, in the list order', async () => {
+  const row = (interests: unknown) => ({
+    display_name: 'A',
+    terms_version: '2026-12-18',
+    created_at: '2026-12-18T10:00:00Z',
+    interests,
+  });
+  const { api } = fakeClient({
+    select: [
+      { error: null, data: row(['sport', 'food', 'a-newer-one', 'food']) },
+      { error: null, data: row([]) },
+    ],
+  });
+  const first = await api.loadAccount('user-1');
+  expect(first.ok && first.value?.interests).toEqual(['food', 'sport']);
+  // Asked and skipped stays an empty list: the main screen doesn't ask again.
+  const second = await api.loadAccount('user-1');
+  expect(second.ok && second.value?.interests).toEqual([]);
+});
+
+test('saving interests calls set_my_interests with the list', async () => {
+  const { api, calls } = fakeClient({
+    rpc: [{ error: null, data: null }, { error: { code: '23514', hint: 'interests' } }],
+  });
+  expect(await api.setInterests(['food', 'beach'])).toEqual(done);
+  expect(calls).toEqual([
+    { name: 'rpc', args: ['set_my_interests', { interests: ['food', 'beach'] }] },
+  ]);
+  expect(await api.setInterests([])).toEqual({ ok: false, error: 'invalid-interests' });
+});
+
+test('a refused interest and an ended session have their own reasons', () => {
+  expect(reasonFor({ code: '23514', hint: 'interests' })).toBe('invalid-interests');
+  expect(reasonFor({ code: '42501', hint: 'signed_out' })).toBe('signed-out');
 });
 
 test('renaming filters on the account id, and checks a row changed', async () => {

@@ -1,6 +1,6 @@
 // Builds src/features/map/country-areas.json: for each country, the box around its largest piece of
-// land (west, south, east, north, in degrees), where the main screen's map starts when the phone's
-// region is that country. From Natural Earth's countries at 1:50m (public domain,
+// land (west, south, east, north, in degrees), where the place picker's map (New meeting) starts
+// when the phone's region is that country. From Natural Earth's countries at 1:50m (public domain,
 // https://www.naturalearthdata.com), downloaded by hand:
 //   node scripts/country-areas.mjs ne_50m_admin_0_countries.geojson
 // Only its big pieces of land: the largest, and any at least a quarter its size (Indonesia's islands,

@@ -25,6 +25,7 @@ export const accountErrorText: Record<AccountError, string> = {
   'terms-out-of-date':
     'The terms have changed. Close the app, open it again, and accept the new terms.',
   'invalid-name': 'Choose another name.',
+  'invalid-interests': 'Choose from the list, then try again.',
   'account-exists': 'You already have an account.',
   'confirm-password-first': 'For your safety, sign in again first.',
   'signed-out': 'You’ve been signed out. Sign in again.',

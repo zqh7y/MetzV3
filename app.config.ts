@@ -12,7 +12,7 @@ const KEY_VARIABLE = 'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY';
 // Its client secret (GOCSPX-...) is not, and Metz doesn't need it at all.
 const GOOGLE_CLIENT_ID_VARIABLE = 'EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID';
 const GOOGLE_CLIENT_ID = /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/;
-// Google Maps on Android (the main screen's map). Google's design puts this key in the app's Android
+// Google Maps on Android (the place picker's map in New meeting and Edit meeting). Google's design puts this key in the app's Android
 // manifest, where anyone with the app can read it: it is safe only when Google Cloud restricts it to
 // Metz's package and signing key (SHA-1) and to the Maps SDK for Android. Not an EXPO_PUBLIC_
 // variable: it goes into the manifest, not the JavaScript.
@@ -43,7 +43,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   if (!mapsKey) {
     if (process.env.EAS_BUILD_PROFILE === 'production') {
       throw new Error(
-        `${MAPS_KEY_VARIABLE} is not set, so the main screen's map would be blank. Set it in the ` +
+        `${MAPS_KEY_VARIABLE} is not set, so the place picker's map would be blank. Set it in the ` +
           `production EAS environment.`,
       );
     }

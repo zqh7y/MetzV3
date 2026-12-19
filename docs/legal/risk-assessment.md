@@ -5,7 +5,7 @@
 > expected before launch in the EU and the UK (GDPR Art. 35). This is its starting point. Review it
 > before launch, and whenever a feature changes what data is collected or who sees it.
 
-**Last updated:** 2026-12-18
+**Last updated:** 2026-12-19
 
 ## What Metz does with data
 
@@ -19,20 +19,23 @@ closes 1 day after the meeting; everything is deleted 30 days after. The data is
 ## Is it necessary and proportionate?
 
 - Only the data the inventory lists, each with a stated purpose. No advertising, analytics or tracking.
-- No location permission: the only place stored is the meeting's, typed by the organiser.
+- No location permission: the only place stored is the meeting's, typed by the organiser or tapped on its
+  map.
 - Guests need no account; we keep only the name they type, when, and a random key to take it back (plus
   the short technical logs every website visitor leaves). A name can't contain a phone number or a link.
 - The date of birth is checked at sign-up and not stored.
 - The organiser's sentence is used once and not stored by Metz. Nothing goes to the AI company unless the
   organiser uses the AI.
 - Google, the map company, hears nothing about a guest until the guest taps "Show map". In the Android
-  app, organisers' main screen shows a Google map, which sends Google their network address, phone
+  app, the map where organisers set a meeting's place is Google's, and sends Google their network address, phone
   details, a random identifier and the area shown, as a separate controller; never their phone's own
   location ("My location" is off, and `app.json` blocks the location permissions so no package can add
   them), though Google can estimate a rough area, such as a city, from the network address, as any
   internet service can.
 - Short retention: a page closes a day after the meeting; everything is deleted 30 days after.
 - No messages, no photos, no profiles, no search.
+- An organiser's interests (for ideas on the main screen) are optional, chosen from a fixed list with
+  nothing sensitive on it, seen only by them, and sent nowhere: the ideas are written into the app.
 
 ## Risks and how we reduce them
 

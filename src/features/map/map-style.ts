@@ -1,5 +1,4 @@
-// The look of Google's map in Metz, shared by the main screen's strip and the place picker in New
-// meeting (both Android only).
+// The look of Google's map in Metz: the place picker in New meeting and Edit meeting (Android only).
 
 // Google's style rules: soft pastel colours (the owner's pick of 18 December), and no shops, sights
 // or transit, so the map stays as quiet as the rest of Metz. Parks stay, as a pale green.
