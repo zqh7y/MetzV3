@@ -9,6 +9,7 @@ import {
   pickNextUp,
   quickDays,
   soonestLiveChange,
+  whenParts,
 } from '@/features/meetings/when';
 
 const TZ = 'Asia/Jerusalem'; // UTC+2 in winter
@@ -184,5 +185,19 @@ describe('soonestLiveChange and pickNextUp', () => {
     expect(pickNextUp(both, t('2027-01-07T17:00:00Z'))).toBe(second);
     expect(pickNextUp(both, t('2027-01-07T19:00:00Z'))).toBe(first);
     expect(pickNextUp([], t('2027-01-07T10:00:00Z'))).toBeUndefined();
+  });
+});
+
+describe('whenParts', () => {
+  test("the time and the day, in the meeting's own time zone", () => {
+    // 17:30 in London is 19:30 in Israel (winter, UTC+2) and 02:30 the next day in Tokyo (UTC+9).
+    expect(whenParts('2026-12-24T17:30:00Z', 'Asia/Jerusalem')).toEqual({
+      time: '19:30',
+      day: 'Thursday 24 December',
+    });
+    expect(whenParts('2026-12-24T17:30:00Z', 'Asia/Tokyo')).toEqual({
+      time: '02:30',
+      day: 'Friday 25 December',
+    });
   });
 });

@@ -1,12 +1,12 @@
 // The one place for Metz's colours, sizes and spacing. Screens never write a colour or a size of
 // their own: they take it from here, so a change is made once.
 // Metz is always light: a white page, near-black text, lavender greys, and one main colour (the
-// accent): pink, running into orange on the main buttons; plain pink for the ticked box and the
-// spinner; a deeper pink, worked out below, for the focus border, the caret and the links. The owner's
+// accent): pink, plain on the main buttons, the ticked box and the spinner (since 19 December; it
+// ran into orange on the main buttons before, which now marks only the box for Metz AI); a deeper pink, worked out below, for the focus border, the caret and the links. The owner's
 // choice of 18 December, from a screenshot he sent, replacing violet; the other candidates below
 // stay only to compare in development (preview.ts). Every text colour reads at 4.5 to 1 or more
-// on what it sits on, except white words on the pink-orange, which he chose knowing they read at
-// about 2.3 to 3 to 1 (__tests__/ui/theme-test.ts checks every candidate, and holds that exception
+// on what it sits on, except white words on the main colour, which he chose knowing they read at
+// about 2.3 to 3 to 1 (3 to 1 on the plain pink) (__tests__/ui/theme-test.ts checks every candidate, and holds that exception
 // to his colours).
 import type { ViewStyle } from 'react-native';
 
@@ -73,10 +73,10 @@ export type Palette = {
   line: string;
   accent: string;
   accentPressed: string;
-  /** Where the accent runs to on the big surfaces (accentFill); the accent itself where it doesn't. */
+  /** Where the accent runs to (accentFill): only on the box for Metz AI's send arrow since 19 December. */
   accentEnd: string;
   accentEndPressed: string;
-  /** A soft tint of the accent, under the mark on the main screen's "Next up" (no words on it). */
+  /** A soft tint of the accent, behind things with no words on them (chips, the success check, the map's pin). */
   accentSoft: string;
   onAccent: string;
   /**
@@ -135,8 +135,8 @@ export const accentName: AccentName = isAccentName(preview.accent)
 export const palette: Palette = makePalette(accentChoices[accentName], accentEnds[accentName]);
 
 /**
- * A big surface in the main colour (the main button): the accent running into
- * accentEnd, darker while pressed. The plain accent stays underneath, for anything that can't draw
+ * The main colour running into accentEnd, darker while pressed: since 19 December only the send arrow
+ * in the box for Metz AI (the gradient marks the AI; the main buttons are plain pink). The plain accent stays underneath, for anything that can't draw
  * the gradient.
  */
 export function accentFill(color: Palette, pressed: boolean, angle: number): ViewStyle {
@@ -159,8 +159,9 @@ export const radius = { sm: 4, md: 8, lg: 16 } as const;
  * The colours of the ring around the main screen's box for Metz AI (PromptBox), turning slowly:
  * Metz's pink and orange, then yellow, mint, blue and violet, and back to pink, so the ring has no
  * seam. The owner's ask of 18 December: "like in Google's AI", a moving rainbow that says it's a
- * prompt, not a search. Only decoration: the yellow and the mint are pale on white, and what marks
- * the box is its soft glow and the words in it ("Metz AI", the example, the send button).
+ * prompt, not a search; kept when the rest of the main screen was made calm (19 December, "it's the
+ * AI part"). Only decoration: the yellow and the mint are pale on white, and what marks the box is
+ * its soft glow and the words in it ("Metz AI", the example, the send button).
  */
 export const rainbow = [
   '#FD5A81',
@@ -176,7 +177,8 @@ export const rainbow = [
  * The soft shadows, faint: glow around the main screen's box for Metz AI, pink on its left and
  * violet on its right like its ring, stronger while it is typed in (glowFocus). Only decoration: a
  * phone that can't draw them shows the box without. The colours are #RRGGBB plus their opacity as
- * two more hex digits.
+ * two more hex digits. (The breathing glow around a "Happening now" card went on 19 December, with
+ * the calm main screen.)
  */
 export function shadowsFor() {
   return {
@@ -184,9 +186,6 @@ export function shadowsFor() {
     glowFocus: { boxShadow: `-8px 6px 28px ${rainbow[0]}4D, 8px 6px 28px ${rainbow[5]}4D` },
     // Under a white box to type in: barely there, enough to lift it off the white page.
     field: { boxShadow: '0px 1px 2px #1616160D, 0px 4px 12px #1616160A' },
-    // Around the main screen's "Next up" card while the meeting is happening: Metz's pink and orange,
-    // breathing (the owner's pick of 18 December).
-    live: { boxShadow: `0px 0px 24px ${rainbow[0]}54, 0px 0px 8px ${rainbow[1]}4D` },
   } satisfies Record<string, ViewStyle>;
 }
 
@@ -209,20 +208,20 @@ export const titleFontFamily = 'BricolageGrotesque';
 
 /**
  * Playfair Display (assets/fonts, SIL Open Font License, its licence in
- * assets/fonts/OFL-PlayfairDisplay.txt), only for "Hi," on the main screen, in one face: Medium
- * (500), italic. The owner's ask of 18 December: "Hi," in a curved, elegant font, calmer than a
+ * assets/fonts/OFL-PlayfairDisplay.txt), for "Hi," on the main screen and the sentence in the box for
+ * Metz AI (19 December), in one face: Medium (500), italic. The owner's ask of 18 December: "Hi," in a curved, elegant font, calmer than a
  * script, and the name in another font that goes with it (the titles' font). It has no Hebrew
- * letters: a Hebrew greeting would show in the phone's font.
+ * letters: a Hebrew greeting or sentence would show in the phone's font.
  */
 export const greetingFontFamily = 'PlayfairDisplay';
 
 export const type = {
-  /** The line under the meeting screen's title, and what's typed in the box for Metz AI. */
+  /** The line under the meeting screen's title. */
   lead: { fontFamily, fontSize: 16, lineHeight: 24, fontWeight: '400' },
   /** What's typed in New meeting's sentence box. */
   entry: { fontFamily, fontSize: 18, lineHeight: 26, fontWeight: '400' },
   /**
-   * The "Next up" card's title on the main screen, and what's typed in a box that has its name
+   * The "Next up" ticket's title on the main screen, and what's typed in a box that has its name
    * inside (Check your meeting, from Gemini's drawing).
    */
   labelLarge: { fontFamily, fontSize: 16, lineHeight: 22, fontWeight: '600' },
@@ -252,8 +251,8 @@ export const type = {
   label: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '600' },
   small: { fontFamily, fontSize: 12, lineHeight: 16, fontWeight: '400' },
   /**
-   * The words on a small pill or chip: the main screen's countdown ("in 2 days"), "Metz AI" in its
-   * box, "Written by AI" on Check your meeting.
+   * Small strong words: how soon the main screen's next meeting starts ("in 2 days"), "Metz AI" in
+   * its box, "Written by AI" on Check your meeting.
    */
   badge: { fontFamily, fontSize: 12, lineHeight: 16, fontWeight: '600' },
   /** "Hi," on the main screen, in an elegant italic; the font's own line is 32 high at 24. */
@@ -284,8 +283,8 @@ export const type = {
     letterSpacing: -0.3,
   },
   /**
-   * The idea's name on the main screen's big idea card ("Ideas for you", the owner's pick of 19
-   * December), in the titles' font.
+   * The idea's name on the main screen ("Ideas for you", the owner's pick of 19 December), in the
+   * titles' font.
    */
   cardTitle: {
     fontFamily: titleFontFamily,
@@ -294,8 +293,29 @@ export const type = {
     fontWeight: '800',
     letterSpacing: -0.4,
   },
-  /** The idea's emoji on that card, on its own soft square: noticeable, never huge. */
-  cardEmoji: { fontFamily, fontSize: 28, lineHeight: 34, fontWeight: '400' },
+  /**
+   * The time on the main screen's "Next up" ticket ("19:30"): read first, as big as a screen's title
+   * and, like it, growing only up to 1.3 times with the phone's text size (TITLE_MAX_SCALE).
+   */
+  ticketTime: {
+    fontFamily: titleFontFamily,
+    fontSize: 34,
+    lineHeight: 40,
+    fontWeight: '800',
+    letterSpacing: -0.8,
+  },
+  /**
+   * What's typed in the main screen's box for Metz AI, and its example: the greeting's elegant
+   * italic, so the box reads as a line to write a plan on (19 December).
+   * No Hebrew letters: a Hebrew sentence shows in the phone's font.
+   */
+  sentence: {
+    fontFamily: greetingFontFamily,
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '500',
+    fontStyle: 'italic',
+  },
   button: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '600' },
   code: { fontFamily, fontSize: 18, lineHeight: 24, fontWeight: '600' },
 } as const;

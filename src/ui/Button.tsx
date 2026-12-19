@@ -1,10 +1,11 @@
-// The buttons, with small corners. primary: the screen's main action, in the main colour (pink into
-// orange, left to right, as in the owner's screenshot). secondary: grey. quiet: words only, in the
+// The buttons, with small corners. primary: the screen's main action, in the main colour, plain pink
+// on every screen since 19 December (the owner's ask, with the calmer main screen; it ran into orange
+// before, as in his screenshot, which now marks only the box for Metz AI). secondary: grey. quiet: words only, in the
 // links' deeper pink. danger: deletes something. Each darkens while pressed, shows a spinner while its
 // action runs, and can't be pressed twice while busy.
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
-import { accentFill, controlHeight, useTheme } from './theme';
+import { controlHeight, useTheme } from './theme';
 
 type Props = {
   label: string;
@@ -51,7 +52,6 @@ export function Button({
           paddingHorizontal: space.md,
           backgroundColor: pressed ? look.down : look.rest,
         },
-        variant === 'primary' && accentFill(color, pressed, LEFT_TO_RIGHT),
         quiet && styles.quiet,
         // A finished action can't be pressed: it fades, like a disabled button.
         inactive && !busy && styles.off,
@@ -65,9 +65,6 @@ export function Button({
     </Pressable>
   );
 }
-
-// The main colour's gradient runs left to right.
-const LEFT_TO_RIGHT = 90;
 
 const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center' },

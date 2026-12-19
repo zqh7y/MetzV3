@@ -6,7 +6,7 @@ import { useTheme } from './theme';
 type Props = TextProps & { muted?: boolean; center?: boolean };
 
 /** How far the phone's text size setting may grow a screen's title (see Title). */
-const TITLE_MAX_SCALE = 1.3;
+export const TITLE_MAX_SCALE = 1.3;
 
 /**
  * The screen's title: one per screen, read first by screen readers, big and in the titles' own font

@@ -1,41 +1,37 @@
 // The main screen, the first one for someone with an account: a white page. At the top, "Hi," and
-// the person's name (it opens their account) and Metz's logo, small; then "Your meetings", the box for
-// Metz AI (PromptBox: one sentence, with a turning ring of colours so it reads as a prompt, not a
-// search), the next meeting with "All meetings" under it, "Ideas for you", and "Create meeting" pinned
-// at the bottom on a soft grey dock with a dashed line. The box's send arrow and "Create meeting" both
-// open New meeting with the sentence (handed over in memory, never in the address), which fills it in.
-// It was a map screen like Airbnb's (the map across the top, this page as a sheet over its bottom)
-// until the owner took the big map off, and then a still map strip 100 high at the top, until the
-// owner took that off too (18 December): no map here now.
+// the person's name (it opens their account) and Metz's logo, small; then the box for Metz AI
+// (PromptBox: one sentence), the next meeting as a ticket with "All meetings" under it, "Ideas for
+// you", and "Create meeting" pinned at the bottom on a soft grey dock with a dashed line. The box's send
+// arrow and "Create meeting" both open New meeting with the sentence (handed over in memory, never in
+// the address), which fills it in.
+// It was a map screen like Airbnb's until the owner took the big map off, and then a still map strip
+// at the top, until he took that off too (18 December): no map here now.
 // "Ideas for you" (18 December, the owner's ask for something here that needs no meetings): ideas for
-// what to do together, written by us (src/features/ideas/ideas.ts), from the interests the organiser
-// chose, one at a time on a big white card (the owner's pick of 19 December, in place of a grid of
-// four tiles; first in the main colour, which he found too colourful); "Use this idea" starts the
-// sentence in the box. They took the place of the Upcoming and
-// Past tabs, now behind "All meetings" (meetings.tsx), and of the five fixed ideas under the box. An
-// account that was never asked for its interests sees that step first, once (InterestsScreen).
-// Its look (18 December, step 1 of the owner's "make it look better"): Gemini's drawing of it, which
-// the owner liked, in Metz's own pieces: the logo (the Folded Pin and "metz"), a send arrow in the
-// sentence box (since, the box for Metz AI), "Next up" on a soft card with how soon it starts on a
-// pink-orange pill. Not taken from the drawing: the photo by the name (no photos in Metz), the
-// buttons for filters and "my location" (Metz never asks where anyone is). "Create meeting" has the
-// app's usual corners of 8, a little round (the owner's ask of 18 December: "round but not too much";
-// it was square before).
+// what to do together, written by us (src/features/ideas/), from the interests the organiser chose,
+// one at a time; "Use this idea" starts the sentence in the box. They took the place of the Upcoming
+// and Past tabs, now behind "All meetings" (meetings.tsx). An account that was never asked for its
+// interests sees that step first, once (InterestsScreen).
+// Its look since 19 December (the owner's ask: it looked made by an AI; Gemini's calmer "Warm Ticket"
+// drawings, which he found hard to understand because they had to be read): calm, and read at a
+// glance: no emoji tiles, no "Your meetings" title, and the box for Metz AI keeps its ring of colours
+// (the owner's ask: "it's the AI part"). Next up is a ticket (Ticket.tsx, also in All meetings and
+// on the meeting's own screen): the time big, the day and how soon beside it, a torn edge, then the
+// title and the place. "Create meeting" is the plain main colour, like every main button since.
 import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { Image, Pressable, StyleSheet, type TextInputInstance, View } from 'react-native';
+import { StyleSheet, type TextInputInstance, View } from 'react-native';
 
 import { useAccount } from '@/features/account/AccountProvider';
 import { AccountUnavailable } from '@/features/account/AccountUnavailable';
 import type { InterestId } from '@/features/account/interests';
 import { InterestsScreen } from '@/features/account/InterestsScreen';
 import { IdeasForYou } from '@/features/ideas/IdeaCard';
-import type { Meeting } from '@/features/meetings/api';
 import { handOver } from '@/features/meetings/handoff';
-import { LiveDot, LiveGlow, useLiveClock, usePulse } from '@/features/meetings/Live';
+import { useLiveClock } from '@/features/meetings/Live';
 import { problemMessage } from '@/features/meetings/messages';
 import { useMeetings } from '@/features/meetings/use-meetings';
-import { countdown, describeWhen, isLive, isUpcoming, pickNextUp } from '@/features/meetings/when';
+import { Ticket } from '@/features/meetings/Ticket';
+import { isLive, isUpcoming, pickNextUp } from '@/features/meetings/when';
 import {
   Body,
   Button,
@@ -46,13 +42,8 @@ import {
   NameButton,
   PromptBox,
   Screen,
-  Small,
-  Title,
   useTheme,
 } from '@/ui';
-import { accentFill } from '@/ui/theme';
-
-const mark = require('../../../assets/images/logo-mark.png');
 
 export default function Home() {
   const { state } = useAccount();
@@ -69,7 +60,7 @@ export default function Home() {
 const open = (id: string) => router.push({ pathname: '/meeting/[id]', params: { id } });
 
 function MainScreen({ name, interests }: { name: string; interests: readonly InterestId[] }) {
-  const { color, radius, space } = useTheme();
+  const { color, radius, space, type } = useTheme();
   const { meetings, problem } = useMeetings(true);
   const [sentence, setSentence] = useState('');
   const box = useRef<TextInputInstance>(null);
@@ -84,12 +75,6 @@ function MainScreen({ name, interests }: { name: string; interests: readonly Int
     if (sentence.trim()) handOver(sentence);
     setSentence('');
     router.push('/new-meeting');
-  };
-  const cardLook = {
-    backgroundColor: color.canvas,
-    borderColor: color.surface,
-    borderRadius: radius.lg,
-    padding: space.lg,
   };
 
   return (
@@ -106,7 +91,6 @@ function MainScreen({ name, interests }: { name: string; interests: readonly Int
         </View>
         <Logo />
       </View>
-      <Title>Your meetings</Title>
       <PromptBox
         ref={box}
         label="What's the plan? One sentence for Metz AI"
@@ -118,19 +102,33 @@ function MainScreen({ name, interests }: { name: string; interests: readonly Int
         maxLength={500}
       />
       {problem ? <Message>{problemMessage(problem, 'load')}</Message> : null}
-      {next ? (
-        <NextUp meeting={next} live={isLive(next.starts_at, now)} />
-      ) : meetings && meetings.length === 0 ? (
-        <View style={[styles.card, cardLook, { gap: space.md }]}>
-          <View style={[styles.cardText, { gap: space.xs }]}>
-            <Heading>No meetings yet</Heading>
-            <Body muted>Write one sentence, get one link to share.</Body>
-          </View>
-          <MarkTile />
+      {next || (meetings && meetings.length === 0) ? (
+        <View style={{ gap: space.sm }}>
+          <Heading style={[type.fieldName, { color: color.textMuted }]}>Next up</Heading>
+          {next ? (
+            <Ticket
+              meeting={next}
+              live={isLive(next.starts_at, now)}
+              onPress={() => open(next.id)}
+            />
+          ) : (
+            <View
+              style={{
+                backgroundColor: color.canvas,
+                borderRadius: radius.lg,
+                padding: space.lg,
+                gap: space.xs,
+              }}
+            >
+              <Heading>No meetings yet</Heading>
+              <Body muted>Write one sentence, get one link to share.</Body>
+            </View>
+          )}
         </View>
       ) : null}
       {meetings && meetings.length > 0 ? (
         <LinkList
+          lined
           items={[
             { label: `All meetings (${meetings.length})`, onPress: () => router.push('/meetings') },
           ]}
@@ -138,6 +136,7 @@ function MainScreen({ name, interests }: { name: string; interests: readonly Int
       ) : null}
       <IdeasForYou
         interests={interests}
+        divider={!meetings || meetings.length === 0}
         onPick={(sentence) => {
           setSentence(sentence);
           box.current?.focus();
@@ -147,90 +146,7 @@ function MainScreen({ name, interests }: { name: string; interests: readonly Int
   );
 }
 
-// The next meeting on a soft card: "Next up" and how soon it starts on a small pink-orange pill (white
-// words on it, the owner's choice, as on the main button), its title, when and where on one line, and
-// the mark on a soft pink tile (in step 3, the meeting's kind). For the first three hours after it
-// starts, "Happening now" with a pulsing dot, and a soft glow breathing around the card (Live.tsx).
-function NextUp({ meeting, live }: { meeting: Meeting; live: boolean }) {
-  const { color, radius, space, type } = useTheme();
-  const where = meeting.place_name || meeting.address;
-  const pulse = usePulse(live);
-  const soon = live ? 'Happening now' : countdown(meeting.starts_at, meeting.time_zone);
-  return (
-    <View>
-      {live ? <LiveGlow pulse={pulse} radius={radius.lg} /> : null}
-      <Pressable
-        role="button"
-        accessibilityLabel={`Next up, ${soon}: ${meeting.title}`}
-        accessibilityHint="Opens the meeting"
-        onPress={() => open(meeting.id)}
-        style={({ pressed }) => [
-          styles.card,
-          {
-            backgroundColor: pressed ? color.surface : color.canvas,
-            borderColor: color.surface,
-            borderRadius: radius.lg,
-            padding: space.lg,
-            gap: space.md,
-          },
-        ]}
-      >
-        <View style={[styles.cardText, { gap: space.xs }]}>
-          <View style={[styles.line, styles.wrap, { columnGap: space.sm, rowGap: space.xs }]}>
-            <Small muted={false} style={[type.label, { color: color.text }]}>
-              Next up
-            </Small>
-            <View
-              style={[
-                accentFill(color, false, 90),
-                styles.badge,
-                { borderRadius: radius.md, paddingHorizontal: space.sm, gap: space.xs },
-              ]}
-            >
-              {live ? <LiveDot pulse={pulse} /> : null}
-              <Small muted={false} style={[type.badge, { color: color.onAccent }]}>
-                {soon}
-              </Small>
-            </View>
-          </View>
-          <Heading style={type.labelLarge} numberOfLines={2}>
-            {meeting.title}
-          </Heading>
-          <Body muted numberOfLines={2}>
-            {describeWhen(meeting.starts_at, meeting.time_zone)}
-            {where ? ` · ${where}` : ''}
-          </Body>
-        </View>
-        <MarkTile />
-      </Pressable>
-    </View>
-  );
-}
-
-/** The Folded Pin on a soft pink square, at a card's end. Only decoration. */
-function MarkTile() {
-  const { color, radius } = useTheme();
-  return (
-    <View
-      aria-hidden
-      style={[styles.tile, { backgroundColor: color.accentSoft, borderRadius: radius.md }]}
-    >
-      <Image source={mark} style={styles.tileMark} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   name: { flexShrink: 1, alignItems: 'flex-start' },
-  card: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
-  cardText: { flex: 1, minWidth: 0 },
-  line: { flexDirection: 'row', alignItems: 'center' },
-  // On a narrow phone the pill goes under "Next up" instead of squeezing it onto two lines; the ideas
-  // go two to a row.
-  wrap: { flexWrap: 'wrap' },
-  spread: { justifyContent: 'space-between' },
-  badge: { minHeight: 20, flexDirection: 'row', alignItems: 'center' },
-  tile: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
-  tileMark: { width: 32, height: 32 },
 });

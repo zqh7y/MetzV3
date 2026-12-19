@@ -1,7 +1,8 @@
-// "Happening now" on the main screen's "Next up" card (the owner's pick of 18 December): for the first
-// three hours of a meeting (LIVE_FOR), a small white dot pulses in the pill and a soft pink-orange
-// glow breathes around the card. Both stand still, fully shown, when the phone asks for less motion,
-// and stop while another screen covers the main screen.
+// "Happening now" on the main screen's "Next up" ticket (the owner's pick of 18 December): for the
+// first three hours of a meeting (LIVE_FOR), a small pink dot pulses beside the words. (A soft glow
+// breathed around the card too, until 19 December, when the main screen was made calm.) The dot
+// stands still, fully shown, when the phone asks for less motion, and stops while another screen
+// covers the main screen.
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet } from 'react-native';
@@ -11,7 +12,7 @@ import { useLessMotion } from '@/ui/motion';
 
 import { soonestLiveChange } from './when';
 
-/** One breath of the dot and the glow, in and then out again, in milliseconds each way. */
+/** One breath of the dot, in and then out again, in milliseconds each way. */
 const BREATH = 1000;
 /** The longest wait before looking at the clock again (a timer can't wait for weeks). */
 const MAX_WAIT = 60 * 60 * 1000;
@@ -42,7 +43,7 @@ export function useLiveClock(startsAts: readonly string[]): number {
 }
 
 /**
- * The breathing shared by the dot and the glow: 0 at rest, still at 0 with less motion, and only
+ * The dot's breathing: 0 at rest, still at 0 with less motion, and only
  * while this screen is the one shown.
  */
 export function usePulse(on: boolean): Animated.Value {
@@ -74,27 +75,7 @@ export function usePulse(on: boolean): Animated.Value {
   return pulse;
 }
 
-/** The glow, under the card in a box the card's size. Only decoration. */
-export function LiveGlow({ pulse, radius }: { pulse: Animated.Value; radius: number }) {
-  const { color, shadow } = useTheme();
-  return (
-    <Animated.View
-      aria-hidden
-      style={[
-        StyleSheet.absoluteFill,
-        styles.under,
-        shadow.live,
-        {
-          borderRadius: radius,
-          backgroundColor: color.canvas,
-          opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.4] }),
-        },
-      ]}
-    />
-  );
-}
-
-/** The dot in the "Happening now" pill. Only decoration: the pill's words say it. */
+/** The dot beside "Happening now". Only decoration: the words say it. */
 export function LiveDot({ pulse }: { pulse: Animated.Value }) {
   const { color } = useTheme();
   return (
@@ -103,7 +84,7 @@ export function LiveDot({ pulse }: { pulse: Animated.Value }) {
       style={[
         styles.dot,
         {
-          backgroundColor: color.onAccent,
+          backgroundColor: color.link,
           opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.35] }),
           transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.4] }) }],
         },
@@ -113,6 +94,5 @@ export function LiveDot({ pulse }: { pulse: Animated.Value }) {
 }
 
 const styles = StyleSheet.create({
-  under: { pointerEvents: 'none' },
   dot: { width: DOT, height: DOT, borderRadius: DOT / 2 },
 });

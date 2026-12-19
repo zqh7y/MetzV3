@@ -39,3 +39,30 @@ const BEST: Record<BestTime, string> = {
 };
 
 export const bestText = (best: BestTime) => BEST[best];
+
+/** The line icons beside the details (assets/images/icons/, Lucide's, in the labels' grey). */
+export const DETAIL_ICONS = [
+  'users',
+  'wallet',
+  'timer',
+  'sunrise',
+  'sun',
+  'cloud-sun',
+  'moon',
+  'clock',
+  'backpack',
+  'map-pin',
+] as const;
+export type DetailIcon = (typeof DETAIL_ICONS)[number];
+
+// A picture of the time of day beside its words, for someone who doesn't read the language well (the
+// owner's ask of 19 December): the sun rising, the sun high, the sun behind a cloud, the moon, a clock.
+const BEST_ICON: Record<BestTime, DetailIcon> = {
+  morning: 'sunrise',
+  midday: 'sun',
+  afternoon: 'cloud-sun',
+  evening: 'moon',
+  any: 'clock',
+};
+
+export const bestIcon = (best: BestTime) => BEST_ICON[best];

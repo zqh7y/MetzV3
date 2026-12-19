@@ -1,4 +1,5 @@
-import { bestText, costText, durationText, peopleText } from '@/features/ideas/details';
+import { bestIcon, bestText, costText, durationText, peopleText } from '@/features/ideas/details';
+import type { BestTime } from '@/features/ideas/drafts';
 
 describe('the idea card in words', () => {
   test('people', () => {
@@ -39,5 +40,12 @@ describe('the idea card in words', () => {
     expect(bestText('evening')).toBe('Best in the evening');
     expect(bestText('midday')).toBe('Best at midday');
     expect(bestText('any')).toBe('Any time of day');
+  });
+
+  test('each time of day has its own picture', () => {
+    const times: BestTime[] = ['morning', 'midday', 'afternoon', 'evening', 'any'];
+    const icons = times.map(bestIcon);
+    expect(icons).toEqual(['sunrise', 'sun', 'cloud-sun', 'moon', 'clock']);
+    expect(new Set(icons).size).toBe(times.length);
   });
 });

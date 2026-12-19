@@ -343,7 +343,7 @@ never been called**, and they need the owner's two keys. No users, not on Google
       opens for a meeting with no point) and that Edit meeting's map taps count too. Written down
       below: a modified app can still send a cleared point back, and a NUL can put a meeting's text
       in the database log.
-  - **A success check** (the owner's ask, 18 December, not pushed yet): after a new account and after
+  - **A success check** (the owner's ask, 18 December, pushed): after a new account and after
     posting a new meeting, a white page where a pink-orange circle pops in, a soft ring spreads out
     of it, a white tick draws itself, and "You’re in! Welcome to Metz, (name)." or "Meeting posted!"
     with the title rises in; then the main screen or the meeting opens by itself (`src/ui/Success.tsx`).
@@ -351,11 +351,11 @@ never been called**, and they need the owner's two keys. No users, not on Google
     confirm effect, or the key-press tap before Android 11; no new permission). With less motion asked for, it all shows at once; with a screen reader on, it waits 5 seconds and the words are read out; if the new account doesn't load afterwards, "Almost there" offers "Try again". Checked in
     the web preview at 390 and 320 wide (posting) and 390 (sign-up), no console errors. **Not felt or
     seen on a phone**: the tap, and the animation on the phone's screen thread.
-  - **No scroll bars anywhere** (the owner's ask, 18 December, not pushed yet): `Screen`'s scrolling
+  - **No scroll bars anywhere** (the owner's ask, 18 December, pushed): `Screen`'s scrolling
     area hides its bar, and on the web `src/ui/hide-scroll-bars.web.ts` adds one style rule for every
     other one. Checked in the web preview at 320 wide with the browser's own bars on: a test box shows
     a 15-pixel bar without the rule and none with it, and the long form shows none.
-  - **"Happening now" on the Next up card** (the owner's ask, 18 December, not pushed yet): from a
+  - **"Happening now" on the Next up card** (the owner's ask, 18 December, pushed): from a
     meeting's start until 3 hours after, the card's pill says "Happening now" with a small white dot
     that pulses, and a soft pink-orange glow breathes around the card; still with less motion asked
     for (`src/features/meetings/Live.tsx`; `isLive` and `nextLiveChange` in `when.ts`, 2 unit tests,
@@ -363,13 +363,14 @@ never been called**, and they need the owner's two keys. No users, not on Google
     meeting (`useLiveClock`), and Next up is the first meeting happening now or still to come, so a
     second meeting that day gets the card (`pickNextUp`, `soonestLiveChange`; 2 more unit tests, seen
     failing 3 ways). The pulse stops while another screen covers the main screen. **Not seen on a
-    phone**: the glow (`boxShadow`, drawn by the new architecture) and the pulse on the screen thread.
-  - **No map on the main screen** (the owner's ask, 18 December, not pushed yet): the strip at its top
+    phone**: the pulse on the screen thread. (Since 19 December the card is a ticket, the dot is the
+    links' pink, and the glow is gone: see "A calmer main screen" below.)
+  - **No map on the main screen** (the owner's ask, 18 December, pushed): the strip at its top
     and the meetings' pins are gone (`MeetingsMap` removed, with the theme's strip height and fade and
     `Screen`'s `top`); the page starts under the usual top bar like the other screens. The only map
     left is New meeting's and Edit meeting's (Android), and the legal pages now say so: the main screen
     no longer contacts Google.
-  - **Interests and "Ideas for you"** (the owner's asks and answers, 18 December, not pushed yet; rows
+  - **Interests and "Ideas for you"** (the owner's asks and answers, 18 December, pushed; rows
     in [decisions.md](decisions.md)): an organiser chooses what they like to do from 18 fixed
     interests (`src/features/account/interests.ts`), asked once in place of the main screen (right
     after a new account, and once after logging in for older accounts; "Skip for now" saves none) and
@@ -401,7 +402,7 @@ never been called**, and they need the owner's two keys. No users, not on Google
     Left as they were: an ended session can still read its own interests until its token expires
     (as for the name), and saving interests doesn't need the current terms (written in the
     migration: they're private, and an account on older terms must still get past the step).
-  - **Everyday ideas with their details** (the owner's asks and answers, 19 December, not pushed yet;
+  - **Everyday ideas with their details** (the owner's asks and answers, 19 December, pushed;
     rows in [decisions.md](decisions.md)): each of the 54 ideas now says how many people, about how
     much each pays (shekels in Israel, Free / Low / Medium / Higher cost elsewhere, from the phone's
     region), how long, the best time of day, what to bring, and where (a kind of place anyone can find,
@@ -414,6 +415,43 @@ never been called**, and they need the owner's two keys. No users, not on Google
     tests, expo-location and the location permission are gone, and the legal pages say again that Metz
     never asks where anyone is. Checked in the web preview at 390 and 320 wide: the details, Use this
     idea, Next idea, no console errors. **Not seen on a phone.**
+  - **A calmer main screen, read at a glance** (the owner's asks, 19 December, pushed; rows
+    in [decisions.md](decisions.md)): he found the screen "too much as AI generated", and Gemini's
+    calmer drawings hard to understand because they had to be read. Now: no "Your meetings" title;
+    the next meeting is a ticket on the canvas grey (its time big, the day and how soon beside it, or
+    "Happening now" with the pulsing dot; two round cuts and a dashed line; the title and the place),
+    `whenParts` in `when.ts` (1 unit test, seen failing); the idea's details are labelled rows
+    ("People", "Cost", "Time", "When", "Bring", "Where") under a thin line, no emoji; "Create meeting"
+    is the plain main colour (Button's `flat`); the breathing glow around a happening meeting is gone.
+    **The box for Metz AI keeps its turning ring of colours and glow** (his ask: "it's the AI part");
+    only its sentence is now in the greeting's elegant italic. The dock's dashed line is a shared
+    piece now (`src/ui/Dashes.tsx`). No new package or font. Checked in the web preview at 390 and 320
+    wide, with a meeting coming up, one happening now and none: the ticket opens the meeting, Use this
+    idea fills and focuses the box, the send arrow is off while empty and on after, Create meeting
+    opens New meeting, no console errors. **Not seen on a phone**: the ticket's round cuts (they rely
+    on the ticket clipping its children) and the dashed line.
+    A separate checker found nothing that breaks; fixed from its report: the big time now grows only
+    up to 1.3 times with the phone's text size, like the titles; screen readers no longer hear "Next
+    up" twice; the shared Heading and Body pieces in place of hand-written text; the idea's line in the
+    app's divider grey; ten comments that no longer matched the code. Left as it is: between 3 and 24
+    hours after a meeting starts its ticket says "Started" (older wording).
+    **Every main button is plain pink now** (his ask, the same day), sign-up and log-in too, and the
+    success check's circle; the pink-orange stays only on the box for Metz AI. Checked in the web
+    preview at 390 wide: sign-up, log-in and New meeting, no console errors.
+    **"All meetings" and the meeting's own screen use the same ticket** (his ask, the same day; one
+    shared piece, `src/features/meetings/Ticket.tsx`): a ticket per meeting under Upcoming and Past
+    (past ones say "Over" in grey), and on the meeting's screen its title, its kind, the ticket with the
+    place's name and address ("No place yet" without one), then the summary for guests. Checked in the
+    web preview at 390 and 320 wide: both tabs, a happening, an upcoming and a past meeting's screen,
+    one with no place and no summary, the main screen again; no console errors. **Not seen on a phone.**
+    **Line icons on "Ideas for you"** (his ask, the same day, for someone who doesn't read the
+    language; his pick of two drawn options after the phone's emoji looked "cheap"): a thin grey icon
+    in front of each detail's label, the time of day's matching it (`bestIcon` in `details.ts`);
+    Lucide's icons in `assets/images/icons/` (ISC licence, its notice beside them); screen readers skip
+    them. 2 unit tests (the time of day's icon; every icon file in the theme's grey, plain shapes
+    only), each seen failing. **"All meetings" is a white row between two thin grey lines** (his
+    drawing). Checked in the web preview at 390 and 320 wide, with meetings and none: no console
+    errors. **Not seen on a phone** (expo-image draws the SVG files there).
   - Next: step 3 (an emoji for each kind of meeting on the main screen, now that the kind exists).
 
 ## Waiting on the owner
@@ -647,8 +685,9 @@ never been called**, and they need the owner's two keys. No users, not on Google
   file-matching libraries used by Jest and Expo's build tools, not bundled into the app. Re-run
   `npm audit` after each Expo or Jest update.
 - The app needs an in-app screen listing open-source licences (MIT, Apache, the SIL Open Font
-  License of Inter, Bricolage Grotesque and Playfair Display, and the MIT notice of Microsoft's
-  Fluent Emoji for the waving hand and the eight 3D kind pictures, require it) before launch.
+  License of Inter, Bricolage Grotesque and Playfair Display, the MIT notice of Microsoft's
+  Fluent Emoji for the waving hand and the eight 3D kind pictures, and the ISC and MIT notices of
+  Lucide's line icons on the ideas, require it) before launch.
 - **The white boxes' edge is faint**: the soft grey `#D9D9E4` reads at about 1.4 to 1 on white, below
   the 3 to 1 WCAG asks of a field's outline (the lavender fill it replaced was about 1.25 to 1, so no
   worse). The box's name inside it, its example text and the shadow still mark it; the focus border

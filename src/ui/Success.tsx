@@ -1,6 +1,6 @@
 // The "done" moment after a new account and after posting a new meeting (the owner's ask of 18
 // December, like the tick a delivery app shows once an order is paid, in Metz's colours): a circle in
-// the main colour pops in, a soft ring spreads out of it, a white tick draws itself from left to
+// the main colour (plain pink since 19 December, like the main buttons) pops in, a soft ring spreads out of it, a white tick draws itself from left to
 // right, the words rise in, the phone gives a light "success" tap, and then onDone moves on.
 // With less motion asked for (the phone's setting), everything shows at once, still with the tap.
 import * as Haptics from 'expo-haptics';
@@ -10,7 +10,7 @@ import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 
 import { useLessMotion } from './motion';
 import { Screen } from './Screen';
 import { Body, Title } from './Text';
-import { accentFill, space, useTheme } from './theme';
+import { space, useTheme } from './theme';
 
 type Props = {
   /** The big words under the tick ("You're in!"). */
@@ -153,8 +153,8 @@ export function Success({ title, words, onDone }: Props) {
           <Animated.View
             style={[
               styles.circle,
-              accentFill(color, false, 135),
               {
+                backgroundColor: color.accent,
                 opacity: pop.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }),
                 transform: [
                   { scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) },

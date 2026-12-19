@@ -1,5 +1,5 @@
-// The main screen's box for Metz AI: one sentence about the plan, and a round send button that makes
-// a meeting from it. The owner's ask of 18 December, "like in Google's AI", so that it reads as a
+// The main screen's box for Metz AI: one sentence about the plan, and a send button that makes a
+// meeting from it. The owner's ask of 18 December, "like in Google's AI", so that it reads as a
 // prompt and not a search: a ring of Metz's colours (rainbow in theme.ts) turning slowly around it, a
 // soft glow, stronger while it is typed in, "Metz AI" with a sparkle at its top, room for a sentence
 // of a few lines, a line on what the AI does, and the send arrow on a square with round corners (the
@@ -7,6 +7,8 @@
 // empty. The ring stands still when the phone asks for less motion (Reduce motion,
 // Remove animations) and while another screen is on top. Only decoration: a phone that can't draw the
 // colours shows a plain pink ring.
+// When the rest of the main screen was made calm (19 December), the owner kept the ring: "it's the AI
+// part". Only the sentence changed, to the greeting's elegant italic.
 import { useFocusEffect } from 'expo-router';
 import { type Ref, useCallback, useState } from 'react';
 import {
@@ -151,9 +153,9 @@ export function PromptBox({
             onBlur={() => setFocused(false)}
             rows={Platform.OS === 'web' ? 2 : undefined}
             style={[
-              type.lead,
+              type.sentence,
               styles.input,
-              { color: color.text, minHeight: 2 * type.lead.lineHeight },
+              { color: color.text, minHeight: 2 * type.sentence.lineHeight },
               Platform.OS === 'web' && growsOnWeb,
             ]}
           />

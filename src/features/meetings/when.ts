@@ -19,8 +19,14 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 
 /** "Thursday 24 December, 19:30". */
 export function describeWhen(startsAt: string, timeZone: string): string {
+  const { day, time } = whenParts(startsAt, timeZone);
+  return `${day}, ${time}`;
+}
+
+/** The two halves of a start for the main screen's ticket: "19:30" and "Thursday 24 December". */
+export function whenParts(startsAt: string, timeZone: string): { time: string; day: string } {
   const { date, time } = instantToLocal(new Date(startsAt), timeZone);
-  return `${dayOf(date)}, ${time}`;
+  return { time, day: dayOf(date) ?? date };
 }
 
 /**

@@ -3,10 +3,11 @@
 // ("Already have an account? Log in"). The main screen puts its button on a dock: a soft grey strip
 // with a dashed line along its top.
 import { router, useCanGoBack } from 'expo-router';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Dashes } from './Dashes';
 import { contentMaxWidth, controlHeight, radius, space, useTheme } from './theme';
 
 type Props = {
@@ -133,29 +134,6 @@ function BackButton({ onPress }: { onPress: () => void }) {
   );
 }
 
-/** A dash's length, and the gap after it. */
-const DASH = 10;
-
-/**
- * A dashed line along the top of the dock, edge to edge, drawn as short bars: React Native's own
- * dashed border sets its dashes' length by itself, differently on each platform. Only decoration.
- */
-function Dashes() {
-  const { color } = useTheme();
-  const [width, setWidth] = useState(0);
-  return (
-    <View
-      aria-hidden
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      style={styles.dashes}
-    >
-      {Array.from({ length: Math.ceil(width / (DASH * 2)) }, (_, i) => (
-        <View key={i} style={[styles.dash, { backgroundColor: color.line }]} />
-      ))}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   bar: { minHeight: controlHeight, flexDirection: 'row', alignItems: 'center' },
@@ -180,18 +158,5 @@ const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center' },
   footer: {},
   divided: { borderTopWidth: 1 },
-  dashes: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 1,
-    flexDirection: 'row',
-    gap: DASH,
-    overflow: 'hidden',
-    opacity: 0.5,
-    pointerEvents: 'none',
-  },
-  dash: { width: DASH, height: 1 },
   band: { alignItems: 'center' },
 });
