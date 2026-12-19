@@ -174,7 +174,10 @@
       "leavesDevice": true,
       "required": true,
       "visibleTo": "Only Metz",
-      "purposes": ["Link your account to the meetings you organise"],
+      "purposes": [
+        "Link your account to the meetings you organise",
+        "Show you when your account was made (\"Member since\")"
+      ],
       "legalBasis": "contract",
       "retention": "Until you delete your account. If you're under 16, within 10 minutes (our sign-in records keep it longer: see technical logs)",
       "recipients": ["supabase"],
