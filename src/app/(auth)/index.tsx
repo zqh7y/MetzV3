@@ -1,6 +1,7 @@
-// The first screen for someone signed out: signing up. The email first (nothing is sent yet: the
-// next steps ask the date of birth, the password and the name, and only then is a code emailed), or
-// Google on Android. "Log in" is in the band at the bottom.
+// The first screen for someone signed out: signing up, in Gemini's "Structured Flow" (the owner's
+// pick of 19 December). Google on Android first, or the email (nothing is sent yet: the next screen,
+// About you, asks the name, the date of birth and the password, and only then is a code emailed).
+// "Already have an account? Log in" at the bottom.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
@@ -10,13 +11,16 @@ import { emailText } from '@/features/account/messages';
 import { checkEmail } from '@/features/account/rules';
 import { useSignUpFlow } from '@/features/account/sign-up-flow';
 import { offersGoogle, useGoogleSignIn } from '@/features/account/use-google-sign-in';
-import { dateInWords, useRefusal } from '@/features/account/use-refusal';
+import { NotYet } from '@/features/account/NotYet';
+import { useRefusal } from '@/features/account/use-refusal';
 import { openLegalPage } from '@/features/legal/open';
 import {
   BandLink,
   Body,
+  BoxName,
   Button,
   EmailField,
+  Logo,
   Message,
   OrDivider,
   Screen,
@@ -28,22 +32,16 @@ import {
 import { preview } from '@/ui/preview';
 
 export default function SignUp() {
-  const { signUp, setSignUp, restartSignUp, forgetResetCode } = useSignUpFlow();
+  const { signUp, setSignUp, restartSignUp } = useSignUpFlow();
   const { space } = useTheme();
   const refusal = useRefusal();
   const google = useGoogleSignIn();
   const [email, setEmail] = useState(signUp.email ?? '');
   const [problem, setProblem] = useState<string | null>(null);
-  // Back on this screen, the sign-up starts again: the later steps' answers are forgotten, and so
-  // is a password reset's code.
-  useFocusEffect(
-    useCallback(() => {
-      restartSignUp();
-      forgetResetCode();
-    }, [restartSignUp, forgetResetCode]),
-  );
+  // Back on this screen, the sign-up starts again: the later steps' answers are forgotten.
+  useFocusEffect(useCallback(() => restartSignUp(), [restartSignUp]));
 
-  const band = (
+  const logIn = (
     <BandLink
       question="Already have an account?"
       action="Log in"
@@ -51,19 +49,13 @@ export default function SignUp() {
     />
   );
 
-  if (!refusal.checked) return <Screen band={band}>{null}</Screen>;
+  if (!refusal.checked) return <Screen>{null}</Screen>;
 
   // This phone remembers that someone under 16 was refused.
   if (refusal.until) {
     return (
-      <Screen band={band} centered>
-        <View style={{ gap: space.md }}>
-          <Title center>Not yet</Title>
-          <Body muted center>
-            You can make a Metz account from {dateInWords(refusal.until)}. Meetings shared with you
-            open without one.
-          </Body>
-        </View>
+      <Screen centered>
+        <NotYet until={refusal.until}>{logIn}</NotYet>
       </Screen>
     );
   }
@@ -79,38 +71,46 @@ export default function SignUp() {
     }
     setProblem(null);
     setSignUp({ email: checked.email });
-    router.push('/sign-up/birthday');
+    router.push('/sign-up/about');
   };
 
   return (
-    <Screen band={band}>
-      <View style={{ paddingTop: space.xl }}>
-        <Title center>Sign up for Metz</Title>
-      </View>
-      <View style={{ gap: space.md }}>
-        <EmailField
-          value={email}
-          onChangeText={(text) => {
-            setEmail(text);
-            if (problem) setProblem(null);
-          }}
-          error={problem}
-          returnKeyType="next"
-          onSubmitEditing={next}
-        />
-        <Button label="Continue" disabled={email.trim() === '' || google.busy} onPress={next} />
+    <Screen>
+      <Logo />
+      <View style={{ gap: space.sm }}>
+        <Title>Create your account</Title>
+        <Body muted>One sentence in, one link out for your next meetup.</Body>
       </View>
       {showGoogle ? (
         <View style={{ gap: space.md }}>
-          <OrDivider />
           <GoogleRow busy={google.busy} onPress={google.start} />
           {google.failure ? <Message>{google.failure}</Message> : null}
+          <OrDivider />
         </View>
       ) : null}
+      <View style={{ gap: space.md }}>
+        <View style={{ gap: space.md }}>
+          <View style={{ gap: space.sm }}>
+            <BoxName>Email</BoxName>
+            <EmailField
+              value={email}
+              onChangeText={(text) => {
+                setEmail(text);
+                if (problem) setProblem(null);
+              }}
+              error={problem}
+              returnKeyType="next"
+              onSubmitEditing={next}
+            />
+          </View>
+        </View>
+        <Button label="Continue" disabled={email.trim() === '' || google.busy} onPress={next} />
+      </View>
       <Small center>
         We use your email only for your account.{' '}
         <TextLink onPress={() => openLegalPage('privacy')}>Privacy Policy</TextLink>
       </Small>
+      <View style={{ alignItems: 'center' }}>{logIn}</View>
     </Screen>
   );
 }

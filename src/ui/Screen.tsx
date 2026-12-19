@@ -1,4 +1,5 @@
-// The frame of every screen: a white page, room for the phone's notch, a bar at the top with "Back", the content (scrolling when taller than the screen),
+// The frame of every screen: a white page, room for the phone's notch, a bar at the top with "Back"
+// (and, on the sign-up's steps, a small grey "1 of 3" at its right), the content (scrolling when taller than the screen),
 // and at the bottom an optional pinned button that rises above the keyboard and an optional grey band
 // ("Already have an account? Log in"). The main screen puts its button on a dock: a soft grey strip
 // with a dashed line along its top.
@@ -16,6 +17,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -32,6 +34,11 @@ type Props = {
    * to, a web address opened directly), a function does its own thing.
    */
   back?: boolean | (() => void);
+  /**
+   * Where this screen is in a few steps, at the top right on a small grey pill ("1 of 3"): the
+   * sign-up's steps, from Gemini's "Structured Flow" (the owner's pick of 19 December).
+   */
+  step?: string;
   /** The screen's main button, pinned at the bottom, above the keyboard. */
   footer?: ReactNode;
   /**
@@ -71,6 +78,7 @@ const easeOut = Easing.out(Easing.cubic);
 export function Screen({
   children,
   back,
+  step,
   footer,
   dock = false,
   divided = false,
@@ -124,10 +132,15 @@ export function Screen({
         <View
           style={[
             styles.bar,
-            { paddingTop: insets.top + space.xs, paddingLeft: insets.left + space.sm },
+            {
+              paddingTop: insets.top + space.xs,
+              paddingLeft: insets.left + space.sm,
+              paddingRight: insets.right + space.md,
+            },
           ]}
         >
           {back ? <BackButton onPress={goBack} /> : null}
+          {step ? <StepPill step={step} /> : null}
         </View>
         <ScrollView
           style={styles.fill}
@@ -196,6 +209,28 @@ export function Screen({
   );
 }
 
+function StepPill({ step }: { step: string }) {
+  const { color, radius, space, type } = useTheme();
+  return (
+    <View
+      style={[
+        styles.step,
+        {
+          paddingHorizontal: space.sm,
+          paddingVertical: space.xs,
+          borderRadius: radius.lg,
+          backgroundColor: color.canvas,
+          borderColor: color.surface,
+        },
+      ]}
+    >
+      <Text accessibilityLabel={`Step ${step}`} style={[type.badge, { color: color.textMuted }]}>
+        {step}
+      </Text>
+    </View>
+  );
+}
+
 function BackButton({ onPress }: { onPress: () => void }) {
   const { color } = useTheme();
   return (
@@ -222,6 +257,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   // A "<" drawn as the left and bottom edges of a square, turned 45 degrees.
+  // At the bar's right whether or not Back is there.
+  step: { marginLeft: 'auto', borderWidth: 1 },
   chevron: {
     width: 11,
     height: 11,

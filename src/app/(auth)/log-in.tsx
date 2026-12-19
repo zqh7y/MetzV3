@@ -1,8 +1,8 @@
-// Logging in: email and password, or Google on Android. "Forgot password?" starts a reset with the
-// email typed here. "Sign up" is in the band at the bottom. Showing this screen forgets a password
-// reset's code.
-import { router, useCanGoBack, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+// Logging in, in Gemini's "Structured Flow" (the owner's pick of 19 December): email and password,
+// or Google on Android under "or". "Forgot password?" starts a reset with the email typed here. "New
+// to Metz? Sign up" at the bottom.
+import { router, useCanGoBack } from 'expo-router';
+import { useRef, useState } from 'react';
 import type { TextInputInstance } from 'react-native';
 import { View } from 'react-native';
 
@@ -17,9 +17,11 @@ import { useRefusal } from '@/features/account/use-refusal';
 import {
   BandLink,
   Body,
+  BoxName,
   Button,
   EmailField,
   Field,
+  Logo,
   Message,
   OrDivider,
   Screen,
@@ -31,16 +33,11 @@ import { preview } from '@/ui/preview';
 
 export default function LogIn() {
   const { api } = useAccount();
-  const { setReset, forgetResetCode } = useSignUpFlow();
+  const { setReset } = useSignUpFlow();
   const { space } = useTheme();
   const canGoBack = useCanGoBack();
   const refusal = useRefusal();
   const google = useGoogleSignIn();
-  useFocusEffect(
-    useCallback(() => {
-      forgetResetCode();
-    }, [forgetResetCode]),
-  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [problems, setProblems] = useState<{ email?: string; password?: string }>({});
@@ -69,45 +66,50 @@ export default function LogIn() {
 
   const forgot = () => {
     const checked = checkEmail(email);
-    setReset({ email: checked.ok ? checked.email : undefined, code: undefined });
+    setReset({ email: checked.ok ? checked.email : undefined });
     router.push('/reset-password');
   };
 
   return (
-    <Screen
-      band={<BandLink question="Don’t have an account?" action="Sign up" onPress={toSignUp} />}
-    >
-      <View style={{ paddingTop: space.xl }}>
-        <Title center>Log in to Metz</Title>
-      </View>
+    <Screen>
+      <Logo />
+      <Title>Log in</Title>
       <View style={{ gap: space.md }}>
-        <EmailField
-          value={email}
-          onChangeText={(text) => {
-            setEmail(text);
-            if (problems.email) setProblems((now) => ({ ...now, email: undefined }));
-          }}
-          error={problems.email}
-          returnKeyType="next"
-          onSubmitEditing={() => passwordField.current?.focus()}
-        />
-        <Field
-          ref={passwordField}
-          label="Password"
-          password
-          value={password}
-          onChangeText={(text) => {
-            setPassword(text);
-            if (problems.password) setProblems((now) => ({ ...now, password: undefined }));
-          }}
-          error={problems.password}
-          autoComplete="current-password"
-          textContentType="password"
-          autoCapitalize="none"
-          returnKeyType="go"
-          onSubmitEditing={() => void logIn()}
-        />
-        <Body>
+        <View style={{ gap: space.md }}>
+          <View style={{ gap: space.sm }}>
+            <BoxName>Email</BoxName>
+            <EmailField
+              value={email}
+              onChangeText={(text) => {
+                setEmail(text);
+                if (problems.email) setProblems((now) => ({ ...now, email: undefined }));
+              }}
+              error={problems.email}
+              returnKeyType="next"
+              onSubmitEditing={() => passwordField.current?.focus()}
+            />
+          </View>
+          <View style={{ gap: space.sm }}>
+            <BoxName>Password</BoxName>
+            <Field
+              ref={passwordField}
+              label="Password"
+              password
+              value={password}
+              onChangeText={(text) => {
+                setPassword(text);
+                if (problems.password) setProblems((now) => ({ ...now, password: undefined }));
+              }}
+              error={problems.password}
+              autoComplete="current-password"
+              textContentType="password"
+              autoCapitalize="none"
+              returnKeyType="go"
+              onSubmitEditing={() => void logIn()}
+            />
+          </View>
+        </View>
+        <Body style={{ textAlign: 'right' }}>
           <TextLink onPress={forgot}>Forgot password?</TextLink>
         </Body>
         {failure ? <Message>{accountErrorText[failure]}</Message> : null}
@@ -125,6 +127,9 @@ export default function LogIn() {
           {google.failure ? <Message>{google.failure}</Message> : null}
         </View>
       ) : null}
+      <View style={{ alignItems: 'center' }}>
+        <BandLink question="New to Metz?" action="Sign up" onPress={toSignUp} />
+      </View>
     </Screen>
   );
 }

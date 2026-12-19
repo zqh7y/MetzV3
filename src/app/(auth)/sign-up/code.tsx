@@ -1,4 +1,4 @@
-// Signing up, step 5: the emailed code. Typing all the digits sends it: the code confirms the email,
+// Signing up, step 2 of 3 after the email: the emailed code. Typing all the digits sends it: the code confirms the email,
 // then the app sets the password chosen earlier and signs in with it (api.confirmEmail). The screens
 // then move on by themselves to "Finish signing up", which makes the account.
 import { Redirect, router } from 'expo-router';
@@ -12,8 +12,8 @@ import { accountErrorText, codeText } from '@/features/account/messages';
 import { CODE_LENGTH, checkCode } from '@/features/account/rules';
 import { useGoogleSignIn } from '@/features/account/use-google-sign-in';
 import { useRefusal } from '@/features/account/use-refusal';
-import { useResendTimer } from '@/features/account/use-resend-timer';
-import { Body, Button, CodeField, Message, Screen, Title, useTheme } from '@/ui';
+import { resendLabel, useResendTimer } from '@/features/account/use-resend-timer';
+import { BandLink, Body, Button, CodeField, Message, Screen, Title, useTheme } from '@/ui';
 
 export default function Code() {
   const { api, draft } = useAccount();
@@ -92,9 +92,10 @@ export default function Code() {
   return (
     <Screen
       back
+      step="2 of 3"
       footer={
         <Button
-          label="Confirm"
+          label="Continue"
           busy={busy}
           disabled={code.length < CODE_LENGTH}
           onPress={() => void confirm(code)}
@@ -102,8 +103,10 @@ export default function Code() {
       }
     >
       <View style={{ gap: space.sm }}>
-        <Title>Enter the {CODE_LENGTH}-digit code</Title>
-        <Body muted>Sent to {signUp.email}. Don’t share it with anyone.</Body>
+        <Title>Enter the code</Title>
+        <Body muted>
+          We sent a {CODE_LENGTH}-digit code to {signUp.email}. Don’t share it with anyone.
+        </Body>
       </View>
       <CodeField
         length={CODE_LENGTH}
@@ -122,17 +125,25 @@ export default function Code() {
         <Button
           label="Choose another password"
           variant="quiet"
-          onPress={() => router.dismissTo('/sign-up/password')}
+          onPress={() => router.dismissTo('/sign-up/about')}
         />
       ) : null}
       {notice ? <Message tone="info">{notice}</Message> : null}
       <Button
-        label={resend.wait > 0 ? `Send a new code in ${resend.wait} s` : 'Send a new code'}
+        label={resendLabel(resend.wait)}
         variant="quiet"
         busy={resend.busy}
         disabled={resend.wait > 0}
         onPress={() => void sendAgain()}
       />
+      <View style={{ alignItems: 'center' }}>
+        <BandLink
+          question="Wrong email?"
+          action="Change it"
+          // Back to the first screen, which keeps the email to correct and forgets the rest.
+          onPress={() => router.dismissTo('/')}
+        />
+      </View>
     </Screen>
   );
 }

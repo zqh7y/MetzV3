@@ -1,7 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { RESEND_GAP_SECONDS, secondsLeft } from '@/features/account/use-resend-timer';
+import { RESEND_GAP_SECONDS, resendLabel, secondsLeft } from '@/features/account/use-resend-timer';
+
+describe('resendLabel', () => {
+  it('says the wait in minutes and seconds, with two digits for the seconds', () => {
+    expect(resendLabel(60)).toBe('Send a new code in 1:00');
+    expect(resendLabel(42)).toBe('Send a new code in 0:42');
+    expect(resendLabel(5)).toBe('Send a new code in 0:05');
+  });
+
+  it('offers a new code once the wait is over', () => {
+    expect(resendLabel(0)).toBe('Send a new code');
+    expect(resendLabel(-1)).toBe('Send a new code');
+  });
+});
 
 describe('secondsLeft', () => {
   const sent = 1_000_000;

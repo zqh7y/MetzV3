@@ -3,8 +3,10 @@
 // choose from). 32 high and 44 to a finger. With a picture (a kind's 3D object), the chip is 44 high
 // and the object, larger, sits over its left edge, half out of it and a little raised (the owner's
 // drawing of 18 December); the object is part of what can be tapped.
-// A chosen chip (selected) is pale pink with a pink edge. Most sets are one choice (a radio button);
-// with `multiple` (the interests), each chip is a checkbox, chosen or not on its own.
+// A chosen chip (selected) is pale pink with a pink edge, or with `dark` near-black with white words
+// (the interests, from Gemini's "Structured Flow", the owner's pick of 19 December). Most sets are one
+// choice (a radio button); with `multiple` (the interests), each chip is a checkbox, chosen or not on
+// its own.
 import { Image, type ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { radius, useTheme } from './theme';
@@ -19,15 +21,28 @@ type Props = {
   icon?: ImageSourcePropType;
   /** One of a set where several can be chosen: a checkbox, not a radio button. */
   multiple?: boolean;
+  /** Chosen, it is near-black with white words instead of pale pink (the interests). */
+  dark?: boolean;
 };
 
-export function Chip({ label, onPress, accessibilityLabel, selected, icon, multiple }: Props) {
+export function Chip({
+  label,
+  onPress,
+  accessibilityLabel,
+  selected,
+  icon,
+  multiple,
+  dark = false,
+}: Props) {
   const { color, shadow, space, type } = useTheme();
   const choosable = selected !== undefined;
   const role = choosable ? (multiple ? 'checkbox' : 'radio') : 'button';
+  const darkChosen = dark && selected;
   const fill = (pressed: boolean) =>
     selected
-      ? color.accentSoft
+      ? darkChosen
+        ? color.text
+        : color.accentSoft
       : pressed
         ? color.surfacePressed
         : choosable
@@ -36,7 +51,7 @@ export function Chip({ label, onPress, accessibilityLabel, selected, icon, multi
   // A chip that can be chosen keeps its edge either way, so choosing it never moves the row.
   const edge = choosable && [
     styles.choosable,
-    { borderColor: selected ? color.focus : color.fieldEdge },
+    { borderColor: selected ? (darkChosen ? color.text : color.focus) : color.fieldEdge },
     !selected && shadow.field,
   ];
   if (icon) {
@@ -87,7 +102,9 @@ export function Chip({ label, onPress, accessibilityLabel, selected, icon, multi
         edge,
       ]}
     >
-      <Text style={[type.small, { color: color.text }]}>{label}</Text>
+      <Text style={[type.small, { color: darkChosen ? color.background : color.text }]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

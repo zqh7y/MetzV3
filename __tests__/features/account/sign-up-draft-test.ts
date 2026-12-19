@@ -8,7 +8,7 @@ import {
   forgettingDraft,
   type SignUpDraft,
 } from '@/features/account/sign-up-draft';
-import { laterAnswers, restartedSignUp, withoutResetCode } from '@/features/account/sign-up-flow';
+import { laterAnswers, restartedSignUp } from '@/features/account/sign-up-flow';
 
 const typed: SignUpDraft = {
   email: 'Alex@Example.com',
@@ -16,6 +16,8 @@ const typed: SignUpDraft = {
   displayName: 'Alex',
   birthDate: { year: 2000, month: 1, day: 2 },
 };
+// What the box keeps once the code step is checking the code: everything but the password.
+const confirmed: SignUpDraft = { ...typed, password: '' };
 
 describe('the sign-up draft', () => {
   it('is not usable by "Finish signing up" until the code step confirms it', () => {
@@ -24,7 +26,16 @@ describe('the sign-up draft', () => {
     expect(box.get()).toBe(typed);
     expect(box.confirmedFor('alex@example.com')).toBeNull();
     box.confirming(typed);
-    expect(box.confirmedFor('alex@example.com')).toBe(typed);
+    expect(box.confirmedFor('alex@example.com')).toEqual(confirmed);
+  });
+
+  it('keeps no password once the code step is confirming it (the step has its own copy)', () => {
+    const box = createDraftBox();
+    box.set(typed);
+    box.confirming(typed);
+    expect(box.get()?.password).toBe('');
+    expect(box.confirmedFor('alex@example.com')?.password).toBe('');
+    expect(typed.password).toBe('a long password 1');
   });
 
   it('is usable only for the email it was typed for', () => {
@@ -50,7 +61,7 @@ describe('the sign-up draft', () => {
 
     box.confirming(typed);
     box.dropUnconfirmed();
-    expect(box.confirmedFor('alex@example.com')).toBe(typed);
+    expect(box.confirmedFor('alex@example.com')).toEqual(confirmed);
 
     box.clear();
     expect(box.get()).toBeNull();
@@ -140,7 +151,6 @@ describe('laterAnswers (the first screen forgets them when it shows again)', () 
     expect(laterAnswers({ email: 'a@example.com' })).toBe(false);
     expect(laterAnswers({})).toBe(false);
     expect(laterAnswers({ birthDate: typed.birthDate })).toBe(true);
-    expect(laterAnswers({ password: 'x' })).toBe(true);
     expect(laterAnswers({ displayName: 'Alex' })).toBe(true);
   });
 });
@@ -151,7 +161,6 @@ describe('restartedSignUp (the first screen shows again)', () => {
       restartedSignUp({
         email: 'a@example.com',
         birthDate: typed.birthDate,
-        password: 'metz2026test',
         displayName: 'Alex',
       }),
     ).toEqual({ email: 'a@example.com' });
@@ -162,23 +171,6 @@ describe('restartedSignUp (the first screen shows again)', () => {
     expect(restartedSignUp(now)).toBe(now);
     const empty = {};
     expect(restartedSignUp(empty)).toBe(empty);
-  });
-});
-
-describe('withoutResetCode (a reset step closed, or the first screen or log-in shows)', () => {
-  it('forgets the code and keeps the email', () => {
-    expect(withoutResetCode({ email: 'a@example.com', code: '12345678' })).toEqual({
-      email: 'a@example.com',
-      code: undefined,
-    });
-    expect(
-      withoutResetCode({ email: 'a@example.com', code: '12345678', codeRefused: true }),
-    ).toEqual({ email: 'a@example.com', code: undefined, codeRefused: true });
-  });
-
-  it('changes nothing when there is no code', () => {
-    const now = { email: 'a@example.com' };
-    expect(withoutResetCode(now)).toBe(now);
   });
 });
 

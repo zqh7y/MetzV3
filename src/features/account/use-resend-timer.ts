@@ -12,6 +12,16 @@ export function secondsLeft(sentAt: number, now: number, gap = RESEND_GAP_SECOND
   return Math.max(0, Math.ceil((sentAt + gap * 1000 - now) / 1000));
 }
 
+/**
+ * The resend button's words: "Send a new code", or while it waits "Send a new code in 0:42" (minutes
+ * and seconds, as Gemini's drawing of the code screen shows it).
+ */
+export function resendLabel(wait: number): string {
+  if (wait <= 0) return 'Send a new code';
+  const seconds = String(wait % 60).padStart(2, '0');
+  return `Send a new code in ${Math.floor(wait / 60)}:${seconds}`;
+}
+
 /** The code screens open just after a code was sent, so the wait starts at once. */
 export function useResendTimer() {
   const [sentAt, setSentAt] = useState(() => Date.now());

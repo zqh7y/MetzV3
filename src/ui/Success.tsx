@@ -1,5 +1,5 @@
-// The "done" moment after a new account and after posting a new meeting (the owner's ask of 18
-// December, like the tick a delivery app shows once an order is paid, in Metz's colours): a circle in
+// The "done" moment after posting a new meeting (the owner's ask of 18 December; after a new account
+// too until 19 December, when the sign-up went straight on to the interests step), like the tick a delivery app shows once an order is paid, in Metz's colours): a circle in
 // the main colour (plain pink since 19 December, like the main buttons) pops in, a soft ring spreads out of it, a white tick draws itself from left to
 // right, the words rise in, the phone gives a light "success" tap, and then onDone moves on.
 // With less motion asked for (the phone's setting), everything shows at once, still with the tap.

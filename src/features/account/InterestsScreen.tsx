@@ -2,7 +2,9 @@
 // suggests what to do together from it. Shown once in place of the main screen to an account that was
 // never asked (right after signing up, and once after logging in for accounts made before), with
 // "Skip for now", which saves an empty list so it isn't asked again; and from the account screen to
-// change them (`first` false: Back and "Save"). The owner's decisions of 18 December.
+// change them (`first` false: Back and "Save"). The owner's decisions of 18 December. Since 19 December
+// in Gemini's "Structured Flow": the last of the sign-up's three steps ("3 of 3"), straight after the
+// code, and the chosen interests near-black with white words, without their emoji.
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -53,6 +55,7 @@ function InterestsForm({ first, saved }: { first: boolean; saved: InterestId[] }
   return (
     <Screen
       back={!first}
+      step={first ? '3 of 3' : undefined}
       footer={
         <Button
           label={first ? 'Continue' : 'Save'}
@@ -66,7 +69,7 @@ function InterestsForm({ first, saved }: { first: boolean; saved: InterestId[] }
         <Title>{first ? 'What do you like to do?' : 'Your interests'}</Title>
         <Body muted>
           {first
-            ? 'Choose a few, and Metz suggests what to do together. Only you see them, and you can change them any time in your account.'
+            ? 'Pick a few so Metz can suggest ideas on your main screen. Only you see them, and you can change them any time in your account.'
             : 'Metz suggests what to do together from these. Only you see them.'}
         </Body>
       </View>
@@ -74,9 +77,9 @@ function InterestsForm({ first, saved }: { first: boolean; saved: InterestId[] }
         {INTERESTS.map((interest) => (
           <Chip
             key={interest.id}
-            label={`${interest.emoji} ${interest.label}`}
-            accessibilityLabel={interest.label}
+            label={interest.label}
             multiple
+            dark
             selected={chosen.includes(interest.id)}
             onPress={() => toggle(interest.id)}
           />

@@ -120,7 +120,7 @@ describe('confirmEmail sets the password chosen at sign-up, and keeps only a pas
     });
   });
 
-  test('a password that couldn’t be set is a failure, with no sign-in', async () => {
+  test('a password that couldn’t be set is a failure, with no sign-in, and the code’s session is forgotten here', async () => {
     const { api, calls } = fakeClient({
       updateUser: { error: { name: 'AuthRetryableFetchError' } },
     });
@@ -128,20 +128,26 @@ describe('confirmEmail sets the password chosen at sign-up, and keeps only a pas
       ok: false,
       error: 'offline',
     });
-    expect(names(calls)).toEqual(['verifyOtp', 'updateUser']);
+    expect(calls.slice(1)).toEqual([
+      { name: 'updateUser', args: [{ password: 'abcdefgh12' }] },
+      { name: 'signOut', args: [{ scope: 'local' }] },
+    ]);
   });
 
-  test('a failed sign-in with the new password is a failure; setting it again finishes', async () => {
+  test('a failed sign-in with the new password is a failure, and the code’s session is forgotten here', async () => {
     const { api, calls } = fakeClient({
-      updateUser: [{ error: null }, { error: { code: 'same_password' } }],
-      signInWithPassword: [{ error: { name: 'AuthRetryableFetchError' } }, { error: null }],
+      signInWithPassword: { error: { name: 'AuthRetryableFetchError' } },
     });
     expect(await api.confirmEmail('a@b.co', '12345678', 'abcdefgh12')).toEqual({
       ok: false,
       error: 'offline',
     });
-    expect(names(calls)).toEqual(['verifyOtp', 'updateUser', 'signInWithPassword']);
-    calls.length = 0;
+    expect(names(calls)).toEqual(['verifyOtp', 'updateUser', 'signInWithPassword', 'signOut']);
+    expect(calls[3]).toEqual({ name: 'signOut', args: [{ scope: 'local' }] });
+  });
+
+  test('setting the password again (already set) finishes', async () => {
+    const { api, calls } = fakeClient({ updateUser: { error: { code: 'same_password' } } });
     expect(await api.setPassword('a@b.co', 'abcdefgh12')).toEqual(done);
     expect(calls).toEqual(setsPassword('abcdefgh12'));
   });
@@ -169,6 +175,16 @@ describe('confirmPasswordReset sets the new password, and keeps only a password 
       { name: 'verifyOtp', args: [{ email: 'a@b.co', token: '87654321', type: 'recovery' }] },
       ...setsPassword('abcdefgh34'),
     ]);
+  });
+
+  test('a new password the server refuses: the used code’s session is forgotten here', async () => {
+    const { api, calls } = fakeClient({ updateUser: { error: { code: 'weak_password' } } });
+    expect(await api.confirmPasswordReset('a@b.co', '87654321', 'abcdefgh34')).toEqual({
+      ok: false,
+      error: 'weak-password',
+    });
+    expect(names(calls)).toEqual(['verifyOtp', 'updateUser', 'signOut']);
+    expect(calls[2]).toEqual({ name: 'signOut', args: [{ scope: 'local' }] });
   });
 
   test('a wrong code sets nothing', async () => {
@@ -458,6 +474,17 @@ test('asking for a reset code', async () => {
   const { api, calls } = fakeClient();
   expect(await api.requestPasswordReset('a@b.co')).toEqual(done);
   expect(calls).toEqual([{ name: 'resetPasswordForEmail', args: ['a@b.co'] }]);
+});
+
+test('a reset code asked for too soon looks sent: only an email with an account gets that answer', async () => {
+  for (const error of [{ status: 429 }, { code: 'over_email_send_rate_limit' }]) {
+    const { api } = fakeClient({ resetPasswordForEmail: { error } });
+    expect(await api.requestPasswordReset('a@b.co')).toEqual(done);
+  }
+  const offline = fakeClient({
+    resetPasswordForEmail: { error: { name: 'AuthRetryableFetchError' } },
+  });
+  expect(await offline.api.requestPasswordReset('a@b.co')).toEqual({ ok: false, error: 'offline' });
 });
 
 test('log out signs out everywhere, once, when the server answers', async () => {

@@ -210,6 +210,17 @@ export function createAccountApi(client: SupabaseClient, options: Options = {}) 
   }
 
   /**
+   * After an emailed code that worked: sets the password. If that fails, the code is used up and its
+   * session is no use, so it is forgotten on this phone now rather than at the next start (best
+   * effort: without a connection, the next start forgets it).
+   */
+  async function afterCode(email: string, password: string): Promise<Result> {
+    const set = await setPassword(email, password);
+    if (!set.ok) await forgetHere();
+    return set;
+  }
+
+  /**
    * Checks an emailed code. An account made with Google has no email sign-in and can't be given a
    * password (the database refuses it: supabase/migrations/20261217222600_google_sign_in.sql), so
    * its code session is ended at once and the person is told to use Google.
@@ -381,11 +392,12 @@ export function createAccountApi(client: SupabaseClient, options: Options = {}) 
      * The code from the sign-up email, then the password the person chose (setPassword). If the code
      * worked but the password couldn't be set (no connection, say), the code is used up: the person
      * asks for a new one on the same screen. The code's session alone never counts as signed in
-     * (account-watcher.ts), and one left over is forgotten when the app next starts.
+     * (account-watcher.ts); it is forgotten here at once (afterCode), or when the app next starts if
+     * the server can't be reached.
      */
     confirmEmail: async (email: string, code: string, password: string): Promise<Result> => {
       const confirmed = await verifyCode(email, code, 'email');
-      return confirmed.ok ? setPassword(email, password) : confirmed;
+      return confirmed.ok ? afterCode(email, password) : confirmed;
     },
 
     setPassword,
@@ -396,12 +408,18 @@ export function createAccountApi(client: SupabaseClient, options: Options = {}) 
         value: undefined,
       })),
 
-    /** Emails a code to reset the password. The app shows the same thing whether or not the email has an account. */
-    requestPasswordReset: (email: string) =>
-      attempt(async () => ({
+    /**
+     * Emails a code to reset the password. The app shows the same thing whether or not the email has
+     * an account: Supabase answers "too many" only for an email with one (asked again within a minute,
+     * or past the hourly email limit), and at once for one without, so that answer counts as sent.
+     */
+    requestPasswordReset: async (email: string): Promise<Result> => {
+      const asked = await attempt(async () => ({
         error: (await auth.resetPasswordForEmail(email)).error,
         value: undefined,
-      })),
+      }));
+      return !asked.ok && asked.error === 'too-many-tries' ? ok(undefined) : asked;
+    },
 
     /**
      * The code from the reset email and the new password, together: the code signs the person in, then
@@ -414,7 +432,7 @@ export function createAccountApi(client: SupabaseClient, options: Options = {}) 
       newPassword: string,
     ): Promise<Result> => {
       const confirmed = await verifyCode(email, code, 'recovery');
-      return confirmed.ok ? setPassword(email, newPassword) : confirmed;
+      return confirmed.ok ? afterCode(email, newPassword) : confirmed;
     },
 
     /** The last step of signing up, for the email the screen shows (none given: nothing is sent). */

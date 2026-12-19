@@ -62,19 +62,19 @@ never been called**, and they need the owner's two keys. No users, not on Google
   as signed in). 172 tests in `__tests__/features/account/`. Every flow (sign-up, an existing account signing up again, reset, rename,
   log out everywhere, delete) tried against the local Supabase Auth server.
 - **The account screens, rebuilt** (18 December, after the owner removed the first ones):
-  - **Flow**: sign up is the first screen (email, or "Continue with Google" on Android; "Already have
-    an account? Log in" in a grey band at the bottom), then birthday (under 16 stops here with "Not
-    yet", remembered on the phone, before anything is sent), password, name and the terms checkbox,
-    then the emailed 6-digit code, and the account is made. Log in with "Forgot password?" (email,
-    code, new password). "Finish signing up" for a confirmed email with no account yet (also after
+  - **Flow** (three screens since 19 December, see "In progress"): sign up is the first screen (email, or "Continue with Google" on Android; "Already have
+    an account? Log in" under it), then About you (the name, the date of birth, the password and the
+    terms checkbox; under 16 stops here with "Not yet", remembered on the phone, before anything is
+    sent), then the emailed 6-digit code, and the account is made. Log in with "Forgot password?" (the
+    email, then the code and the new password together). "Finish signing up" for a confirmed email with no account yet (also after
     Google). The account screen: the email under the title, rename, the legal pages as one grey
     list, log out, delete (asks for the password, or Google for an account made with Google). What the steps were told (password, name, date of
     birth, the ticked terms) waits in memory and counts only straight after that sign-up's code:
     logging in, Google, a session ending any way, a password reset or leaving the code step forget
     it, the first screen forgets the later steps' answers each time it shows, and a password is never
-    filled in again; "Finish signing up" uses them only for the same email, and makes the account only
-    while the session is still that email's (someone else signing in forgets them); a password reset's code is forgotten when its last step
-    closes or the first screen or log-in shows; after "Not yet" every step
+    filled in again (nor kept in the steps' memory: only in the draft once the code is sent); "Finish signing up" uses them only for the same email, and makes the account only
+    while the session is still that email's (someone else signing in forgets them); a password reset's code lives only on the screen that
+    takes it, with the new password, and goes when it closes; after "Not yet" every step
     goes back to the start. Routes: `src/app/(auth)/` (signed out), `src/app/finish-sign-up.tsx`,
     `src/app/(app)/account.tsx`, `src/app/legal/[doc].tsx`; Expo Router's protected groups in
     `src/app/_layout.tsx` decide which exist at each step.
@@ -344,8 +344,8 @@ never been called**, and they need the owner's two keys. No users, not on Google
       opens for a meeting with no point) and that Edit meeting's map taps count too. Written down
       below: a modified app can still send a cleared point back, and a NUL can put a meeting's text
       in the database log.
-  - **A success check** (the owner's ask, 18 December, pushed): after a new account and after
-    posting a new meeting, a white page where a pink-orange circle pops in, a soft ring spreads out
+  - **A success check** (the owner's ask, 18 December, pushed; after a new account no longer since
+    19 December): after a new account and after posting a new meeting, a white page where a pink-orange circle pops in, a soft ring spreads out
     of it, a white tick draws itself, and "You’re in! Welcome to Metz, (name)." or "Meeting posted!"
     with the title rises in; then the main screen or the meeting opens by itself (`src/ui/Success.tsx`).
     The phone gives a light "success" tap as the tick finishes (`expo-haptics`, new: Android's own
@@ -541,6 +541,38 @@ never been called**, and they need the owner's two keys. No users, not on Google
     the dimmed page closing it and forgetting the password, deleting going back to Sign up), Log out;
     nothing wider than the page, no console errors. **Not seen on a phone**: the sheet with the keyboard
     on Android (edge to edge), and with a large text size.
+  - **Sign-up, log-in and reset in Gemini's "Structured Flow", with fewer screens** (his asks and
+    picks, 19 December; rows in [decisions.md](decisions.md)): sign-up is three screens, the email
+    (Google above it on Android), About you ("1 of 3": the name, the date of birth, the password and
+    the terms, each box with its small name above it and no grey cards, his ask after trying it; one Continue checks it all, refuses an under-16 before
+    anything is sent, and sends the code) and the code ("2 of 3", "Send a new code in 0:59", "Wrong
+    email? Change it"); then straight to the interests ("3 of 3", the chosen ones near-black with
+    white words, no emoji): **no welcome page after a new account**. Forgot password is two screens:
+    the email, then the code and the new password together ("Save and log in"); the code is kept only
+    on that screen. Log in: the logo, "Log in", the email and password, "Forgot password?" on
+    the right, Google under "or", "New to Metz? Sign up". "Not yet" has a clock on a soft circle and
+    says Metz is for 16 and over and the date. `src/app/(auth)/sign-up/about.tsx` replaces the
+    birthday, password and name screens; `reset-password/code.tsx` takes in the new-password screen;
+    new shared pieces: `Screen`'s `step` pill, `Chip`'s `dark`, `NotYet`, `resendLabel` (2 unit tests,
+    each seen failing). The steps' shared memory no longer holds the password or a reset's code. No new
+    package. Checked in the web preview at 390 and 320 wide: the whole sign-up to the main screen, a
+    weak password and missing terms on About you, "Wrong email? Change it" (the email kept, the rest
+    forgotten), the interests' colours, log out, log in's look, Forgot password with the email carried
+    over, a weak new password, Back forgetting the code and the password, the under-16 stop on a fresh
+    phone; nothing wider than the page, no console errors. **Not checked**: a wrong reset code (the
+    preview takes any 6 digits), Google's row (Android only), a phone.
+    An independent security review found nothing critical or high, and one medium finding: "You must
+    be 16 or older" beside the date of birth (from the drawing) told an under-16 which year to type;
+    both screens are neutral again, and a test reads them for the age (seen failing). Its low
+    findings, fixed: a reset code asked for twice in a minute said "Too many tries" only for an email
+    with an account (now it looks sent, a row in [decisions.md](decisions.md); the risk assessment
+    says so); the draft kept the password after the code worked (now dropped then, the code step
+    keeps its own copy); a code session was left on the phone when the password then couldn't be set
+    (now forgotten at once, best effort offline), and the reset screen kept the used code in its
+    boxes; the keyboard's Enter skipped the button's limits, and About you carried on after Back
+    while the code was being sent. 5 unit tests, each seen failing. The fixes haven't had a second
+    review yet. Left as it is: an under-16 types
+    the name and password before Continue checks the age (nothing is sent either way).
   - Next: step 3 (an emoji for each kind of meeting on the main screen, now that the kind exists).
 
 ## Waiting on the owner

@@ -1,8 +1,11 @@
 // Signing up, the last step: the database makes the account after checking the age, the terms and
 // the name again. Straight after the email code, it uses what the sign-up steps were told (kept in
 // memory only) and asks nothing. After a Google sign-in, or if the app closed in between, it asks for
-// them here. The form starts again for each person signed in (on the web, another tab can sign
-// someone else in while it is open).
+// them here, laid out like the sign-up's About you (Gemini's "Structured Flow", the owner's pick of 19
+// December). The
+// form starts again for each person signed in (on the web, another tab can sign someone else in while
+// it is open). Once the account is made, the screens move on by themselves: no welcome page (the
+// owner's ask of 19 December: after the code comes only the interests step).
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
@@ -22,25 +25,20 @@ import {
   formatDate,
 } from '@/features/account/rules';
 import { draftFor } from '@/features/account/sign-up-draft';
-import {
-  birthDateOf,
-  type DateParts,
-  dateInWords,
-  useRefusal,
-} from '@/features/account/use-refusal';
+import { NotYet } from '@/features/account/NotYet';
+import { birthDateOf, type DateParts, useRefusal } from '@/features/account/use-refusal';
 import { openLegalPage } from '@/features/legal/open';
 import {
   Body,
+  BoxName,
   Button,
   Checkbox,
   DateField,
   Field,
-  Heading,
   Loading,
   Message,
   Screen,
   Small,
-  Success,
   TextLink,
   Title,
   useTheme,
@@ -69,11 +67,20 @@ function FinishSignUpForm() {
   const [problems, setProblems] = useState<Problems>({});
   const [failure, setFailure] = useState<AccountError | null>(null);
   const [busy, setBusy] = useState(false);
-  // The new account's name, once it is made: the success check shows until the account is loaded.
-  const [made, setMade] = useState<string | null>(null);
-  // The account was made but didn't load after the check (rare): "Try again" loads it again.
+  // Whether the account is made: "Setting up your account…" shows until it is loaded.
+  const [made, setMade] = useState(false);
+  // The account was made but didn't load afterwards (rare): "Try again" loads it again.
   const [notLoaded, setNotLoaded] = useState(false);
   const started = useRef(false);
+
+  // Loads the new account; once it is there, the screens move on and this one goes away. Still here
+  // afterwards means it didn't load yet.
+  const load = async () => {
+    setBusy(true);
+    await refresh();
+    setBusy(false);
+    setNotLoaded(true);
+  };
 
   const create = async (birthDate: CalendarDate, displayName: string) => {
     setFailure(null);
@@ -82,8 +89,9 @@ function FinishSignUpForm() {
     const result = await api.createAccount(formatDate(birthDate), displayName, email);
     if (result.ok) {
       draft.clear();
-      // The success check first; its end loads the account, and the screens move on by themselves.
-      setMade(displayName);
+      // Loads the account, and the screens move on by themselves (to the interests step).
+      setMade(true);
+      void load();
       return;
     }
     if (result.error === 'too-young') {
@@ -126,16 +134,7 @@ function FinishSignUpForm() {
     }
   };
 
-  // Loads the new account; once it is there, the screens move on and this one goes away. Still here
-  // afterwards means it didn't load yet.
-  const load = async () => {
-    setBusy(true);
-    await refresh();
-    setBusy(false);
-    setNotLoaded(true);
-  };
-
-  if (made !== null && notLoaded) {
+  if (made && notLoaded) {
     return (
       <Screen footer={<Button label="Try again" busy={busy} onPress={() => void load()} />}>
         <View style={{ gap: space.sm }}>
@@ -147,11 +146,7 @@ function FinishSignUpForm() {
     );
   }
 
-  if (made !== null) {
-    return (
-      <Success title="You’re in!" words={`Welcome to Metz, ${made}.`} onDone={() => void load()} />
-    );
-  }
+  if (made) return <Loading words="Setting up your account…" />;
 
   if (!refusal.checked) return <Loading />;
 
@@ -159,14 +154,11 @@ function FinishSignUpForm() {
   if (refusal.until) {
     return (
       <Screen centered>
-        <View style={{ gap: space.md }}>
-          <Title center>Not yet</Title>
-          <Body muted center>
-            You can make a Metz account from {dateInWords(refusal.until)}. Meetings shared with you
-            open without one.
-          </Body>
-        </View>
-        <Button label="Log out" variant="secondary" busy={busy} onPress={() => void logOut()} />
+        <NotYet until={refusal.until}>
+          <View style={{ alignSelf: 'stretch' }}>
+            <Button label="Log out" variant="secondary" busy={busy} onPress={() => void logOut()} />
+          </View>
+        </NotYet>
       </Screen>
     );
   }
@@ -229,34 +221,37 @@ function FinishSignUpForm() {
         <Body muted>{email}</Body>
       </View>
       <View style={{ gap: space.md }}>
-        <Heading>When’s your birthday?</Heading>
-        <Small>Used only to check your age. Never stored or shown.</Small>
-        <DateField
-          value={birth}
-          onChange={(value) => {
-            setBirth(value);
-            if (problems.birth) setProblems((now) => ({ ...now, birth: undefined }));
-          }}
-          error={problems.birth}
-        />
-      </View>
-      <View style={{ gap: space.md }}>
-        <Heading>What’s your name?</Heading>
-        <Small>Shown to anyone with your meeting’s link.</Small>
-        <Field
-          label="Your name"
-          value={name}
-          onChangeText={(text) => {
-            setName(text);
-            if (problems.name) setProblems((now) => ({ ...now, name: undefined }));
-          }}
-          error={problems.name}
-          autoComplete="name"
-          textContentType="name"
-          autoCapitalize="words"
-          returnKeyType="done"
-          onSubmitEditing={() => void submit()}
-        />
+        <View style={{ gap: space.sm }}>
+          <BoxName>Name</BoxName>
+          <Field
+            label="Your name"
+            example="e.g. Dana Levi"
+            value={name}
+            onChangeText={(text) => {
+              setName(text);
+              if (problems.name) setProblems((now) => ({ ...now, name: undefined }));
+            }}
+            error={problems.name}
+            hint="Shown to anyone with your meeting’s link."
+            autoComplete="name"
+            textContentType="name"
+            autoCapitalize="words"
+            returnKeyType="done"
+            onSubmitEditing={() => void submit()}
+          />
+        </View>
+        <View style={{ gap: space.sm }}>
+          <BoxName>Birthday</BoxName>
+          <DateField
+            value={birth}
+            onChange={(value) => {
+              setBirth(value);
+              if (problems.birth) setProblems((now) => ({ ...now, birth: undefined }));
+            }}
+            error={problems.birth}
+          />
+          <Small>Used only to check your age. Never stored or shown.</Small>
+        </View>
       </View>
       <View style={{ gap: space.md }}>
         <Checkbox

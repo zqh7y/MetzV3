@@ -21,7 +21,10 @@ export type DraftBox = {
   set: (draft: SignUpDraft | null) => void;
   /** The code step reads it when it opens. */
   get: () => SignUpDraft | null;
-  /** The code step, right before checking the code: from now on "Finish signing up" may use it. */
+  /**
+   * The code step, right before checking the code: from now on "Finish signing up" may use it. Kept
+   * without the password, which the code step has its own copy of and "Finish signing up" never needs.
+   */
   confirming: (draft: SignUpDraft) => void;
   /** "Finish signing up": the draft, only if the code step is confirming this same email. */
   confirmedFor: (email: string) => SignUpDraft | null;
@@ -73,7 +76,7 @@ export function createDraftBox(): DraftBox {
     },
     get: () => kept?.draft ?? null,
     confirming: (draft) => {
-      kept = { draft, confirming: true };
+      kept = { draft: { ...draft, password: '' }, confirming: true };
     },
     confirmedFor: (email) => (kept?.confirming ? draftFor(kept.draft, email) : null),
     dropUnconfirmed: () => {
